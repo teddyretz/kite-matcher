@@ -29,7 +29,7 @@
   "teds_pick": false,
   "aspect_ratio": "medium",
   "strut_count": 3,
-  "bar_type": "high-y",
+  "bar_type": "low-v",
   "aluula": false,
   "brainchild": false,
   "turning_speed": "very-fast",
