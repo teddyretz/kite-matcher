@@ -78,7 +78,7 @@ export default function KiteCard({
         {/* Header: Brand/year + fit score */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+            <p className="text-xs font-medium text-gray-500">
               {kite.brand} · {kite.year}
             </p>
             <h3 className="mt-0.5 truncate text-lg font-bold tracking-tight text-slate">
@@ -91,7 +91,7 @@ export default function KiteCard({
                 {displayFitScore(matchScore)}%
               </span>
               {pickLabel && (
-                <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-wider text-ocean-dark">
+                <span className="mt-0.5 block text-[10px] font-semibold text-ocean-dark">
                   {pickLabel}
                 </span>
               )}
@@ -100,25 +100,25 @@ export default function KiteCard({
         </div>
 
         {/* Dense tabular spec strip */}
-        <div className="grid grid-cols-3 border border-gray-200 bg-surface font-mono text-[11px] tabular-nums">
+        <div className="grid grid-cols-3 border border-gray-200 bg-surface text-[11px] tabular-nums">
           <div className="border-r border-gray-200 px-2 py-1.5">
-            <span className="block text-[9px] uppercase text-gray-400">Wind</span>
-            <span className="font-semibold text-slate">{kite.wind_range_low}–{kite.wind_range_high}kt</span>
+            <span className="block text-[10px] text-gray-400">Wind</span>
+            <span className="font-mono font-semibold text-slate">{kite.wind_range_low}–{kite.wind_range_high}kt</span>
           </div>
           <div className="border-r border-gray-200 px-2 py-1.5">
-            <span className="block text-[9px] uppercase text-gray-400">Frame</span>
+            <span className="block text-[10px] text-gray-400">Frame</span>
             <span className="font-semibold text-slate">
               {kite.strut_count === 0 ? '0-st' : `${kite.strut_count}-st`} · {kite.canopy_shape}
             </span>
           </div>
           <div className="px-2 py-1.5">
-            <span className="block text-[9px] uppercase text-gray-400">Bar</span>
+            <span className="block text-[10px] text-gray-400">Bar</span>
             <span className="font-semibold text-slate">{barLabel}</span>
           </div>
         </div>
 
         {/* Compact tags */}
-        <div className="flex flex-wrap gap-1 font-mono text-[10px]">
+        <div className="flex flex-wrap gap-1 text-[11px]">
           <span className="border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-semibold text-gray-600">
             {primaryDiscipline}
           </span>

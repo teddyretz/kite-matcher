@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+const withAlpha = (varName: string) => `rgb(var(${varName}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,31 +12,31 @@ const config: Config = {
     extend: {
       colors: {
         ocean: {
-          DEFAULT: "#0E5A8A",
-          light: "#E6F0F7",
-          dark: "#093E61",
+          DEFAULT: withAlpha("--color-ocean"),
+          light: withAlpha("--color-ocean-light"),
+          dark: withAlpha("--color-ocean-dark"),
         },
         sand: {
-          DEFAULT: "#B44B1E",
-          light: "#FCEEE8",
-          dark: "#8A3511",
+          DEFAULT: withAlpha("--color-sand"),
+          light: withAlpha("--color-sand-light"),
+          dark: withAlpha("--color-sand-dark"),
         },
         slate: {
-          DEFAULT: "#17191C",
+          DEFAULT: withAlpha("--color-ink"),
         },
-        surface: "#F6F5F0",
-        card: "#FFFFFF",
+        surface: withAlpha("--color-surface"),
+        card: withAlpha("--color-card"),
         gray: {
-          50:  "#F0EFE9",
-          100: "#E5E3DC",
-          200: "#D4D1C7",
-          300: "#B4B0A4",
-          400: "#78756C",
-          500: "#57544D",
-          600: "#3D3B36",
-          700: "#2A2925",
-          800: "#1D1C1A",
-          900: "#141413",
+          50: withAlpha("--color-gray-50"),
+          100: withAlpha("--color-gray-100"),
+          200: withAlpha("--color-gray-200"),
+          300: withAlpha("--color-gray-300"),
+          400: withAlpha("--color-gray-400"),
+          500: withAlpha("--color-gray-500"),
+          600: withAlpha("--color-gray-600"),
+          700: withAlpha("--color-gray-700"),
+          800: withAlpha("--color-gray-800"),
+          900: withAlpha("--color-gray-900"),
         },
       },
       fontFamily: {
@@ -44,17 +46,17 @@ const config: Config = {
       },
       keyframes: {
         badgePop: {
-          '0%':   { transform: 'scale(0.8)', opacity: '0' },
+          '0%': { transform: 'scale(0.8)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
         slideUp: {
-          '0%':   { transform: 'translateY(100%)', opacity: '0' },
-          '100%': { transform: 'translateY(0)',    opacity: '1' },
+          '0%': { transform: 'translateY(100%)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
         },
       },
       animation: {
         'badge-pop': 'badgePop 180ms ease-out',
-        'slide-up':  'slideUp 220ms ease-out',
+        'slide-up': 'slideUp 220ms ease-out',
       },
     },
   },

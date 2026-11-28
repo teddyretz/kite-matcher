@@ -33,13 +33,28 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('fmk-theme');
+    var theme = stored === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         className={`${inter.variable} ${plexMono.variable} font-sans antialiased bg-surface text-slate`}
       >

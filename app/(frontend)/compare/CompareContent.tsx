@@ -122,7 +122,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
 
         <div>
           <div className="mb-1.5 flex items-baseline justify-between">
-            <label htmlFor="compare-wind" className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500">
+            <label htmlFor="compare-wind" className="text-xs font-medium text-gray-500">
               Typical wind
             </label>
             <span className="font-mono text-xs font-bold tabular-nums text-ocean">
@@ -138,8 +138,9 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
             value={filters.windKnots}
             onChange={(e) => setFilters({ windKnots: Number(e.target.value) })}
             className="w-full"
+            style={{ '--range-pct': `${((filters.windKnots - 10) / (35 - 10)) * 100}%` } as React.CSSProperties}
           />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-gray-400">
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
             <span>10 kt</span>
             <span>35 kt</span>
           </div>

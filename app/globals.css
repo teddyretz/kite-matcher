@@ -2,19 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark theme (default) — crisp utilitarian slate, zero neon/glassmorphism */
+:root,
+[data-theme="dark"] {
+  --color-surface: 15 20 25;
+  --color-card: 22 29 36;
+  --color-ink: 238 242 246;
+  --color-ocean: 56 163 209;
+  --color-ocean-light: 20 43 56;
+  --color-ocean-dark: 39 135 178;
+  --color-sand: 224 122 79;
+  --color-sand-light: 51 31 24;
+  --color-sand-dark: 196 95 54;
+  --color-gray-50: 20 27 34;
+  --color-gray-100: 30 39 48;
+  --color-gray-200: 45 58 70;
+  --color-gray-300: 68 83 97;
+  --color-gray-400: 132 147 161;
+  --color-gray-500: 162 175 187;
+  --color-gray-600: 196 206 214;
+  --color-gray-700: 218 225 231;
+  --color-gray-800: 232 237 241;
+  --color-gray-900: 242 245 248;
+  color-scheme: dark;
+}
+
+/* Light theme (daylight sailcloth utility) */
+[data-theme="light"] {
+  --color-surface: 246 245 240;
+  --color-card: 255 255 255;
+  --color-ink: 23 25 28;
+  --color-ocean: 14 90 138;
+  --color-ocean-light: 230 240 247;
+  --color-ocean-dark: 9 62 97;
+  --color-sand: 180 75 30;
+  --color-sand-light: 252 238 232;
+  --color-sand-dark: 138 53 17;
+  --color-gray-50: 240 239 233;
+  --color-gray-100: 229 227 220;
+  --color-gray-200: 212 209 199;
+  --color-gray-300: 180 176 164;
+  --color-gray-400: 120 117 108;
+  --color-gray-500: 87 84 77;
+  --color-gray-600: 61 59 54;
+  --color-gray-700: 42 41 37;
+  --color-gray-800: 29 28 26;
+  --color-gray-900: 20 20 19;
+  color-scheme: light;
+}
+
 body {
-  color: #17191C;
-  background: #F6F5F0;
+  color: rgb(var(--color-ink));
+  background: rgb(var(--color-surface));
 }
 
 :focus-visible {
-  outline: 2px solid #0E5A8A;
+  outline: 2px solid rgb(var(--color-ocean));
   outline-offset: 2px;
 }
 
 [aria-current="page"] {
-  color: #17191C;
-  border-color: #0E5A8A;
+  color: rgb(var(--color-ink));
+  border-color: rgb(var(--color-ocean));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -26,13 +75,13 @@ body {
   }
 }
 
-/* Range sliders: crisp daylight utility track for true continuums (wind, budget, weight). */
+/* Range sliders: crisp track for true continuums (wind, budget, weight). */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
   border-radius: 2px;
-  background: #D4D1C7;
+  background: rgb(var(--color-gray-200));
   outline: none;
   cursor: pointer;
 }
@@ -42,8 +91,8 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    #0E5A8A var(--range-pct, 50%),
-    #D4D1C7 var(--range-pct, 50%)
+    rgb(var(--color-ocean)) var(--range-pct, 50%),
+    rgb(var(--color-gray-200)) var(--range-pct, 50%)
   );
 }
 
@@ -53,10 +102,10 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 2px;
-  background: #0E5A8A;
+  background: rgb(var(--color-ocean));
   cursor: pointer;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 1px #0E5A8A;
+  border: 2px solid rgb(var(--color-card));
+  box-shadow: 0 0 0 1px rgb(var(--color-ocean));
   margin-top: -7px;
 }
 
@@ -64,34 +113,34 @@ input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 2px;
-  background: #0E5A8A;
+  background: rgb(var(--color-ocean));
   cursor: pointer;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 1px #0E5A8A;
+  border: 2px solid rgb(var(--color-card));
+  box-shadow: 0 0 0 1px rgb(var(--color-ocean));
 }
 
 input[type="range"]::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: #D4D1C7;
+  background: rgb(var(--color-gray-200));
 }
 
 /* Select elements */
 select {
-  background-color: #FFFFFF;
-  color: #17191C;
-  border-color: #D4D1C7;
+  background-color: rgb(var(--color-card));
+  color: rgb(var(--color-ink));
+  border-color: rgb(var(--color-gray-200));
 }
 
 select option {
-  background-color: #FFFFFF;
-  color: #17191C;
+  background-color: rgb(var(--color-card));
+  color: rgb(var(--color-ink));
 }
 
 /* Text selection */
 ::selection {
-  background: #0E5A8A;
-  color: #FFFFFF;
+  background: rgb(var(--color-ocean));
+  color: rgb(var(--color-surface));
 }
 
 /* Scrollbar */
@@ -99,11 +148,11 @@ select option {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6F5F0;
+  background: rgb(var(--color-surface));
 }
 ::-webkit-scrollbar-thumb {
-  background: #B4B0A4;
+  background: rgb(var(--color-gray-300));
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #78756C;
+  background: rgb(var(--color-gray-400));
 }
