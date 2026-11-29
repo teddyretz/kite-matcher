@@ -1,10 +1,11 @@
+import { track } from '@vercel/analytics';
 import { ReviewEntry } from '@/lib/types';
 import { reviewerForChannel } from '@/lib/reviewers';
 import SourceBadge from './SourceBadge';
 
 type YouTubeReview = Extract<ReviewEntry, { source: 'youtube' }>;
 
-export default function YouTubeReviews({ reviews }: { reviews: YouTubeReview[] }) {
+export default function YouTubeReviews({ reviews, kiteSlug }: { reviews: YouTubeReview[]; kiteSlug: string }) {
   if (reviews.length === 0) return null;
 
   return (
@@ -33,6 +34,7 @@ export default function YouTubeReviews({ reviews }: { reviews: YouTubeReview[] }
               href={r.video_url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => track('youtube_review_clicked', { slug: kiteSlug, reviewer: r.reviewer })}
               className="text-xs text-ocean hover:underline"
             >
               Watch on YouTube →

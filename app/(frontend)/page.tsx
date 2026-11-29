@@ -12,7 +12,7 @@ export default async function Home() {
       <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)]">
         <div className="flex flex-col justify-between border-gray-200 px-4 py-8 sm:px-6 sm:py-12 lg:border-r lg:px-10">
           <div className="space-y-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ocean">
+            <p className="text-xs font-semibold text-ocean">
               Independent kite index &amp; matcher
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-slate sm:text-5xl leading-[1.06]">
@@ -29,7 +29,7 @@ export default async function Home() {
               <strong className="block font-mono text-2xl font-bold tabular-nums text-slate">
                 {kites.length}
               </strong>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-gray-500">
+              <span className="text-xs text-gray-500">
                 Active kites
               </span>
             </div>
@@ -37,7 +37,7 @@ export default async function Home() {
               <strong className="block font-mono text-2xl font-bold tabular-nums text-slate">
                 {brandCount}
               </strong>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-gray-500">
+              <span className="text-xs text-gray-500">
                 Brands
               </span>
             </div>
@@ -48,7 +48,7 @@ export default async function Home() {
               <strong className="block font-mono text-2xl font-bold tabular-nums">
                 {reviewedCount}
               </strong>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-gray-500 group-hover:text-white">
+              <span className="text-xs text-gray-500 group-hover:text-white">
                 Reviewed →
               </span>
             </Link>

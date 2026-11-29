@@ -84,27 +84,18 @@ function SegmentedGroup<T extends string>({
   value,
   options,
   onSelect,
-  columns = 3,
 }: {
   label: string;
   value: T;
   options: Array<{ value: T; label: string }>;
   onSelect: (next: T) => void;
-  columns?: number;
 }) {
-  const gridCols =
-    columns === 5
-      ? 'grid-cols-3 sm:grid-cols-5'
-      : columns === 4
-        ? 'grid-cols-2 sm:grid-cols-4'
-        : 'grid-cols-3';
-
   return (
-    <fieldset>
-      <legend className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-xs font-medium text-gray-500">
         {label}
       </legend>
-      <div className={`grid gap-1 ${gridCols}`}>
+      <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const active = value === option.value;
           return (
@@ -113,10 +104,10 @@ function SegmentedGroup<T extends string>({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(option.value)}
-              className={`min-h-9 border px-2 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 flex-1 min-w-fit whitespace-nowrap border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
                   ? 'border-ocean bg-ocean text-white'
-                  : 'border-gray-200 bg-card text-gray-600 hover:border-gray-400 hover:text-slate'
+                  : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
               }`}
             >
               {option.label}
@@ -148,7 +139,6 @@ export default function AdvisorControls({
         label="Discipline"
         value={discipline}
         options={DISCIPLINES}
-        columns={5}
         onSelect={(next) => {
           const nextBoard: BoardType =
             next === 'foil' ? 'hydrofoil' : next === 'wave' ? 'surfboard' : boardType;
@@ -161,42 +151,36 @@ export default function AdvisorControls({
           label="Board"
           value={boardType}
           options={BOARDS}
-          columns={3}
           onSelect={(next) => onChange({ boardType: next })}
         />
         <SegmentedGroup
           label="Skill level"
           value={level}
           options={LEVELS}
-          columns={3}
           onSelect={(next) => onChange({ level: next })}
         />
         <SegmentedGroup
           label="Bar system"
           value={barType}
           options={BAR_SYSTEMS}
-          columns={3}
           onSelect={(next) => onChange({ barType: next })}
         />
         <SegmentedGroup
           label="Construction"
           value={construction}
           options={CONSTRUCTIONS}
-          columns={4}
           onSelect={(next) => onChange({ construction: next })}
         />
         <SegmentedGroup
           label="Bar pressure"
           value={barPressure}
           options={BAR_PRESSURES}
-          columns={4}
           onSelect={(next) => onChange({ barPressure: next })}
         />
         <SegmentedGroup
           label="Flying style"
           value={flyingStyle}
           options={FLYING_STYLES}
-          columns={4}
           onSelect={(next) => onChange({ flyingStyle: next })}
         />
       </div>
@@ -205,7 +189,7 @@ export default function AdvisorControls({
       <div className={`grid gap-4 border-t border-gray-200 pt-4 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-wind" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+            <label htmlFor="advisor-wind" className="text-xs font-medium text-gray-500">
               Typical wind
             </label>
             <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
@@ -223,7 +207,7 @@ export default function AdvisorControls({
             className="w-full"
             style={{ '--range-pct': rangePct(windKnots, 10, 35) } as CSSProperties}
           />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-gray-400">
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
             <span>10 kt</span>
             <span>35 kt</span>
           </div>
@@ -231,7 +215,7 @@ export default function AdvisorControls({
 
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-budget" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+            <label htmlFor="advisor-budget" className="text-xs font-medium text-gray-500">
               Max price
             </label>
             <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
@@ -249,7 +233,7 @@ export default function AdvisorControls({
             className="w-full"
             style={{ '--range-pct': rangePct(budget, 800, 5000) } as CSSProperties}
           />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-gray-400">
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
             <span>$800</span>
             <span>$5,000+</span>
           </div>
@@ -257,8 +241,8 @@ export default function AdvisorControls({
 
         <div className={compact ? '' : 'sm:col-span-2'}>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-weight" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
-              Rider weight <span className="font-normal normal-case text-gray-400">(optional, for kite sizing)</span>
+            <label htmlFor="advisor-weight" className="text-xs font-medium text-gray-500">
+              Rider weight <span className="font-normal text-gray-400">(optional, for kite sizing)</span>
             </label>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
@@ -268,7 +252,7 @@ export default function AdvisorControls({
                 <button
                   type="button"
                   onClick={() => onChange({ riderWeightKg: null })}
-                  className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 hover:text-sand"
+                  className="text-[11px] font-medium text-gray-400 hover:text-sand"
                 >
                   Clear
                 </button>
@@ -286,7 +270,7 @@ export default function AdvisorControls({
             className="w-full"
             style={{ '--range-pct': rangePct(riderWeightKg ?? 80, 50, 120) } as CSSProperties}
           />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-gray-400">
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
             <span>50 kg</span>
             <span>85 kg</span>
             <span>120 kg</span>

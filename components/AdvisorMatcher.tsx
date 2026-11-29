@@ -78,9 +78,7 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
     <div className="border border-gray-200 bg-card p-5 sm:p-6">
       <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-gray-200 pb-4">
         <div>
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ocean">
-            Kite matcher
-          </p>
+          <p className="text-xs font-semibold text-ocean">Kite matcher</p>
           <h2 className="mt-0.5 text-xl font-bold tracking-tight text-slate">
             Dial in your setup
           </h2>
@@ -89,30 +87,26 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
           <p className="font-mono text-2xl font-bold tabular-nums leading-none text-slate">
             {matches.length}
           </p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-gray-400">
-            eligible
-          </p>
+          <p className="mt-1 text-[11px] text-gray-400">eligible</p>
         </div>
       </div>
 
       <AdvisorControls {...values} onChange={handleChange} />
 
       <div className="mt-5 border-t border-gray-200 pt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">
-            Top 3 preview
-          </p>
-          <p className="font-mono text-[10px] text-gray-400">Specs only · no sponsored boosts</p>
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold text-gray-500">Top 3 preview</p>
+          <p className="text-xs text-gray-400">Specs only · no sponsored boosts</p>
         </div>
         {topMatches.length > 0 ? (
           <div className="grid grid-cols-3 border border-gray-200 bg-surface">
             {topMatches.map((match) => (
-              <div key={match.slug} className="border-r border-gray-200 p-2.5 last:border-r-0">
+              <div key={match.slug} className="min-w-0 border-r border-gray-200 p-2.5 last:border-r-0">
                 <p className="font-mono text-sm font-bold tabular-nums text-ocean">
                   {displayFitScore(match.score)}%
                 </p>
                 <p className="mt-0.5 truncate text-xs font-semibold text-slate">{match.model}</p>
-                <p className="truncate font-mono text-[10px] text-gray-500">
+                <p className="truncate text-[11px] text-gray-500">
                   {match.brand}
                   {match.recommendedSize ? ` · ${match.recommendedSize.minSize}–${match.recommendedSize.maxSize}m` : ''}
                 </p>
