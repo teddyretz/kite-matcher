@@ -1,3 +1,4 @@
+import { track } from '@vercel/analytics';
 import { ReviewEntry } from '@/lib/types';
 import SourceBadge from './SourceBadge';
 
@@ -5,7 +6,7 @@ type ForumReport = Extract<ReviewEntry, { source: 'forum' }>;
 
 const PLATFORM: Record<ForumReport['platform'], string> = { reddit: 'Reddit', kiteforum: 'Kiteforum' };
 
-export default function OwnerReports({ reports }: { reports: ForumReport[] }) {
+export default function OwnerReports({ reports, kiteSlug }: { reports: ForumReport[]; kiteSlug: string }) {
   if (reports.length === 0) return null;
   const owners = reports.reduce((n, r) => n + r.owner_count, 0);
 
@@ -26,6 +27,7 @@ export default function OwnerReports({ reports }: { reports: ForumReport[] }) {
               href={r.thread_url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => track('owner_report_clicked', { slug: kiteSlug, platform: r.platform })}
               className="text-sm font-semibold text-ocean hover:underline"
             >
               {r.thread_title}

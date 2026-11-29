@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import { useCompare } from './CompareContext';
 
 export default function CompareDrawer() {
@@ -67,6 +68,7 @@ export default function CompareDrawer() {
           </button>
           <Link
             href={`/compare?kites=${compareKites.join(',')}`}
+            onClick={() => track('compare_opened', { kite_count: compareKites.length })}
             aria-disabled={hasUnresolved && kitesLoading}
             className={`border px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               hasUnresolved && kitesLoading

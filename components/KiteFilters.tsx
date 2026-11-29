@@ -188,7 +188,7 @@ export default function KiteFilters({ kites }: KiteFiltersProps) {
 
       <div>
         <div className="mb-1.5 flex items-baseline justify-between">
-          <h4 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+          <h4 className="text-xs font-medium text-gray-500">
             Max price
           </h4>
           <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
@@ -204,6 +204,7 @@ export default function KiteFilters({ kites }: KiteFiltersProps) {
           value={filters.budget}
           onChange={(e) => setFilters({ budget: Number(e.target.value) })}
           className="w-full"
+          style={{ '--range-pct': `${((filters.budget - 500) / (5000 - 500)) * 100}%` } as React.CSSProperties}
         />
       </div>
 

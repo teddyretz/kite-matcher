@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { track } from '@vercel/analytics/react';
@@ -105,14 +105,14 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
             )}
           </div>
           <div className="p-6">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ocean">
+            <p className="text-xs font-semibold text-ocean">
               {kite.brand} · {kite.year}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate sm:text-4xl">
               {kite.model}
             </h1>
 
-            <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
               {kite.teds_pick && (
                 <span className="border border-sand bg-sand-light px-2 py-0.5 font-semibold text-sand">
                   Ted&apos;s Pick
@@ -147,7 +147,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
               <div className="mt-5 border border-gray-200 bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ocean">
+                    <p className="text-xs font-semibold text-ocean">
                       Review verdict
                     </p>
                     <p className="mt-1 text-sm font-semibold text-slate">
@@ -163,19 +163,19 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
                 </div>
                 <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                   <p className="text-gray-600">
-                    <span className="font-mono font-bold text-ocean">+</span> {kite.structured_review.pros[0]}
+                    <span className="font-bold text-ocean">+</span> {kite.structured_review.pros[0]}
                   </p>
                   <p className="text-gray-600">
-                    <span className="font-mono font-bold text-sand">−</span> {kite.structured_review.cons[0]}
+                    <span className="font-bold text-sand">−</span> {kite.structured_review.cons[0]}
                   </p>
                 </div>
-                <p className="mt-3 border-t border-gray-200 pt-2 font-mono text-[11px] text-gray-500">
+                <p className="mt-3 border-t border-gray-200 pt-2 text-xs text-gray-500">
                   Evidence: {evidenceLabel}
                   {evidenceSources.length > 0 && ` · ${evidenceSources.join(', ')}`}
                 </p>
                 <a
                   href="#review-summary"
-                  className="mt-2 inline-block font-mono text-xs font-semibold text-ocean hover:underline"
+                  className="mt-2 inline-block text-xs font-semibold text-ocean hover:underline"
                 >
                   Full verdict &amp; sources ↓
                 </a>
@@ -188,7 +188,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
       {/* Discipline Scores + Interactive Size Guide */}
       <div className="mb-6 grid gap-6 md:grid-cols-2">
         <section className="border border-gray-200 bg-card p-5">
-          <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+          <h2 className="mb-4 text-sm font-bold text-slate">
             Discipline scores
           </h2>
           <div className="space-y-3">
@@ -196,9 +196,9 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
               const score = kite.discipline_scores[key];
               return (
                 <div key={key}>
-                  <div className="mb-1 flex items-baseline justify-between font-mono text-xs">
+                  <div className="mb-1 flex items-baseline justify-between text-xs">
                     <span className="text-gray-600">{label}</span>
-                    <span className="font-semibold tabular-nums text-slate">{score}/100</span>
+                    <span className="font-mono font-semibold tabular-nums text-slate">{score}/100</span>
                   </div>
                   <div className="h-2 w-full bg-gray-100">
                     <div
@@ -214,7 +214,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
 
         <section className="border border-gray-200 bg-card p-5">
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+            <h2 className="text-sm font-bold text-slate">
               Recommended kite size
             </h2>
             <span className="border border-ocean bg-ocean-light px-2.5 py-0.5 font-mono text-sm font-bold tabular-nums text-ocean">
@@ -227,9 +227,9 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
 
           <div className="space-y-3">
             <div>
-              <div className="mb-1 flex justify-between font-mono text-[11px]">
+              <div className="mb-1 flex justify-between text-xs">
                 <label htmlFor="detail-weight" className="text-gray-500">Rider weight</label>
-                <span className="font-semibold tabular-nums text-slate">
+                <span className="font-mono font-semibold tabular-nums text-slate">
                   {riderWeightKg} kg ({Math.round(riderWeightKg * 2.20462)} lb)
                 </span>
               </div>
@@ -242,13 +242,14 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
                 value={riderWeightKg}
                 onChange={(e) => setRiderWeightKg(Number(e.target.value))}
                 className="w-full"
+                style={{ '--range-pct': `${((riderWeightKg - 50) / (120 - 50)) * 100}%` } as CSSProperties}
               />
             </div>
 
             <div>
-              <div className="mb-1 flex justify-between font-mono text-[11px]">
+              <div className="mb-1 flex justify-between text-xs">
                 <label htmlFor="detail-wind" className="text-gray-500">Target wind</label>
-                <span className="font-semibold tabular-nums text-slate">{windKnots} kt</span>
+                <span className="font-mono font-semibold tabular-nums text-slate">{windKnots} kt</span>
               </div>
               <input
                 id="detail-wind"
@@ -259,10 +260,11 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
                 value={windKnots}
                 onChange={(e) => setWindKnots(Number(e.target.value))}
                 className="w-full"
+                style={{ '--range-pct': `${((windKnots - 10) / (35 - 10)) * 100}%` } as CSSProperties}
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-1 pt-1">
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
               {(['twin-tip', 'surfboard', 'hydrofoil'] as const).map((b) => (
                 <button
                   key={b}
@@ -285,14 +287,14 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
 
       {/* Specs */}
       <div className="mb-6 border border-gray-200 bg-card p-5">
-        <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+        <h2 className="mb-4 text-sm font-bold text-slate">
           Specifications
         </h2>
         <div className="grid sm:grid-cols-2 gap-x-8">
           {specs.map(([label, value]) => (
             <div key={label} className="flex justify-between border-b border-gray-100 py-2 text-xs">
               <span className="text-gray-500">{label}</span>
-              <span className="font-mono font-semibold tabular-nums capitalize text-slate">{value}</span>
+              <span className="font-semibold tabular-nums capitalize text-slate">{value}</span>
             </div>
           ))}
         </div>
@@ -331,14 +333,14 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
           <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
             Video reviews
           </h2>
-          <YouTubeReviews reviews={youtubeReviews} />
+          <YouTubeReviews reviews={youtubeReviews} kiteSlug={kite.slug} />
         </div>
       )}
 
       {/* Owner Reports */}
       {forumReports.length > 0 && (
         <div className="mb-6 border border-gray-200 bg-card p-5">
-          <OwnerReports reports={forumReports} />
+          <OwnerReports reports={forumReports} kiteSlug={kite.slug} />
         </div>
       )}
 
