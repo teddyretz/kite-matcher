@@ -17,7 +17,7 @@ A kite buying advisor at **findmykite.com**. Helps kitesurfers find the right ki
 | Styling | Tailwind CSS 3.4.x |
 | Data | Per-kite JSON files in `data/kites/` (Zod-validated) |
 | LLM | `@anthropic-ai/sdk` — `claude-sonnet-4-6` for review synthesis |
-| User reviews | Supabase (separate `reviews` table) |
+| User reviews | Neon Postgres (`user_reviews` table, via `/api/reviews`) |
 | Deploy | Vercel |
 
 ---
@@ -40,6 +40,7 @@ app/
     compare/page.tsx      ← comparison (server wrapper → CompareContent client)
     about/page.tsx
     api/kites/route.ts    ← REST endpoint (used by CompareContext via fetch)
+    api/reviews/route.ts  ← GET/POST rider reviews (Neon; validated, honeypot, 3/hour per hashed IP)
 ```
 
 ### Data Flow
@@ -89,8 +90,8 @@ app/
 |---|---|---|
 | `ANTHROPIC_API_KEY` | `npm run process-reviews` | `sk-ant-...` for `claude-sonnet-4-6` |
 | `NEXT_PUBLIC_SITE_URL` | optional | Canonical URL base. Defaults to `https://findmykite.com`. Override per environment for staging. |
-| `NEXT_PUBLIC_SUPABASE_URL` | optional | Enables user review submission |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | optional | Enables user review submission |
+| `DATABASE_URL` | optional | Neon Postgres for rider reviews. Set by the Vercel Neon integration; the `user_reviews` table is created on first request. Without it the review form is hidden. |
+| `REVIEW_IP_SALT` | optional | Salt for the hashed IPs used to rate-limit review submissions |
 
 The frontend has no required env vars — it builds and runs from the JSON files alone.
 
