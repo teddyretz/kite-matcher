@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { track } from '@vercel/analytics';
-import { supabase, supabaseConfigured, UserReview } from '@/lib/supabase';
+import type { UserReview } from '@/lib/userReviews';
 
 interface UserReviewsProps {
   kiteSlug: string;
@@ -34,32 +34,29 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [enabled, setEnabled] = useState(false);
 
   const [authorName, setAuthorName] = useState('');
   const [rating, setRating] = useState(0);
   const [experienceLevel, setExperienceLevel] = useState('');
   const [ridingStyle, setRidingStyle] = useState('');
   const [reviewText, setReviewText] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot, hidden from people
 
   useEffect(() => {
-    if (!supabaseConfigured) {
-      setLoading(false);
-      return;
-    }
     fetchReviews();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kiteSlug]);
 
   async function fetchReviews() {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('reviews')
-      .select('*')
-      .eq('kite_slug', kiteSlug)
-      .order('created_at', { ascending: false });
-
-    if (!error && data) {
-      setReviews(data);
+    try {
+      const res = await fetch(`/api/reviews?slug=${encodeURIComponent(kiteSlug)}`);
+      const data: { enabled: boolean; reviews: UserReview[] } = await res.json();
+      setEnabled(data.enabled);
+      setReviews(data.reviews ?? []);
+    } catch {
+      setEnabled(false);
     }
     setLoading(false);
   }
@@ -73,17 +70,31 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
     if (!reviewText.trim()) { setError('Please write a review'); return; }
 
     setSubmitting(true);
-    const { error: insertError } = await supabase.from('reviews').insert({
-      kite_slug: kiteSlug,
-      author_name: authorName.trim(),
-      rating,
-      experience_level: experienceLevel || 'not specified',
-      riding_style: ridingStyle || 'not specified',
-      review_text: reviewText.trim(),
-    });
+    let failure = '';
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kite_slug: kiteSlug,
+          author_name: authorName.trim(),
+          rating,
+          experience_level: experienceLevel || undefined,
+          riding_style: ridingStyle || undefined,
+          review_text: reviewText.trim(),
+          website,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        failure = data.error ?? 'Failed to submit review. Please try again.';
+      }
+    } catch {
+      failure = 'Failed to submit review. Please try again.';
+    }
 
-    if (insertError) {
-      setError('Failed to submit review. Please try again.');
+    if (failure) {
+      setError(failure);
       setSubmitting(false);
       return;
     }
@@ -106,7 +117,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
         <h3 className="text-base font-bold text-slate">
           Rider Reviews {reviews.length > 0 && `(${reviews.length})`}
         </h3>
-        {!showForm && supabaseConfigured && (
+        {!showForm && enabled && (
           <button
             onClick={() => { setShowForm(true); setSubmitted(false); }}
             className="px-4 py-1.5 text-sm font-medium bg-sand text-white rounded-lg hover:bg-sand-dark transition-colors"
@@ -123,8 +134,18 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
       )}
 
       {/* Review Form */}
-      {showForm && supabaseConfigured && (
+      {showForm && enabled && (
         <form onSubmit={handleSubmit} className="bg-surface rounded-lg p-5 border border-gray-100 space-y-4">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={e => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           <div>
             <label className="block text-sm font-medium text-slate mb-1">Your Rating</label>
             <StarInput value={rating} onChange={setRating} />
@@ -139,6 +160,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
                 onChange={e => setAuthorName(e.target.value)}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"
                 placeholder="Your name"
+                maxLength={60}
               />
             </div>
             <div>
@@ -179,6 +201,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
               value={reviewText}
               onChange={e => setReviewText(e.target.value)}
               rows={4}
+              maxLength={2000}
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"
               placeholder="What do you think of this kite? How does it fly, what conditions did you ride it in?"
             />
@@ -208,9 +231,9 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
       {/* Existing Reviews */}
       {loading ? (
         <p className="text-sm text-gray-400">Loading reviews...</p>
-      ) : !supabaseConfigured ? (
+      ) : !enabled ? (
         <p className="text-sm text-gray-400 italic">
-          User reviews will be available once the database is connected.
+          Rider reviews are unavailable right now.
         </p>
       ) : reviews.length === 0 ? (
         <p className="text-sm text-gray-400">No rider reviews yet. Be the first!</p>
