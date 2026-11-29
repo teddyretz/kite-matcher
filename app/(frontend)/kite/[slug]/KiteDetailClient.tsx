@@ -7,6 +7,7 @@ import { track } from '@vercel/analytics/react';
 import type { DisciplineKey, Kite, ReviewEntry } from '@/lib/types';
 import { getRelatedKites, recommendKiteSizeRange, type BoardType } from '@/lib/matcher';
 import { retailerSearchUrls } from '@/lib/retailers';
+import { usedMarketplaceLinks, type UsedDeal } from '@/lib/usedDeals';
 import { brandSlug } from '@/lib/seo';
 import StructuredReview from '@/components/StructuredReview';
 import YouTubeReviews from '@/components/YouTubeReviews';
@@ -14,7 +15,11 @@ import OwnerReports from '@/components/OwnerReports';
 import KiteCard from '@/components/KiteCard';
 import UserReviews from '@/components/UserReviews';
 import { normalizeBuyLink } from '@/lib/buyLinks';
-import { sourceMixLabel, sourceType } from '@/lib/reviewers';
+import {
+  sourceIndependenceLabel,
+  sourceIndependenceTier,
+  sourceMixLabel,
+} from '@/lib/reviewers';
 
 const DISCIPLINE_ROWS: Array<{ key: DisciplineKey; label: string }> = [
   { key: 'freeride', label: 'Freeride' },
@@ -29,7 +34,15 @@ function buyLinkTypeMeta(type?: 'direct_product' | 'search_fallback') {
   return { badge: 'Search', detail: 'Retailer search' };
 }
 
-export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKites: Kite[] }) {
+export default function KiteDetailClient({
+  kite,
+  allKites,
+  usedDeals = [],
+}: {
+  kite: Kite;
+  allKites: Kite[];
+  usedDeals?: UsedDeal[];
+}) {
   const related = getRelatedKites(kite, allKites, 3);
   const youtubeReviews = (kite.reviews ?? []).filter(
     (r): r is Extract<ReviewEntry, { source: 'youtube' }> => r.source === 'youtube',
@@ -38,6 +51,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
     (r): r is Extract<ReviewEntry, { source: 'forum' }> => r.source === 'forum',
   );
   const [imgError, setImgError] = useState(false);
+  const [filterUsedBySize, setFilterUsedBySize] = useState(false);
 
   // Interactive rider-weight kite size estimator
   const [riderWeightKg, setRiderWeightKg] = useState(80);
@@ -53,10 +67,15 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
     [kite, riderWeightKg, windKnots, boardType],
   );
 
+  const usedLinks = useMemo(
+    () => usedMarketplaceLinks(kite, filterUsedBySize ? sizeRec.minSize : undefined),
+    [kite, filterUsedBySize, sizeRec.minSize],
+  );
+
   const evidenceSources = kite.structured_review?.sources ?? [];
   const evidenceLabel = sourceMixLabel(evidenceSources);
-  const allIndependent =
-    evidenceSources.length > 0 && evidenceSources.every((s) => sourceType(s) === 'independent');
+  const independenceTier = sourceIndependenceTier(evidenceSources);
+  const independenceLabel = sourceIndependenceLabel(evidenceSources);
 
   const specs = [
     ['Canopy Shape', kite.canopy_shape.toUpperCase()],
@@ -303,12 +322,20 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
       {/* Review Summary */}
       {kite.structured_review ? (
         <div id="review-summary" className="mb-6 scroll-mt-20 border border-gray-200 bg-card p-5">
-          <div className="mb-1 flex items-center gap-3">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+          <div className="mb-1 flex flex-wrap items-center gap-2.5">
+            <h2 className="text-sm font-bold text-slate">
               Review summary
             </h2>
-            <span className="border border-ocean/40 bg-ocean-light px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-ocean">
-              {allIndependent ? 'Independent sources' : 'Mixed sources'}
+            <span
+              className={`border px-2 py-0.5 text-[11px] font-semibold ${
+                independenceTier === 'independent'
+                  ? 'border-emerald-300 text-emerald-700'
+                  : independenceTier === 'shop-only'
+                  ? 'border-amber-300 text-amber-700'
+                  : 'border-ocean/40 bg-ocean-light text-ocean'
+              }`}
+            >
+              {independenceLabel}
             </span>
           </div>
           <p className="mb-5 text-xs text-gray-500">
@@ -318,11 +345,11 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
         </div>
       ) : (
         <div className="mb-6 border border-gray-200 bg-card p-5">
-          <h2 className="mb-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+          <h2 className="mb-2 text-sm font-bold text-slate">
             Review summary
           </h2>
           <p className="text-xs text-gray-500">
-            No synthesized review yet for this model year.
+            No video reviews yet for this model year.
           </p>
         </div>
       )}
@@ -349,14 +376,19 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
         <UserReviews kiteSlug={kite.slug} />
       </div>
 
-      {/* Pricing */}
+      {/* Pricing & Used Deal Finder */}
       <div className="mb-6 border border-gray-200 bg-card p-5">
-        <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
-          Where to buy
-        </h2>
-        <div className="space-y-5">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate">
+            Where to buy
+          </h2>
+          <span className="text-[11px] text-gray-400">
+            Shop and used links never affect fit scores or rankings.
+          </span>
+        </div>
+        <div className="space-y-6">
           <div>
-            <h3 className="mb-2 font-mono text-[11px] font-semibold uppercase text-gray-500">New</h3>
+            <h3 className="mb-2 text-xs font-semibold text-gray-500">New</h3>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {kite.buy_links.new.map((rawLink, i) => {
                 const link = normalizeBuyLink(rawLink);
@@ -379,7 +411,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-slate">{link.retailer}</span>
-                        <span className="border border-gray-300 bg-card px-1.5 py-0.5 font-mono text-[9px] uppercase text-gray-600">
+                        <span className="border border-gray-300 bg-card px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
                           {meta.badge}
                         </span>
                       </div>
@@ -393,32 +425,143 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
               })}
             </div>
           </div>
+
           {kite.price_new_aluula && (
             <p className="font-mono text-xs text-gray-500">
               Aluula version from ${kite.price_new_aluula.toLocaleString()}
             </p>
           )}
-          <div>
-            <h3 className="mb-2 font-mono text-[11px] font-semibold uppercase text-gray-500">Used</h3>
-            <div className="flex flex-wrap gap-3">
-              {kite.buy_links.used.map((link, i) => (
+
+          {/* Phase 2a + 2b Used Deal Finder */}
+          <div className="border-t border-gray-200 pt-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-semibold text-slate">
+                  Used deal finder
+                </h3>
+                <p className="text-[11px] text-gray-500">
+                  Pre-filtered second-hand searches for {kite.brand} {kite.model}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterUsedBySize((prev) => !prev)}
+                aria-pressed={filterUsedBySize}
+                className={`border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  filterUsedBySize
+                    ? 'border-ocean bg-ocean-light text-ocean'
+                    : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
+                }`}
+              >
+                {filterUsedBySize ? `Filtering by ${sizeRec.minSize}m ✓` : `Include ${sizeRec.minSize}m size`}
+              </button>
+            </div>
+
+            {usedDeals.length > 0 && (
+              <div className="mb-4">
+                <p className="mb-2 text-[11px] font-semibold text-emerald-700">
+                  In-stock used listings ({usedDeals.length})
+                </p>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {usedDeals.slice(0, 6).map((deal) => {
+                    const savingsPct =
+                      deal.currency === 'USD' && kite.price_new > deal.price
+                        ? Math.round(((kite.price_new - deal.price) / kite.price_new) * 100)
+                        : null;
+                    const currencySymbol = deal.currency === 'GBP' ? '£' : deal.currency === 'EUR' ? '€' : '$';
+                    return (
+                      <a
+                        key={deal.id}
+                        href={deal.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          track('used_deal_clicked', {
+                            slug: kite.slug,
+                            shop: deal.shop,
+                            price: deal.price,
+                          })
+                        }
+                        className="flex items-center justify-between gap-3 border border-emerald-200 bg-surface p-3 transition-colors hover:border-ocean"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-slate">{deal.title}</p>
+                          <p className="mt-0.5 text-[11px] text-gray-500">
+                            {deal.shop} · {deal.region}
+                            {deal.size_m ? ` · ${deal.size_m}m` : ''} · {deal.condition}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right font-mono tabular-nums">
+                          <span className="block text-sm font-bold text-ocean">
+                            {currencySymbol}{Math.round(deal.price).toLocaleString()}
+                          </span>
+                          {savingsPct && savingsPct >= 10 && (
+                            <span className="block text-[10px] font-semibold text-emerald-700">
+                              ~{savingsPct}% off new
+                            </span>
+                          )}
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {usedLinks.map((link) => (
                 <a
-                  key={i}
+                  key={link.source}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => track('used_market_clicked', { slug: kite.slug, source: link.source })}
-                  className="text-xs font-semibold text-ocean hover:underline"
+                  onClick={() =>
+                    track('used_market_clicked', {
+                      slug: kite.slug,
+                      source: link.source,
+                      size_filtered: filterUsedBySize,
+                    })
+                  }
+                  className="flex items-center justify-between gap-3 border border-gray-200 bg-surface p-3 transition-colors hover:border-ocean"
                 >
-                  {link.source} →
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate">{link.source}</span>
+                      <span className="border border-gray-200 bg-card px-1.5 py-0.5 text-[10px] text-gray-500">
+                        {link.region}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-gray-500">{link.note}</p>
+                  </div>
+                  <span className="shrink-0 text-xs font-semibold text-ocean" aria-hidden>
+                    Search →
+                  </span>
                 </a>
               ))}
             </div>
+
+            {kite.buy_links.used.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                <span>More classifieds:</span>
+                {kite.buy_links.used.map((link, i) => (
+                  <a
+                    key={i}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track('used_market_clicked', { slug: kite.slug, source: link.source })}
+                    className="font-semibold text-ocean hover:underline"
+                  >
+                    {link.source} →
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="border-t border-gray-200 pt-4">
-            <h3 className="mb-2 font-mono text-[11px] font-semibold uppercase text-gray-500">
-              Search shops
+            <h3 className="mb-2 text-xs font-semibold text-gray-500">
+              Search shops (new)
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {retailerSearchUrls(kite).map((r) => (
@@ -431,7 +574,7 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
                   className="inline-flex items-center gap-1 border border-gray-200 bg-surface px-2.5 py-1 text-xs font-semibold text-gray-600 transition-colors hover:border-ocean hover:text-ocean"
                 >
                   <span>{r.name}</span>
-                  {r.region && <span className="font-mono text-[10px] text-gray-400">· {r.region}</span>}
+                  {r.region && <span className="text-[10px] text-gray-400">· {r.region}</span>}
                   <span aria-hidden>→</span>
                 </a>
               ))}

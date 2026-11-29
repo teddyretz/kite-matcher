@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAllKites, getKiteBySlug } from '@/lib/getKites';
+import { getUsedDealsForSlug } from '@/lib/getUsedDeals';
 import { SITE_URL, kiteJsonLd, breadcrumbJsonLd, brandSlug } from '@/lib/seo';
 import KiteDetailClient from './KiteDetailClient';
 
@@ -70,6 +71,8 @@ export default async function KiteProfilePage({
     );
   }
 
+  const usedDeals = getUsedDealsForSlug(kite.slug);
+
   return (
     <>
       <script
@@ -85,7 +88,7 @@ export default async function KiteProfilePage({
           ]),
         }}
       />
-      <KiteDetailClient kite={kite} allKites={allKites} />
+      <KiteDetailClient kite={kite} allKites={allKites} usedDeals={usedDeals} />
     </>
   );
 }

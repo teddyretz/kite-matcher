@@ -3,7 +3,7 @@ const nextConfig = {
   // Bundle per-kite JSON files with serverless functions so /api/kites
   // and on-demand server renders can read them at runtime.
   outputFileTracingIncludes: {
-    '/**': ['./data/kites/**/*.json'],
+    '/**': ['./data/kites/**/*.json', './data/deals.json'],
   },
   // Retired kite slugs: keep old links and search results pointing somewhere real.
   async redirects() {
