@@ -126,6 +126,42 @@ function extractYear(text: string): number | null {
   return m ? parseInt(m[1], 10) : null;
 }
 
+/**
+ * Extracts explicit generation/version tokens (e.g. "4" in "Nexus 4", "v2" in
+ * "Code V2", "2" in "XR Pro 2", "xr8" in "XR8") while ignoring kite sizes
+ * ("9m", "13.5m"), dimensions ("141x42cm"), and model years ("2025").
+ */
+function extractVersionTokens(text: string): Set<string> {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/\b20[12]\d\b/g, ' ')
+    .replace(/\b\d{1,2}(?:\.\d)?\s*m\b/g, ' ')
+    .replace(/\b\d+\s*(?:cm|mm|psi|ft|in)\b/g, ' ')
+    .replace(/\b\d+\s*x\s*\d+\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ');
+
+  const tokens = new Set<string>();
+  for (const tok of cleaned.split(' ')) {
+    if (!tok) continue;
+    // Standalone version number (e.g. "4" in "Nexus 4", "3" in "Section 3")
+    if (/^\d{1,2}$/.test(tok)) {
+      tokens.add(`v${tok}`);
+      continue;
+    }
+    // Explicit v-prefixed version (e.g. "v2", "v10")
+    if (/^v\d{1,2}$/.test(tok)) {
+      tokens.add(tok);
+      continue;
+    }
+    // Embedded version suffix on model name (e.g. "xr8", "xr6", "gts6")
+    const embedded = tok.match(/^([a-z]{2,})(\d{1,2})$/);
+    if (embedded) {
+      tokens.add(tok);
+    }
+  }
+  return tokens;
+}
+
 function loadAllKites(): ValidatedKite[] {
   return fs
     .readdirSync(DATA_DIR)
@@ -139,6 +175,7 @@ function matchProductToKite(product: ShopifyProduct, kites: ValidatedKite[]): Va
   const combinedAlnum = normalizeAlnum(combined);
   const titleQuals = detectQualifiers(product.title);
   const titleYear = extractYear(product.title);
+  const titleVersions = extractVersionTokens(product.title);
 
   let best: { kite: ValidatedKite; score: number } | null = null;
 
@@ -156,6 +193,18 @@ function matchProductToKite(product: ShopifyProduct, kites: ValidatedKite[]): Va
       if (!titleQuals.has(q)) qualMismatch = true;
     }
     if (qualMismatch) continue;
+
+    // Require exact generation/version token match so Nexus 3 never matches Nexus 4
+    // and XR6 never matches XR8.
+    const kiteVersions = extractVersionTokens(kite.model);
+    let versionMismatch = false;
+    for (const v of kiteVersions) {
+      if (!titleVersions.has(v)) versionMismatch = true;
+    }
+    for (const v of titleVersions) {
+      if (!kiteVersions.has(v)) versionMismatch = true;
+    }
+    if (versionMismatch) continue;
 
     const score = matchScore(kite, {
       id: String(product.id),
