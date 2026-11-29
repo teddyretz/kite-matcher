@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import type { DisciplineKey, Kite, SkillLevel } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { filtersToRiderProfile, useFilters } from '@/lib/useFilters';
@@ -55,6 +56,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
 
   const addKite = (slug: string) => {
     if (!slug || slugs.includes(slug) || slugs.length >= MAX_COMPARE) return;
+    track('kite_added_to_compare', { slug, source: 'compare_page' });
     updateKites([...slugs, slug]);
   };
   const removeKite = (slug: string) => updateKites(slugs.filter((s) => s !== slug));

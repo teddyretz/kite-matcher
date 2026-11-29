@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { track } from '@vercel/analytics';
 import { supabase, supabaseConfigured, UserReview } from '@/lib/supabase';
 
 interface UserReviewsProps {
@@ -87,6 +88,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
       return;
     }
 
+    track('user_review_submitted', { slug: kiteSlug, rating });
     setSubmitted(true);
     setSubmitting(false);
     setShowForm(false);

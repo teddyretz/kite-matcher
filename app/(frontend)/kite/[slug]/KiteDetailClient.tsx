@@ -333,14 +333,14 @@ export default function KiteDetailClient({ kite, allKites }: { kite: Kite; allKi
           <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
             Video reviews
           </h2>
-          <YouTubeReviews reviews={youtubeReviews} />
+          <YouTubeReviews reviews={youtubeReviews} kiteSlug={kite.slug} />
         </div>
       )}
 
       {/* Owner Reports */}
       {forumReports.length > 0 && (
         <div className="mb-6 border border-gray-200 bg-card p-5">
-          <OwnerReports reports={forumReports} />
+          <OwnerReports reports={forumReports} kiteSlug={kite.slug} />
         </div>
       )}
 
