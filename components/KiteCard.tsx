@@ -7,6 +7,7 @@ import { track } from '@vercel/analytics/react';
 import type { Kite } from '@/lib/types';
 import { displayFitScore, type KiteSizeRecommendation } from '@/lib/matcher';
 import { primaryDisciplineForKite } from '@/lib/seo';
+import { sourceIndependenceLabel, sourceIndependenceTier } from '@/lib/reviewers';
 import { useCompare } from './CompareContext';
 
 const DISCIPLINE_LABEL: Record<string, string> = {
@@ -69,6 +70,9 @@ export default function KiteCard({
   const inCompare = isInCompare(kite.slug);
   const primaryDiscipline = DISCIPLINE_LABEL[primaryDisciplineForKite(kite)] ?? 'Freeride';
   const barLabel = kite.bar_type === 'high-y' ? 'High-Y' : kite.bar_type === 'low-v' ? 'Low-V' : 'High-Y / Low-V';
+  const sources = kite.structured_review?.sources ?? [];
+  const independenceTier = sourceIndependenceTier(sources);
+  const independenceLabel = sourceIndependenceLabel(sources);
 
   return (
     <article className="flex flex-col border border-gray-200 bg-card transition-colors hover:border-ocean">
@@ -147,17 +151,30 @@ export default function KiteCard({
         )}
 
         {/* Rating + price */}
-        <div className="flex items-baseline justify-between border-t border-gray-100 pt-2.5 font-mono text-xs tabular-nums">
+        <div className="flex items-baseline justify-between gap-2 border-t border-gray-100 pt-2.5 text-xs tabular-nums">
           {kite.structured_review ? (
-            <span className="text-gray-600">
-              <strong className="text-slate">{kite.structured_review.rating.toFixed(1)}</strong>/5 ·{' '}
-              {kite.structured_review.sources.length}{' '}
-              {kite.structured_review.sources.length === 1 ? 'src' : 'srcs'}
+            <span className="flex flex-wrap items-center gap-1.5 text-gray-600">
+              <span className="font-mono">
+                <strong className="text-slate">{kite.structured_review.rating.toFixed(1)}</strong>/5 ·{' '}
+                {kite.structured_review.sources.length}{' '}
+                {kite.structured_review.sources.length === 1 ? 'review' : 'reviews'}
+              </span>
+              <span
+                className={`border px-1.5 py-0.5 text-[10px] font-semibold ${
+                  independenceTier === 'independent'
+                    ? 'border-emerald-300 text-emerald-700'
+                    : independenceTier === 'shop-only'
+                    ? 'border-amber-300 text-amber-700'
+                    : 'border-gray-300 text-gray-500'
+                }`}
+              >
+                {independenceLabel}
+              </span>
             </span>
           ) : (
-            <span className="text-gray-400">No synthesis yet</span>
+            <span className="text-gray-400">No reviews yet</span>
           )}
-          <span className="font-bold text-slate">${kite.price_new.toLocaleString()}</span>
+          <span className="font-mono font-bold text-slate">${kite.price_new.toLocaleString()}</span>
         </div>
 
         {/* Match reasons / tradeoff */}

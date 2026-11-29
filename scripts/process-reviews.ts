@@ -3,6 +3,7 @@ import path from 'path'
 
 import Anthropic from '@anthropic-ai/sdk'
 import { KiteSchema, type ValidatedKite } from '../lib/schema'
+import { reviewerForChannel } from '../lib/reviewers'
 
 type YouTubeReview = Extract<ValidatedKite['reviews'][number], { source: 'youtube' }>
 type StructuredReview = NonNullable<ValidatedKite['structured_review']>
@@ -12,31 +13,33 @@ const MAX_TOKENS = 3072
 const ROOT = path.resolve(__dirname, '..')
 const DATA_DIR = path.join(ROOT, 'data', 'kites')
 
-const SYSTEM_PROMPT = `You are a kitesurfing expert writing structured reviews for findmykite.com. Given one or more YouTube review transcripts for a single kite, you produce TWO outputs in one JSON response:
+const SYSTEM_PROMPT = `You are a kitesurfer summarizing YouTube kite reviews for findmykite.com. Given one or more review transcripts for a single kite, return TWO outputs in one JSON response:
 
-1. \`review\` — the consolidated expert take across all transcripts.
-2. \`videos\` — a per-source written summary of what each individual reviewer said.
+1. \`review\` — a consolidated take across all non-brand transcripts.
+2. \`videos\` — a per-source summary and 0–5 score for each individual reviewer.
 
-Principles:
-- Be HONEST. Surface real weaknesses. Do not sanitize. Reviewers often hedge; you should not.
-- Ground every claim in the transcripts. Do not invent specs or fabricate pros/cons.
-- Consolidate across transcripts for \`review\`. If reviewers disagree, prefer the more specific observation.
-- Each \`videos\` entry summarizes that ONE reviewer's view. Different reviewers may emphasize different things — that's fine, write what THEY said.
-- Output written summaries, not transcribed speech. No "hello and welcome to..." style intros. No filler like "they said that".
+Voice & rules:
+- Write like a kiter talking at the beach, not a brochure or an AI assistant.
+- Plain, direct sentences. No hype words ("game-changer", "effortless", "elevate", "seamless", "unlock", "delivers", "dialed in", "whether you're").
+- Be honest. Keep real drawbacks and caveats. Reviewers hedge; you should state the downside plainly.
+- Ground every claim in the transcripts. Do not invent specs, wind numbers, or pros/cons that aren't in the transcripts.
+- If two reviewers disagree, note the difference or favor the more specific on-water observation.
+- Write clean prose, not spoken filler. No "welcome back to the channel" or "the reviewer noted that".
 
 Field guide for \`review\`:
-- rating: number 0-5, one decimal. 5 = iconic/best-in-class. 4.5 = excellent. 4 = very good. 3.5 = solid. 3 = mixed. Below 3 only if reviewers were notably critical.
-- summary: 2-3 sentences capturing the kite's character, main strength, and main caveat.
-- pros: 3-6 concrete strengths, drawn from the transcripts.
-- cons: 2-5 honest weaknesses. If reviewers raised a concern, include it — do not omit to be polite.
-- best_for: one sentence describing the rider this kite suits.
-- not_for: one sentence describing who should skip this kite.
-- rec_blurb: one punchy sentence (max ~18 words) for card display. Memorable, specific, not generic.
-- sources: list of reviewer NAMES that contributed (e.g. "Jason Montreal", "Kitemana"). Just the name, not "(channel name)".
+- rating: number 0–5, one decimal. 5 = best-in-class benchmark. 4.5 = standout. 4 = very good. 3.5 = solid with clear compromises. 3 = mixed. Below 3 only if reviewers were clearly critical.
+- summary: 2–3 plain sentences covering how the kite flies, its main strength, and its main trade-off.
+- pros: 3–6 specific strengths backed by the transcripts.
+- cons: 2–5 honest weaknesses or trade-offs raised by reviewers.
+- best_for: one clear sentence on who will enjoy this kite.
+- not_for: one clear sentence on who should skip it.
+- rec_blurb: one short, specific sentence (max ~18 words) for card display.
+- sources: exact reviewer NAMES that contributed (e.g. "Jason Montreal", "Kitemana", "MACkite"). Name only, no channel suffixes.
 
 Field guide for each \`videos\` entry:
-- video_id: the EXACT video_id string from the source header (look for "[video_id: ...]"). Critical — this lets us match the summary back to the right video.
-- summary: 2-3 sentences (max ~60 words) on what THIS reviewer specifically said about the kite. Their main take, what they liked, what they criticized. Written prose, not a transcript snippet.`
+- video_id: the EXACT video_id string from the source header ("[video_id: ...]").
+- rating: number 0–5, one decimal, reflecting how positively THIS reviewer rated or spoke about the kite.
+- summary: 2–3 plain sentences (max ~60 words) on what THIS reviewer said — main takeaway, what stood out, and what they criticized.`
 
 const SCHEMA = {
   type: 'object' as const,
@@ -63,9 +66,10 @@ const SCHEMA = {
       items: {
         type: 'object' as const,
         additionalProperties: false,
-        required: ['video_id', 'summary'],
+        required: ['video_id', 'rating', 'summary'],
         properties: {
           video_id: { type: 'string' as const },
+          rating: { type: 'number' as const },
           summary: { type: 'string' as const },
         },
       },
@@ -75,7 +79,7 @@ const SCHEMA = {
 
 interface LlmOutput {
   review: StructuredReview
-  videos: Array<{ video_id: string; summary: string }>
+  videos: Array<{ video_id: string; rating: number; summary: string }>
 }
 
 function loadAllKites(): ValidatedKite[] {
@@ -159,7 +163,11 @@ async function main() {
 
   const targets = filtered.filter((k) => {
     const hasTranscript = k.reviews.some(
-      (r) => r.source === 'youtube' && r.full_transcript && r.full_transcript.length > 200,
+      (r) =>
+        r.source === 'youtube' &&
+        r.full_transcript &&
+        r.full_transcript.length > 200 &&
+        reviewerForChannel(r.channel_url)?.type !== 'brand',
     )
     const hasStructured = !!k.structured_review && typeof k.structured_review.rating === 'number'
     return hasTranscript && (args.overwrite || !hasStructured)
@@ -174,7 +182,10 @@ async function main() {
   let failed = 0
   for (const kite of batch) {
     const transcripts = kite.reviews.filter(
-      (r): r is YouTubeReview => r.source === 'youtube' && !!r.full_transcript,
+      (r): r is YouTubeReview =>
+        r.source === 'youtube' &&
+        !!r.full_transcript &&
+        reviewerForChannel(r.channel_url)?.type !== 'brand',
     )
     console.log(`\n[${ok + failed + 1}/${batch.length}] ${kite.slug} — ${transcripts.length} transcript(s)`)
     try {
@@ -183,14 +194,16 @@ async function main() {
         `  rating: ${review.rating} | pros: ${review.pros.length} | cons: ${review.cons.length} | sources: ${review.sources.join(', ')}`,
       )
       console.log(`  blurb: ${review.rec_blurb}`)
-      const summaryById = new Map(videos.map((v) => [v.video_id, v.summary]))
-      const matched = transcripts.filter((t) => summaryById.has(t.video_id)).length
-      console.log(`  per-video summaries: ${matched}/${transcripts.length} matched by video_id`)
+      const videoById = new Map(videos.map((v) => [v.video_id, v]))
+      const matched = transcripts.filter((t) => videoById.has(t.video_id)).length
+      console.log(`  per-video summaries & ratings: ${matched}/${transcripts.length} matched by video_id`)
       if (!args.dryRun) {
         const updatedReviews = kite.reviews.map((r) => {
           if (r.source !== 'youtube') return r
-          const s = summaryById.get(r.video_id)
-          return s ? { ...r, summary: s } : r
+          const v = videoById.get(r.video_id)
+          if (!v) return r
+          const clampedRating = Math.round(Math.max(0, Math.min(5, v.rating)) * 10) / 10
+          return { ...r, summary: v.summary, rating: clampedRating }
         })
         writeKite({ ...kite, structured_review: review, reviews: updatedReviews })
         console.log(`  ✓ written to data/kites/${kite.slug}.json`)

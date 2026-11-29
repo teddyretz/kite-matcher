@@ -29,6 +29,8 @@ export const REVIEWERS: Record<string, Reviewer> = {
     note: 'Plus-Sized Kite Reviews. Discloses demo kites lent by MACkiteboarding and brands.',
   },
   '@kitemana': { name: 'Kitemana', type: 'retailer', note: 'Online kite shop that sells the kites it reviews.' },
+  '@mackiteboarding': { name: 'MACkite', type: 'retailer', note: 'Online kite shop (Grand Haven, MI) that sells the kites it reviews.' },
+  '@mackiteboardingofficial': { name: 'MACkite', type: 'retailer', note: 'Online kite shop (Grand Haven, MI) that sells the kites it reviews.' },
   '@realwatersports': { name: 'REAL Watersports', type: 'retailer', note: 'Kite shop and school, Cape Hatteras.' },
   '@kiterepublicaustralia': { name: 'Kite Republic', type: 'retailer', note: 'Australian kite shop.' },
   '@forcekiteandwake': { name: 'FORCE Kiteboarding', type: 'retailer', note: 'Kite shop and school.' },
@@ -67,4 +69,63 @@ export function sourceMixLabel(names: string[]): string {
   for (const n of names) counts.set(sourceType(n), (counts.get(sourceType(n)) ?? 0) + 1);
   const parts = [...counts].map(([type, n]) => `${n} ${type === 'owner' ? 'owner' : type}`);
   return `${parts.join(' + ')} source${names.length === 1 ? '' : 's'}`;
+}
+
+export type SourceIndependenceTier = 'independent' | 'mixed' | 'shop-only' | 'unverified';
+
+/**
+ * Classifies a list of review source names by whether they include independent
+ * reviewers, shop/retailer channels only, a mix, or unverified channels.
+ */
+export function sourceIndependenceTier(names: string[]): SourceIndependenceTier {
+  if (names.length === 0) return 'unverified';
+  const types = names.map((n) => sourceType(n));
+  const hasIndependent = types.some((t) => t === 'independent');
+  const hasShop = types.some((t) => t === 'retailer');
+  const allIndependent = types.every((t) => t === 'independent');
+  const allShop = types.every((t) => t === 'retailer');
+  if (allIndependent) return 'independent';
+  if (allShop) return 'shop-only';
+  if (hasIndependent || hasShop) return 'mixed';
+  return 'unverified';
+}
+
+export function sourceIndependenceLabel(names: string[]): string {
+  const tier = sourceIndependenceTier(names);
+  if (tier === 'independent') return 'Independent';
+  if (tier === 'shop-only') return 'Shop only';
+  if (tier === 'mixed') return 'Mixed sources';
+  return 'Unverified';
+}
+
+export interface RatingSplit {
+  independentAvg: number | null;
+  independentCount: number;
+  shopAvg: number | null;
+  shopCount: number;
+}
+
+/**
+ * Computes separate average ratings for independent reviewers vs shop/retailer
+ * channels when per-video ratings are present.
+ */
+export function splitVideoRatings(
+  videos: Array<{ reviewer: string; rating?: number }>,
+): RatingSplit {
+  const indep: number[] = [];
+  const shop: number[] = [];
+  for (const v of videos) {
+    if (typeof v.rating !== 'number' || Number.isNaN(v.rating)) continue;
+    const t = sourceType(v.reviewer);
+    if (t === 'independent') indep.push(v.rating);
+    else if (t === 'retailer') shop.push(v.rating);
+  }
+  const avg = (arr: number[]) =>
+    arr.length > 0 ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10 : null;
+  return {
+    independentAvg: avg(indep),
+    independentCount: indep.length,
+    shopAvg: avg(shop),
+    shopCount: shop.length,
+  };
 }

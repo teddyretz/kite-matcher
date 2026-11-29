@@ -39,6 +39,7 @@ export type ReviewEntry =
       excerpt: string;
       verdict: string;
       summary?: string;
+      rating?: number;
       full_transcript?: string;
     }
   | {
