@@ -1,5 +1,9 @@
 import { StructuredReview as StructuredReviewType } from '@/lib/types';
-import { sourceType } from '@/lib/reviewers';
+import {
+  reviewerByName,
+  sourceType,
+  splitVideoRatings,
+} from '@/lib/reviewers';
 import SourceBadge from './SourceBadge';
 
 function Stars({ rating }: { rating: number }) {
@@ -27,7 +31,12 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-type SourceVideo = { reviewer: string; video_url: string; video_title: string };
+type SourceVideo = {
+  reviewer: string;
+  video_url: string;
+  video_title: string;
+  rating?: number;
+};
 
 export default function StructuredReview({
   review,
@@ -36,12 +45,42 @@ export default function StructuredReview({
   review: StructuredReviewType;
   videos?: SourceVideo[];
 }) {
+  const split = splitVideoRatings(videos);
+  const showSplit = split.independentAvg !== null || split.shopAvg !== null;
+
   return (
     <div className="space-y-6">
-      <div className="flex items-baseline gap-4">
-        <span className="text-4xl font-bold text-slate">{review.rating.toFixed(1)}</span>
-        <Stars rating={review.rating} />
-        <span className="text-sm text-gray-500">/ 5.0</span>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-4xl font-bold tabular-nums text-slate">
+            {review.rating.toFixed(1)}
+          </span>
+          <Stars rating={review.rating} />
+          <span className="font-mono text-sm tabular-nums text-gray-500">/ 5.0</span>
+        </div>
+
+        {showSplit && (
+          <div className="flex flex-wrap gap-2 text-xs">
+            <div className="border border-gray-200 bg-surface px-3 py-1.5">
+              <span className="text-gray-500">Independent</span>{' '}
+              <span className="font-mono font-bold tabular-nums text-slate">
+                {split.independentAvg !== null ? `${split.independentAvg.toFixed(1)}/5` : '—'}
+              </span>
+              {split.independentCount > 0 && (
+                <span className="ml-1 text-[11px] text-gray-400">({split.independentCount})</span>
+              )}
+            </div>
+            <div className="border border-gray-200 bg-surface px-3 py-1.5">
+              <span className="text-gray-500">Shop</span>{' '}
+              <span className="font-mono font-bold tabular-nums text-slate">
+                {split.shopAvg !== null ? `${split.shopAvg.toFixed(1)}/5` : '—'}
+              </span>
+              {split.shopCount > 0 && (
+                <span className="ml-1 text-[11px] text-gray-400">({split.shopCount})</span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <p className="text-gray-700 leading-relaxed">{review.summary}</p>
@@ -83,33 +122,57 @@ export default function StructuredReview({
       </div>
 
       {review.sources.length > 0 && (
-        <div className="pt-2 border-t border-gray-100">
-          <p className="text-xs text-gray-500">
-            <span className="font-semibold">Distilled from reviews by:</span>{' '}
-            {review.sources.map((source, i) => {
-              // Link each reviewer to their original video so readers can check the source.
-              const video = videos.find((v) => v.reviewer === source);
-              return (
-                <span key={source}>
-                  {i > 0 && ', '}
-                  {video ? (
-                    <a
-                      href={video.video_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={video.video_title}
-                      className="text-ocean hover:underline"
-                    >
-                      {source}
-                    </a>
-                  ) : (
-                    source
-                  )}{' '}
-                  <SourceBadge type={sourceType(source)} />
-                </span>
-              );
-            })}
-          </p>
+        <div className="pt-4 border-t border-gray-200">
+          <h3 className="mb-2 text-xs font-semibold text-gray-500">
+            Reviewer disclosure
+          </h3>
+          <div className="overflow-x-auto border border-gray-200 bg-surface">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-gray-200 text-gray-500">
+                  <th className="px-3 py-2 font-semibold">Reviewer</th>
+                  <th className="px-3 py-2 font-semibold">Commercial tie</th>
+                  <th className="px-3 py-2 font-semibold">Score</th>
+                  <th className="px-3 py-2 font-semibold">Disclosure</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {review.sources.map((source) => {
+                  const video = videos.find((v) => v.reviewer === source);
+                  const meta = reviewerByName(source);
+                  const type = sourceType(source);
+                  return (
+                    <tr key={source}>
+                      <td className="px-3 py-2 font-medium text-slate whitespace-nowrap">
+                        {video ? (
+                          <a
+                            href={video.video_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={video.video_title}
+                            className="text-ocean hover:underline"
+                          >
+                            {source} ↗
+                          </a>
+                        ) : (
+                          source
+                        )}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <SourceBadge type={type} note={meta?.note} />
+                      </td>
+                      <td className="px-3 py-2 font-mono tabular-nums text-slate whitespace-nowrap">
+                        {typeof video?.rating === 'number' ? `${video.rating.toFixed(1)}/5` : '—'}
+                      </td>
+                      <td className="px-3 py-2 text-gray-600">
+                        {meta?.note ?? 'Affiliation not yet confirmed.'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

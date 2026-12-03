@@ -28,6 +28,7 @@ const YouTubeReview = z.object({
   excerpt: z.string(),
   verdict: z.string(),
   summary: z.string().optional(),
+  rating: z.number().min(0).max(5).optional(),
   full_transcript: z.string().optional(),
 });
 

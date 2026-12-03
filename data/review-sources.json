@@ -14,5 +14,89 @@
       "First Impressions"
     ],
     "max_recent": 50
+  },
+  {
+    "reviewer": "Our Kite Life",
+    "channel": "Our Kite Life",
+    "channel_url": "https://www.youtube.com/@OurKiteLife",
+    "commercial_tie": "independent",
+    "title_include": [
+      "Review"
+    ],
+    "title_exclude": [
+      "Board Review",
+      "Foil Board",
+      "Harness",
+      "Bar Review",
+      "Wing",
+      "Parawing",
+      "Vlog",
+      "Podcast"
+    ],
+    "max_recent": 50
+  },
+  {
+    "reviewer": "Kitemana",
+    "channel": "Kitemana",
+    "channel_url": "https://www.youtube.com/@Kitemana",
+    "commercial_tie": "shop-affiliated",
+    "title_include": [
+      "Review"
+    ],
+    "title_exclude": [
+      "Board",
+      "Bar",
+      "Harness",
+      "Foil",
+      "Wing",
+      "Wetsuit",
+      "Short"
+    ],
+    "max_recent": 60
+  },
+  {
+    "reviewer": "MACkite",
+    "channel": "MACkite",
+    "channel_url": "https://www.youtube.com/@MACkiteboarding",
+    "commercial_tie": "shop-affiliated",
+    "title_include": [
+      "Review",
+      "Kite",
+      "Brazilian Brothers"
+    ],
+    "title_exclude": [
+      "Wing",
+      "Parawing",
+      "Board",
+      "Bar",
+      "Harness",
+      "Foil",
+      "Wetsuit",
+      "Podcast",
+      "Unboxing"
+    ],
+    "max_recent": 60
+  },
+  {
+    "reviewer": "REAL Watersports",
+    "channel": "REAL Watersports",
+    "channel_url": "https://www.youtube.com/@REALWatersports",
+    "commercial_tie": "shop-affiliated",
+    "title_include": [
+      "Kite",
+      "Review"
+    ],
+    "title_exclude": [
+      "Surfboard",
+      "Wing",
+      "Parawing",
+      "Foil",
+      "Board",
+      "Bar",
+      "Harness",
+      "Wetsuit",
+      "Podcast"
+    ],
+    "max_recent": 60
   }
 ]

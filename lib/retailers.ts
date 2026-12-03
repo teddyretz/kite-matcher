@@ -21,9 +21,9 @@ interface RetailerTemplate {
 
 const RETAILERS: RetailerTemplate[] = [
   { name: 'MACkite',          search: 'https://www.mackiteboarding.com/search.php?search_query=', region: 'US' },
-  { name: 'Real Watersports', search: 'https://www.realwatersports.com/search?q=',                 region: 'US' },
+  { name: 'REAL Watersports', search: 'https://www.realwatersports.com/search?q=',                 region: 'US' },
   { name: 'Kite Paddle Surf', search: 'https://www.kitepaddlesurf.com/search?q=',                  region: 'US' },
-  { name: 'eBay (used)',      search: 'https://www.ebay.com/sch/i.html?_nkw=',                     region: 'global' },
+  { name: 'Kitemana',         search: 'https://www.kitemana.com/search?q=',                        region: 'EU' },
 ];
 
 export interface RetailerSearch {

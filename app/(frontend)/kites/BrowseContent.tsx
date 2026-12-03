@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type { DisciplineKey, Kite } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { applyFilters, filtersToRiderProfile, useFilters, type SortOption } from '@/lib/useFilters';
@@ -17,8 +18,9 @@ const DISCIPLINES: Array<{ value: DisciplineKey; label: string }> = [
 ];
 
 export default function BrowseContent({ kites }: { kites: Kite[] }) {
+  const searchParams = useSearchParams();
   const { filters, setFilters } = useFilters();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [visibleCount, setVisibleCount] = useState(18);
 
