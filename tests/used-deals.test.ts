@@ -35,10 +35,21 @@ test('usedMarketplaceLinks appends size when size filter is enabled', () => {
   assert.ok(ebay.url.includes('9m'));
 });
 
-test('data/deals.json validates against UsedDealsFeedSchema', () => {
+test('data/deals.json validates against UsedDealsFeedSchema and maps to real catalog slugs', () => {
   const raw = fs.readFileSync(path.join(process.cwd(), 'data', 'deals.json'), 'utf-8');
   const parsed = UsedDealsFeedSchema.parse(JSON.parse(raw));
   assert.ok(Array.isArray(parsed.deals));
+
+  const catalogSlugs = new Set(
+    fs
+      .readdirSync(path.join(process.cwd(), 'data', 'kites'))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.replace(/\.json$/, '')),
+  );
+
+  for (const deal of parsed.deals) {
+    assert.ok(catalogSlugs.has(deal.kite_slug), `deal ${deal.id} references unknown kite slug "${deal.kite_slug}"`);
+  }
 });
 
 test('lib/matcher.ts remains strictly decoupled from commercial and used-deal modules', () => {

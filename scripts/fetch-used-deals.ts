@@ -40,6 +40,34 @@ const SHOPIFY_USED_SOURCES: ShopifySource[] = [
     collection: 'used-kites',
   },
   {
+    shop: 'Windance',
+    region: 'US',
+    currency: 'USD',
+    baseUrl: 'https://www.windance.com',
+    collection: 'used-kites',
+  },
+  {
+    shop: 'Green Hat Kiteboarding',
+    region: 'US',
+    currency: 'USD',
+    baseUrl: 'https://greenhatkiteboarding.com',
+    collection: 'used-kiteboarding-kites',
+  },
+  {
+    shop: 'Kite Paddle Surf',
+    region: 'US',
+    currency: 'USD',
+    baseUrl: 'https://www.kitepaddlesurf.com',
+    collection: 'used-kiteboarding-gear',
+  },
+  {
+    shop: 'Houston Kiteboarding',
+    region: 'US',
+    currency: 'USD',
+    baseUrl: 'https://houstonkiteboarding.com',
+    collection: 'used-kites',
+  },
+  {
     shop: 'Boardworx',
     region: 'UK',
     currency: 'GBP',
@@ -75,6 +103,7 @@ const VARIANT_QUALIFIERS: Array<{ key: string; patterns: string[] }> = [
   { key: 'ultra', patterns: [' ultra '] },
   { key: 'nvision', patterns: [' nvision '] },
   { key: 'brainchild', patterns: [' brainchild '] },
+  { key: 'litex', patterns: [' litex ', ' lite x '] },
 ];
 
 const EXCLUDE_PRODUCT_KEYWORDS = [
@@ -91,6 +120,7 @@ const EXCLUDE_PRODUCT_KEYWORDS = [
   'strap',
   'line',
   'chicken loop',
+  'trainer',
 ];
 
 function detectQualifiers(text: string): Set<string> {
@@ -104,21 +134,30 @@ function detectQualifiers(text: string): Set<string> {
 
 function isNonKiteAccessory(title: string, productType: string): boolean {
   const combined = ` ${normalize(title)} ${normalize(productType)} `;
-  if (combined.includes(' kiteboard ')) return true;
-  if (combined.includes(' foilboard ')) return true;
-  if (combined.includes(' control bar ') || combined.includes(' sensor ') || combined.includes(' click bar ')) {
+  if (combined.includes(' kiteboard ') || combined.includes(' twin tip ') || combined.includes(' foilboard ')) return true;
+  if (combined.includes(' wing ') || combined.includes(' parawing ') || combined.includes(' wingsurfer ')) return true;
+  if (combined.includes(' control bar ') || combined.includes(' sensor ') || combined.includes(' click bar ') || combined.includes(' navigator ')) {
     return true;
   }
+  if (combined.includes(' harness ') || combined.includes(' strap ')) return true;
   const hasKiteWord = combined.includes(' kite ') || combined.includes(' kites ');
   if (hasKiteWord) return false;
   return EXCLUDE_PRODUCT_KEYWORDS.some((kw) => combined.includes(` ${kw} `));
 }
 
 function extractSizeM(text: string): number | null {
-  const m = text.match(/\b(\d{1,2}(?:\.\d)?)\s*m\b/i);
+  const m = text.match(/\b(\d{1,2}(?:\.\d)?)\s*m2?\b/i);
   if (!m) return null;
   const val = parseFloat(m[1]);
   return val >= 2 && val <= 21 ? val : null;
+}
+
+function extractCondition(title: string): string {
+  const grade = title.match(/\b([A-C][+-]?)\s+Condition\b/i);
+  if (grade) return `Grade ${grade[1].toUpperCase()}`;
+  const lower = title.toLowerCase();
+  if (lower.includes('ex-demo') || lower.includes('demo')) return 'Ex-Demo';
+  return 'Used';
 }
 
 function extractYear(text: string): number | null {
@@ -135,7 +174,7 @@ function extractVersionTokens(text: string): Set<string> {
   const cleaned = text
     .toLowerCase()
     .replace(/\b20[12]\d\b/g, ' ')
-    .replace(/\b\d{1,2}(?:\.\d)?\s*m\b/g, ' ')
+    .replace(/\b\d{1,2}(?:\.\d)?\s*m2?\b/g, ' ')
     .replace(/\b\d+\s*(?:cm|mm|psi|ft|in)\b/g, ' ')
     .replace(/\b\d+\s*x\s*\d+\b/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ');
@@ -170,7 +209,11 @@ function loadAllKites(): ValidatedKite[] {
     .map((f) => KiteSchema.parse(JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf-8'))));
 }
 
-function matchProductToKite(product: ShopifyProduct, kites: ValidatedKite[]): ValidatedKite | null {
+function matchProductToKite(
+  product: ShopifyProduct,
+  price: number,
+  kites: ValidatedKite[],
+): ValidatedKite | null {
   const combined = `${product.vendor} ${product.title}`;
   const combinedAlnum = normalizeAlnum(combined);
   const titleQuals = detectQualifiers(product.title);
@@ -182,6 +225,9 @@ function matchProductToKite(product: ShopifyProduct, kites: ValidatedKite[]): Va
   for (const kite of kites) {
     if (!combinedAlnum.includes(normalizeAlnum(kite.brand))) continue;
     if (titleYear !== null && titleYear !== kite.year) continue;
+
+    // Sanity floor: a $44 listing is an ancient beater or spare part, not a 2025+ kite.
+    if (price < kite.price_new * 0.15) continue;
 
     // Require symmetric qualifier match so a standard kite never matches SLS/D/LAB/Pro/etc.
     const kiteQuals = detectQualifiers(kite.model);
@@ -205,6 +251,15 @@ function matchProductToKite(product: ShopifyProduct, kites: ValidatedKite[]): Va
       if (!kiteVersions.has(v)) versionMismatch = true;
     }
     if (versionMismatch) continue;
+
+    // Long-running unversioned model names (e.g. "Switchblade", "Drifter", "RPM",
+    // "Reach", "Orbit", "Neo") span 10+ model years, so require an explicit year
+    // in the listing title unless the kite model itself has a version or special
+    // construction qualifier (like "Nexus 4", "UFO V3", "Pace Pro", "Evo D/LAB").
+    if (titleYear === null && kiteVersions.size === 0 && kiteQuals.size === 0) {
+      // Allow modern models launched recently (e.g. Core Pace) only if price is clearly recent-gen (>= 45% MSRP).
+      if (price < kite.price_new * 0.45) continue;
+    }
 
     const score = matchScore(kite, {
       id: String(product.id),
@@ -268,7 +323,7 @@ async function main(): Promise<void> {
       const price = parseFloat(availableVariant.price);
       if (!Number.isFinite(price) || price <= 0) continue;
 
-      const kite = matchProductToKite(product, kites);
+      const kite = matchProductToKite(product, price, kites);
       if (!kite) continue;
 
       const compareAt = availableVariant.compare_at_price
@@ -286,7 +341,7 @@ async function main(): Promise<void> {
         currency: source.currency,
         compare_at_price: compareAt && compareAt > price ? compareAt : null,
         size_m: extractSizeM(`${product.title} ${availableVariant.title}`),
-        condition: product.title.toLowerCase().includes('demo') ? 'Ex-Demo' : 'Used',
+        condition: extractCondition(product.title),
         image: product.images?.[0]?.src ?? null,
         in_stock: true,
         fetched_at: fetchedAt,

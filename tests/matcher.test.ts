@@ -5,11 +5,13 @@ import test from 'node:test';
 import {
   DEFAULT_RIDER_PROFILE,
   displayFitScore,
+  estimateSizeWindRange,
   filterByMatchConstraints,
   getActiveKites,
   getDiverseAdvisorShortlist,
   getUnifiedMatches,
   recommendKiteSizeRange,
+  recommendQuiver,
   scoreKite,
 } from '../lib/matcher';
 import { KiteSchema } from '../lib/schema';
@@ -140,6 +142,31 @@ test('rider weight scales recommended kite size sensibly', () => {
 
   assert.ok(heavyRider.idealSize > lightRider.idealSize, 'heavier rider should get a larger kite size');
   assert.ok(foiler.idealSize < twinTipLightWind.idealSize, 'hydrofoil should recommend a smaller kite than twin-tip in the same wind');
+});
+
+test('quiver planner picks distinct descending sizes with sensible wind overlap', () => {
+  const sample = makeKite({ sizes: [6, 7, 8, 9, 10, 11, 12, 14, 15] });
+
+  const twoKite = recommendQuiver(sample, 80, 13, 28, 'twin-tip', 2);
+  assert.equal(twoKite.slots.length, 2);
+  assert.ok(twoKite.slots[0].size > twoKite.slots[1].size, 'sizes should be sorted largest to smallest');
+  assert.ok(twoKite.slots[0].windHigh >= twoKite.slots[1].windLow, 'adjacent quiver kites should overlap in wind range');
+
+  const threeKite = recommendQuiver(sample, 80, 12, 32, 'twin-tip', 3);
+  assert.equal(threeKite.slots.length, 3);
+  assert.ok(
+    threeKite.slots[0].size > threeKite.slots[1].size &&
+      threeKite.slots[1].size > threeKite.slots[2].size,
+    '3-kite quiver should have strictly descending sizes',
+  );
+
+  const heavyQuiver = recommendQuiver(sample, 100, 13, 28, 'twin-tip', 2);
+  const lightQuiver = recommendQuiver(sample, 60, 13, 28, 'twin-tip', 2);
+  assert.ok(heavyQuiver.slots[0].size > lightQuiver.slots[0].size, 'heavier rider needs larger big kite');
+
+  const foilSlot = estimateSizeWindRange(sample, 9, 75, 'hydrofoil');
+  const ttSlot = estimateSizeWindRange(sample, 9, 75, 'twin-tip');
+  assert.ok(foilSlot.windLow < ttSlot.windLow, 'same kite size starts earlier on a hydrofoil');
 });
 
 // ── Persona Regression Suite (10 real-world rider profiles on the 89-kite catalog) ──

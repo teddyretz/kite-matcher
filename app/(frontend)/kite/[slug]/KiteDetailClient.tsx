@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { track } from '@vercel/analytics/react';
 import type { DisciplineKey, Kite, ReviewEntry } from '@/lib/types';
-import { getRelatedKites, recommendKiteSizeRange, type BoardType } from '@/lib/matcher';
+import { getRelatedKites, recommendKiteSizeRange, recommendQuiver, type BoardType } from '@/lib/matcher';
 import { retailerSearchUrls } from '@/lib/retailers';
 import { usedMarketplaceLinks, type UsedDeal } from '@/lib/usedDeals';
 import { brandSlug } from '@/lib/seo';
@@ -28,6 +28,12 @@ const DISCIPLINE_ROWS: Array<{ key: DisciplineKey; label: string }> = [
   { key: 'foil', label: 'Foil' },
   { key: 'freestyle', label: 'Freestyle' },
 ];
+
+const QUIVER_AXIS_MIN = 8;
+const QUIVER_AXIS_MAX = 40;
+const QUIVER_BAR_COLORS = ['bg-ocean', 'bg-slate', 'bg-sand'] as const;
+
+type SizePlannerMode = 'single' | 'quiver-2' | 'quiver-3';
 
 function buyLinkTypeMeta(type?: 'direct_product' | 'search_fallback') {
   if (type === 'direct_product') return { badge: 'Direct', detail: 'Product page' };
@@ -53,10 +59,17 @@ export default function KiteDetailClient({
   const [imgError, setImgError] = useState(false);
   const [filterUsedBySize, setFilterUsedBySize] = useState(false);
 
-  // Interactive rider-weight kite size estimator
+  // Interactive rider-weight kite size & quiver estimator
+  const [sizeMode, setSizeMode] = useState<SizePlannerMode>('single');
   const [riderWeightKg, setRiderWeightKg] = useState(80);
   const [windKnots, setWindKnots] = useState(
     Math.round((kite.wind_range_low + kite.wind_range_high) / 2),
+  );
+  const [windMin, setWindMin] = useState(
+    Math.max(10, Math.min(20, kite.wind_range_low + 1)),
+  );
+  const [windMax, setWindMax] = useState(
+    Math.max(24, Math.min(35, kite.wind_range_high - 2)),
   );
   const [boardType, setBoardType] = useState<BoardType>(
     kite.canopy_shape === 'foil' ? 'hydrofoil' : 'twin-tip',
@@ -65,6 +78,19 @@ export default function KiteDetailClient({
   const sizeRec = useMemo(
     () => recommendKiteSizeRange(kite, riderWeightKg, windKnots, boardType),
     [kite, riderWeightKg, windKnots, boardType],
+  );
+
+  const quiverRec = useMemo(
+    () =>
+      recommendQuiver(
+        kite,
+        riderWeightKg,
+        windMin,
+        windMax,
+        boardType,
+        sizeMode === 'quiver-3' ? 3 : 2,
+      ),
+    [kite, riderWeightKg, windMin, windMax, boardType, sizeMode],
   );
 
   const usedLinks = useMemo(
@@ -232,17 +258,54 @@ export default function KiteDetailClient({
         </section>
 
         <section className="border border-gray-200 bg-card p-5">
-          <div className="mb-3 flex items-baseline justify-between">
+          <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 className="text-sm font-bold text-slate">
-              Recommended kite size
+              {sizeMode === 'single' ? 'Recommended kite size' : 'Quiver planner'}
             </h2>
             <span className="border border-ocean bg-ocean-light px-2.5 py-0.5 font-mono text-sm font-bold tabular-nums text-ocean">
-              {sizeRec.minSize === sizeRec.maxSize
-                ? `${sizeRec.minSize}m`
-                : `${sizeRec.minSize}–${sizeRec.maxSize}m`}
+              {sizeMode === 'single'
+                ? sizeRec.minSize === sizeRec.maxSize
+                  ? `${sizeRec.minSize}m`
+                  : `${sizeRec.minSize}–${sizeRec.maxSize}m`
+                : quiverRec.slots.map((s) => `${s.size}m`).join(' + ') || 'N/A'}
             </span>
           </div>
-          <p className="mb-4 text-xs text-gray-600">{sizeRec.note}</p>
+
+          {kite.sizes.length >= 2 && (
+            <div className="mb-3 grid grid-cols-3 gap-1">
+              {(
+                [
+                  { id: 'single', label: 'Single size' },
+                  { id: 'quiver-2', label: '2-kite quiver' },
+                  { id: 'quiver-3', label: '3-kite quiver' },
+                ] as const
+              ).map((tab) => {
+                const disabled = tab.id === 'quiver-3' && kite.sizes.length < 3;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setSizeMode(tab.id)}
+                    aria-pressed={sizeMode === tab.id}
+                    className={`border py-1 text-[11px] font-semibold transition-colors ${
+                      sizeMode === tab.id
+                        ? 'border-ocean bg-ocean text-white'
+                        : disabled
+                          ? 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300'
+                          : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="mb-4 text-xs text-gray-600">
+            {sizeMode === 'single' ? sizeRec.note : quiverRec.note}
+          </p>
 
           <div className="space-y-3">
             <div>
@@ -265,23 +328,70 @@ export default function KiteDetailClient({
               />
             </div>
 
-            <div>
-              <div className="mb-1 flex justify-between text-xs">
-                <label htmlFor="detail-wind" className="text-gray-500">Target wind</label>
-                <span className="font-mono font-semibold tabular-nums text-slate">{windKnots} kt</span>
+            {sizeMode === 'single' ? (
+              <div>
+                <div className="mb-1 flex justify-between text-xs">
+                  <label htmlFor="detail-wind" className="text-gray-500">Target wind</label>
+                  <span className="font-mono font-semibold tabular-nums text-slate">{windKnots} kt</span>
+                </div>
+                <input
+                  id="detail-wind"
+                  type="range"
+                  min={10}
+                  max={35}
+                  step={1}
+                  value={windKnots}
+                  onChange={(e) => setWindKnots(Number(e.target.value))}
+                  className="w-full"
+                  style={{ '--range-pct': `${((windKnots - 10) / (35 - 10)) * 100}%` } as CSSProperties}
+                />
               </div>
-              <input
-                id="detail-wind"
-                type="range"
-                min={10}
-                max={35}
-                step={1}
-                value={windKnots}
-                onChange={(e) => setWindKnots(Number(e.target.value))}
-                className="w-full"
-                style={{ '--range-pct': `${((windKnots - 10) / (35 - 10)) * 100}%` } as CSSProperties}
-              />
-            </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <div className="mb-1 flex justify-between text-xs">
+                    <label htmlFor="detail-wind-min" className="text-gray-500">Light days</label>
+                    <span className="font-mono font-semibold tabular-nums text-slate">{windMin} kt</span>
+                  </div>
+                  <input
+                    id="detail-wind-min"
+                    type="range"
+                    min={10}
+                    max={24}
+                    step={1}
+                    value={windMin}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setWindMin(next);
+                      if (windMax < next + 4) setWindMax(Math.min(38, next + 4));
+                    }}
+                    className="w-full"
+                    style={{ '--range-pct': `${((windMin - 10) / (24 - 10)) * 100}%` } as CSSProperties}
+                  />
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between text-xs">
+                    <label htmlFor="detail-wind-max" className="text-gray-500">Nuking days</label>
+                    <span className="font-mono font-semibold tabular-nums text-slate">{windMax} kt</span>
+                  </div>
+                  <input
+                    id="detail-wind-max"
+                    type="range"
+                    min={18}
+                    max={38}
+                    step={1}
+                    value={windMax}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setWindMax(next);
+                      if (windMin > next - 4) setWindMin(Math.max(10, next - 4));
+                    }}
+                    className="w-full"
+                    style={{ '--range-pct': `${((windMax - 18) / (38 - 18)) * 100}%` } as CSSProperties}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-3 gap-1.5 pt-1">
               {(['twin-tip', 'surfboard', 'hydrofoil'] as const).map((b) => (
@@ -300,6 +410,74 @@ export default function KiteDetailClient({
                 </button>
               ))}
             </div>
+
+            {sizeMode !== 'single' && quiverRec.slots.length > 0 && (
+              <div className="mt-3 border-t border-gray-200 pt-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-gray-500">
+                  <span className="font-semibold text-slate">Wind coverage &amp; overlap</span>
+                  <span className="font-mono tabular-nums">
+                    Target: {windMin}–{windMax} kt
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {quiverRec.slots.map((slot, idx) => {
+                    const span = QUIVER_AXIS_MAX - QUIVER_AXIS_MIN;
+                    const leftPct = Math.max(
+                      0,
+                      Math.min(100, ((slot.windLow - QUIVER_AXIS_MIN) / span) * 100),
+                    );
+                    const rightPct = Math.max(
+                      leftPct + 4,
+                      Math.min(100, ((slot.windHigh - QUIVER_AXIS_MIN) / span) * 100),
+                    );
+                    const targetLeftPct = Math.max(
+                      0,
+                      Math.min(100, ((windMin - QUIVER_AXIS_MIN) / span) * 100),
+                    );
+                    const targetWidthPct = Math.max(
+                      0,
+                      Math.min(100 - targetLeftPct, ((windMax - windMin) / span) * 100),
+                    );
+                    const barColor = QUIVER_BAR_COLORS[idx % QUIVER_BAR_COLORS.length];
+
+                    return (
+                      <div key={slot.size} className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-2 text-xs">
+                        <span className="font-mono font-bold tabular-nums text-slate">
+                          {slot.size}m
+                        </span>
+                        <div className="relative h-4 overflow-hidden bg-gray-100">
+                          <div
+                            className="absolute inset-y-0 bg-ocean/10"
+                            style={{ left: `${targetLeftPct}%`, width: `${targetWidthPct}%` }}
+                          />
+                          <div
+                            className={`absolute inset-y-0.5 ${barColor}`}
+                            style={{
+                              left: `${leftPct}%`,
+                              width: `${Math.max(4, rightPct - leftPct)}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-right font-mono text-[11px] tabular-nums text-gray-600">
+                          {slot.windLow}–{slot.windHigh} kt
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-1.5 grid grid-cols-[2.5rem_1fr_4.5rem] gap-2 font-mono text-[10px] text-gray-400">
+                  <span />
+                  <div className="flex justify-between">
+                    <span>8 kt</span>
+                    <span>16</span>
+                    <span>24</span>
+                    <span>32</span>
+                    <span>40 kt</span>
+                  </div>
+                  <span />
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -443,18 +621,26 @@ export default function KiteDetailClient({
                   Pre-filtered second-hand searches for {kite.brand} {kite.model}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setFilterUsedBySize((prev) => !prev)}
-                aria-pressed={filterUsedBySize}
-                className={`border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                  filterUsedBySize
-                    ? 'border-ocean bg-ocean-light text-ocean'
-                    : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                }`}
-              >
-                {filterUsedBySize ? `Filtering by ${sizeRec.minSize}m ✓` : `Include ${sizeRec.minSize}m size`}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFilterUsedBySize((prev) => !prev)}
+                  aria-pressed={filterUsedBySize}
+                  className={`border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    filterUsedBySize
+                      ? 'border-ocean bg-ocean-light text-ocean'
+                      : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
+                  }`}
+                >
+                  {filterUsedBySize ? `Filtering by ${sizeRec.minSize}m ✓` : `Include ${sizeRec.minSize}m size`}
+                </button>
+                <Link
+                  href="/deals"
+                  className="text-[11px] font-semibold text-ocean hover:underline"
+                >
+                  All used deals →
+                </Link>
+              </div>
             </div>
 
             {usedDeals.length > 0 && (
