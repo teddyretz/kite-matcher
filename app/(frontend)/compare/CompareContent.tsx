@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
+import { Alert, Button, Card, Chip, Label, Separator, Slider } from '@heroui/react';
 import type { DisciplineKey, Kite, SkillLevel } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { KITE_MATCHUPS } from '@/lib/matchups';
@@ -75,87 +76,75 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
   }, [available]);
 
   const Header = (
-    <div className="mb-6 space-y-4 border border-gray-200 bg-card p-4 sm:p-5">
+    <Card className="mb-6 space-y-4 p-5">
       <div className="grid gap-4 md:grid-cols-3">
         <div>
-          <p className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500">
-            Score for discipline
-          </p>
-          <div className="grid grid-cols-3 gap-1 sm:grid-cols-5 md:grid-cols-3">
+          <p className="mb-2 text-xs font-semibold text-muted">Score for discipline</p>
+          <div className="flex flex-wrap gap-1.5">
             {DISCIPLINES.map((d) => (
-              <button
+              <Button
                 key={d.value}
-                type="button"
+                size="sm"
+                variant={filters.discipline === d.value ? 'primary' : 'tertiary'}
                 aria-pressed={filters.discipline === d.value}
-                onClick={() => setFilters({ discipline: d.value })}
-                className={`border px-2 py-1.5 text-xs font-semibold transition-colors ${
-                  filters.discipline === d.value
-                    ? 'border-ocean bg-ocean text-white'
-                    : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                }`}
+                onPress={() => setFilters({ discipline: d.value })}
+                className="rounded-xl px-2.5 text-xs font-semibold"
               >
                 {d.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         <div>
-          <p className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500">
-            Skill level
-          </p>
-          <div className="grid grid-cols-3 gap-1">
+          <p className="mb-2 text-xs font-semibold text-muted">Skill level</p>
+          <div className="grid grid-cols-3 gap-1.5">
             {LEVELS.map((lvl) => (
-              <button
+              <Button
                 key={lvl}
-                type="button"
+                size="sm"
+                variant={filters.level === lvl ? 'primary' : 'tertiary'}
                 aria-pressed={filters.level === lvl}
-                onClick={() => setFilters({ level: lvl })}
-                className={`border px-2 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                  filters.level === lvl
-                    ? 'border-ocean bg-ocean text-white'
-                    : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                }`}
+                onPress={() => setFilters({ level: lvl })}
+                className="rounded-xl px-2 text-xs font-semibold capitalize"
               >
                 {lvl}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between">
-            <label htmlFor="compare-wind" className="text-xs font-medium text-gray-500">
-              Typical wind
-            </label>
-            <span className="font-mono text-xs font-bold tabular-nums text-ocean">
-              {filters.windKnots} kt
-            </span>
+        <Slider
+          minValue={10}
+          maxValue={35}
+          step={1}
+          value={filters.windKnots}
+          onChange={(v) => setFilters({ windKnots: Array.isArray(v) ? v[0] : v })}
+          className="w-full"
+        >
+          <div className="mb-1 flex items-baseline justify-between">
+            <Label className="text-xs font-semibold text-muted">Typical wind</Label>
+            <Slider.Output className="font-mono text-xs font-bold tabular-nums text-accent">
+              {() => `${filters.windKnots} kt`}
+            </Slider.Output>
           </div>
-          <input
-            id="compare-wind"
-            type="range"
-            min={10}
-            max={35}
-            step={1}
-            value={filters.windKnots}
-            onChange={(e) => setFilters({ windKnots: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': `${((filters.windKnots - 10) / (35 - 10)) * 100}%` } as React.CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
             <span>10 kt</span>
             <span>35 kt</span>
           </div>
-        </div>
+        </Slider>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-gray-200 pt-3 sm:flex-row sm:items-center">
-        <label className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500 shrink-0">
-          Add kite
-        </label>
+      <Separator />
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label className="shrink-0 text-xs font-semibold text-muted">Add kite</label>
         <select
-          className="flex-1 border border-gray-200 px-3 py-2 text-sm disabled:opacity-50"
+          className="min-h-10 flex-1 rounded-xl border border-border bg-surface-secondary px-3 py-2 text-sm text-foreground disabled:opacity-50"
           value=""
           disabled={slugs.length >= MAX_COMPARE}
           onChange={(e) => {
@@ -168,7 +157,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
           <option value="">
             {slugs.length >= MAX_COMPARE
               ? `Limit reached (${MAX_COMPARE} max), remove one first`
-              : 'Pick a kite to add…'}
+              : 'Pick a kite to add...'}
           </option>
           {Object.entries(availableByBrand).map(([brand, list]) => (
             <optgroup key={brand} label={brand}>
@@ -181,12 +170,12 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
           ))}
         </select>
       </div>
-    </div>
+    </Card>
   );
 
   const PopularMatchups = (
-    <section className="mt-8 border-t border-gray-200 pt-6">
-      <h2 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+    <section className="mt-8 border-t border-border pt-6">
+      <h2 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
         Popular head-to-head comparisons ({KITE_MATCHUPS.length})
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -195,18 +184,16 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
           const kb = bySlug.get(m.kiteB);
           if (!ka || !kb) return null;
           return (
-            <Link
-              key={m.slug}
-              href={`/compare/${m.slug}`}
-              className="border border-gray-200 bg-card p-3.5 transition-colors hover:border-ocean"
-            >
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ocean">
-                {m.category}
-              </p>
-              <p className="mt-1 text-xs font-bold text-slate">
-                {ka.brand} {ka.model} vs {kb.brand} {kb.model}
-              </p>
-              <p className="mt-1 line-clamp-2 text-[11px] text-gray-500">{m.angle}</p>
+            <Link key={m.slug} href={`/compare/${m.slug}`} className="block">
+              <Card className="h-full p-4 transition-all hover:border-accent hover:shadow-sm">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  {m.category}
+                </p>
+                <p className="mt-1 text-xs font-bold text-foreground">
+                  {ka.brand} {ka.model} vs {kb.brand} {kb.model}
+                </p>
+                <p className="mt-1 line-clamp-2 text-[11px] text-muted">{m.angle}</p>
+              </Card>
             </Link>
           );
         })}
@@ -216,15 +203,15 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
 
   if (slugs.length === 0) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="mb-5 text-2xl font-bold text-slate">Compare kites</h1>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <h1 className="mb-5 text-3xl font-extrabold tracking-tight text-foreground">Compare kites</h1>
         {Header}
-        <div className="border border-gray-200 bg-card p-8 text-center">
-          <p className="mb-3 text-sm text-gray-500">Pick up to 3 kites above or start with a popular matchup below.</p>
-          <Link href="/kites" className="text-sm font-semibold text-ocean hover:underline">
+        <Card className="p-8 text-center">
+          <p className="mb-3 text-sm text-muted">Pick up to 3 kites above or start with a popular matchup below.</p>
+          <Link href="/kites" className="text-sm font-semibold text-accent hover:underline">
             Browse all kites →
           </Link>
-        </div>
+        </Card>
         {PopularMatchups}
       </div>
     );
@@ -232,15 +219,17 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
 
   if (kitesInCompare.length === 0) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="mb-5 text-2xl font-bold text-slate">Compare kites</h1>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <h1 className="mb-5 text-3xl font-extrabold tracking-tight text-foreground">Compare kites</h1>
         {Header}
-        <div className="border border-gray-200 bg-card p-8 text-center">
-          <p className="mb-2 text-sm text-gray-500">Could not find: <span className="font-mono">{missing.join(', ')}</span></p>
-          <Link href="/kites" className="text-sm font-semibold text-ocean hover:underline">
+        <Card className="p-8 text-center">
+          <p className="mb-2 text-sm text-muted">
+            Could not find: <span className="font-mono">{missing.join(', ')}</span>
+          </p>
+          <Link href="/kites" className="text-sm font-semibold text-accent hover:underline">
             Browse all kites →
           </Link>
-        </div>
+        </Card>
         {PopularMatchups}
       </div>
     );
@@ -278,15 +267,15 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
   const visibleRows = showOnlyDifferences ? rows.filter((r) => r.highlight) : rows;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate">Compare kites</h1>
-        <label className="flex items-center gap-2 font-mono text-xs text-gray-600 cursor-pointer">
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Compare kites</h1>
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-muted">
           <input
             type="checkbox"
             checked={showOnlyDifferences}
             onChange={(e) => setShowOnlyDifferences(e.target.checked)}
-            className="accent-ocean"
+            className="h-4 w-4 rounded accent-accent"
           />
           Differences only
         </label>
@@ -295,34 +284,39 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
       {Header}
 
       {missing.length > 0 && (
-        <div className="mb-4 border-l-2 border-sand bg-sand-light px-4 py-2.5 text-xs text-slate">
-          Could not find: <span className="font-mono">{missing.join(', ')}</span>
-        </div>
+        <Alert status="warning" className="mb-4 rounded-2xl">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>
+              Could not find: <span className="font-mono">{missing.join(', ')}</span>
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
       )}
 
-      <div className="overflow-x-auto border border-gray-200 bg-card">
+      <Card className="overflow-x-auto p-0">
         <table className="w-full min-w-[520px] border-collapse">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="w-36 p-3 text-left font-mono text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+            <tr className="border-b border-border bg-surface-secondary">
+              <th className="w-36 p-3.5 text-left font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
                 Spec
               </th>
               {orderedKites.map(({ kite, score }) => (
-                <th key={kite.id} className="border-l border-gray-200 p-3 text-center align-top">
-                  <div className="flex flex-col items-center gap-1">
-                    <Link href={`/kite/${kite.slug}`} className="hover:text-ocean">
-                      <p className="text-sm font-bold text-slate">{kite.model}</p>
-                      <p className="font-mono text-[11px] font-normal text-gray-500">
+                <th key={kite.id} className="border-l border-border p-3.5 text-center align-top">
+                  <div className="flex flex-col items-center gap-1.5">
+                    <Link href={`/kite/${kite.slug}`} className="hover:text-accent">
+                      <p className="text-sm font-bold text-foreground">{kite.model}</p>
+                      <p className="font-mono text-[11px] font-normal text-muted">
                         {kite.brand} {kite.year}
                       </p>
                     </Link>
-                    <span className="border border-ocean/30 bg-ocean-light px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-ocean">
+                    <Chip size="sm" variant="soft" color="accent" className="rounded-full font-mono text-[11px] font-bold">
                       {displayFitScore(score)}% fit
-                    </span>
+                    </Chip>
                     <button
                       type="button"
                       onClick={() => removeKite(kite.slug)}
-                      className="font-mono text-[10px] uppercase tracking-wider text-gray-400 hover:text-sand"
+                      className="font-mono text-[10px] uppercase tracking-wider text-muted hover:text-sand"
                     >
                       Remove
                     </button>
@@ -331,15 +325,15 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-border/60">
             {visibleRows.map((row) => (
-              <tr key={row.label} className={row.highlight ? 'bg-surface/60' : ''}>
-                <td className="p-3 font-mono text-[11px] font-semibold text-gray-500">{row.label}</td>
+              <tr key={row.label} className={row.highlight ? 'bg-surface-secondary/50' : ''}>
+                <td className="p-3.5 font-mono text-[11px] font-semibold text-muted">{row.label}</td>
                 {row.values.map((val, i) => (
                   <td
                     key={i}
-                    className={`border-l border-gray-100 p-3 text-center font-mono text-xs tabular-nums capitalize ${
-                      row.highlight ? 'font-semibold text-slate' : 'text-gray-600'
+                    className={`border-l border-border/60 p-3.5 text-center font-mono text-xs capitalize tabular-nums ${
+                      row.highlight ? 'font-semibold text-foreground' : 'text-muted'
                     }`}
                   >
                     {val}
@@ -349,7 +343,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Card>
 
       {orderedKites.length >= 2 && (
         <div className="mt-4 flex justify-end">
@@ -357,7 +351,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
             href={`/quiver?k=${orderedKites
               .map(({ kite }, idx) => `${kite.slug}:${idx === 0 ? 12 : idx === 1 ? 9 : 7}`)
               .join(',')}`}
-            className="border border-ocean bg-ocean-light px-3.5 py-2 text-xs font-semibold text-ocean hover:bg-ocean hover:text-white"
+            className="button button--sm button--secondary rounded-full px-4 font-semibold"
           >
             Test these kites in Quiver Builder →
           </Link>

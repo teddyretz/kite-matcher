@@ -3,6 +3,7 @@ import QuickKiteSearch from '@/components/QuickKiteSearch';
 import { getActiveKites, getAllKites } from '@/lib/getKites';
 import type { KiteSearchItem } from '@/lib/kiteSearch';
 import { sourceIndependenceLabel, sourceIndependenceTier } from '@/lib/reviewers';
+import { Card, Chip } from '@/components/HeroUIClient';
 import Link from 'next/link';
 
 export default async function Home() {
@@ -25,18 +26,18 @@ export default async function Home() {
   });
 
   return (
-    <div className="border-b border-gray-200">
-      <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)]">
-        <div className="flex flex-col justify-between border-gray-200 px-4 py-8 sm:px-6 sm:py-12 lg:border-r lg:px-10">
+    <div className="border-b border-border">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)] lg:gap-10 lg:px-8">
+        <div className="flex flex-col justify-between gap-8">
           <div>
-            <div className="space-y-5">
-              <p className="text-xs font-semibold text-ocean">
+            <div className="space-y-4">
+              <Chip color="accent" variant="soft" size="sm">
                 Independent kite index &amp; matcher
-              </p>
-              <h1 className="text-4xl font-bold tracking-tight text-slate sm:text-5xl leading-[1.06]">
+              </Chip>
+              <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
                 Specs, sizing, and honest reviews without the shop spin.
               </h1>
-              <p className="max-w-lg text-sm leading-relaxed text-gray-600 sm:text-base">
+              <p className="max-w-lg text-sm leading-relaxed text-muted sm:text-base">
                 Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly
                 on kite geometry and specs. Reviews and shop links never touch the ranking.
               </p>
@@ -45,38 +46,33 @@ export default async function Home() {
             <QuickKiteSearch items={searchItems} />
           </div>
 
-          <div className="mt-10 grid grid-cols-3 border border-gray-200 bg-card">
-            <div className="border-r border-gray-200 p-4">
-              <strong className="block font-mono text-2xl font-bold tabular-nums text-slate">
+          <div className="grid grid-cols-3 gap-3">
+            <Card className="border border-border p-4">
+              <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
                 {kites.length}
               </strong>
-              <span className="text-xs text-gray-500">
-                Active kites
-              </span>
-            </div>
-            <div className="border-r border-gray-200 p-4">
-              <strong className="block font-mono text-2xl font-bold tabular-nums text-slate">
+              <span className="text-xs text-muted">Active kites</span>
+            </Card>
+            <Card className="border border-border p-4">
+              <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
                 {brandCount}
               </strong>
-              <span className="text-xs text-gray-500">
-                Brands
-              </span>
-            </div>
-            <Link
-              href="/kites"
-              className="group p-4 transition-colors hover:bg-ocean hover:text-white"
-            >
-              <strong className="block font-mono text-2xl font-bold tabular-nums">
-                {reviewedCount}
-              </strong>
-              <span className="text-xs text-gray-500 group-hover:text-white">
-                Reviewed →
-              </span>
+              <span className="text-xs text-muted">Brands</span>
+            </Card>
+            <Link href="/kites" className="group block">
+              <Card className="h-full border border-border p-4 transition-colors group-hover:border-accent group-hover:bg-accent-soft">
+                <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground group-hover:text-accent-soft-foreground">
+                  {reviewedCount}
+                </strong>
+                <span className="text-xs text-muted group-hover:text-accent-soft-foreground">
+                  Reviewed →
+                </span>
+              </Card>
             </Link>
           </div>
         </div>
 
-        <div className="bg-gray-50/70 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div>
           <AdvisorMatcher kites={kites} />
         </div>
       </div>

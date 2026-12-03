@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
+import { Button, Chip, Surface } from '@heroui/react';
 import { useCompare } from './CompareContext';
 
 export default function CompareDrawer() {
@@ -14,73 +15,72 @@ export default function CompareDrawer() {
   const hasUnresolved = pills.some((p) => !p.kite);
 
   return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-lg animate-slide-up"
+    <Surface
+      variant="default"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-surface/95 shadow-xl backdrop-blur-md animate-slide-up"
       role="region"
       aria-label="Compare drawer"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4">
-        <span className="text-xs sm:text-sm font-semibold text-slate shrink-0">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
+        <span className="shrink-0 text-xs font-semibold text-foreground sm:text-sm">
           <span className="hidden sm:inline">Compare </span>({compareKites.length}/3)
         </span>
-        <div className="flex gap-1.5 sm:gap-2 overflow-x-auto flex-1 min-w-0">
+        <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto sm:gap-2">
           {pills.map(({ slug, kite }) =>
             kite ? (
-              <div
-                key={slug}
-                className="flex shrink-0 items-center gap-1.5 border border-gray-200 bg-surface px-2.5 py-1 text-xs sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm"
-              >
-                <span className="font-medium whitespace-nowrap text-slate">{kite.brand} {kite.model}</span>
+              <Chip key={slug} variant="soft" color="accent" size="md" className="shrink-0 gap-1.5">
+                <span className="whitespace-nowrap font-medium">
+                  {kite.brand} {kite.model}
+                </span>
                 <button
+                  type="button"
                   onClick={() => removeFromCompare(slug)}
-                  className="text-gray-400 hover:text-sand leading-none"
+                  className="ml-0.5 rounded-full px-1 leading-none opacity-75 transition-opacity hover:opacity-100"
                   aria-label={`Remove ${kite.model} from compare`}
                 >
                   &times;
                 </button>
-              </div>
+              </Chip>
             ) : (
-              <div
+              <Chip
                 key={slug}
-                className="flex shrink-0 animate-pulse items-center gap-1.5 border border-gray-200 bg-gray-100 px-2.5 py-1 text-xs text-gray-500 sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm"
+                variant="soft"
+                color="default"
+                size="md"
+                className="shrink-0 animate-pulse gap-1.5"
                 aria-busy={kitesLoading || undefined}
               >
-                <span className="font-medium whitespace-nowrap">{kitesLoading ? 'Loading…' : slug}</span>
+                <span className="whitespace-nowrap font-medium">{kitesLoading ? 'Loading…' : slug}</span>
                 {!kitesLoading && (
                   <button
+                    type="button"
                     onClick={() => removeFromCompare(slug)}
-                    className="text-gray-400 hover:text-sand leading-none"
+                    className="ml-0.5 rounded-full px-1 leading-none opacity-75 hover:opacity-100"
                     aria-label={`Remove ${slug} from compare`}
                   >
                     &times;
                   </button>
                 )}
-              </div>
+              </Chip>
             ),
           )}
         </div>
-        <div className="flex gap-1.5 sm:gap-2 shrink-0">
-          <button
-            onClick={clearCompare}
-            className="text-xs sm:text-sm text-gray-500 hover:text-sand px-2 sm:px-3 py-1.5"
-          >
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Button size="sm" variant="ghost" onPress={clearCompare}>
             Clear
-          </button>
+          </Button>
           <Link
             href={`/compare?kites=${compareKites.join(',')}`}
             onClick={() => track('compare_opened', { kite_count: compareKites.length })}
             aria-disabled={hasUnresolved && kitesLoading}
-            className={`border px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
-              hasUnresolved && kitesLoading
-                ? 'border-gray-200 bg-gray-100 text-gray-400 pointer-events-none'
-                : 'border-ocean bg-ocean text-white hover:bg-ocean-dark'
+            className={`button button--primary button--sm whitespace-nowrap ${
+              hasUnresolved && kitesLoading ? 'pointer-events-none opacity-50' : ''
             }`}
           >
-            <span className="hidden sm:inline">Compare</span>
-            <span className="sm:hidden">Compare</span>
+            Compare
           </Link>
         </div>
       </div>
-    </div>
+    </Surface>
   );
 }

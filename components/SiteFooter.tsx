@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { Separator } from '@heroui/react';
 import { STYLE_ZONES } from '@/lib/seo';
 
 const footerLinks = [
@@ -12,26 +15,29 @@ const footerLinks = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-gray-200 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
+    <footer className="mt-16 border-t border-border bg-surface">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
-            <Link href="/" className="font-mono text-sm font-bold uppercase tracking-[0.08em] text-slate select-none">
-              FindMyKite
+            <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-foreground select-none">
+              <span className="grid h-6 w-6 place-items-center rounded-lg bg-accent text-[10px] font-bold text-accent-foreground">
+                FMK
+              </span>
+              <span>FindMyKite</span>
             </Link>
-            <p className="mt-2.5 text-xs text-gray-500 leading-relaxed">
+            <p className="mt-2.5 text-xs leading-relaxed text-muted">
               Kite specs, sizing, and labeled video reviews. Fit scores use specs only, never
               shop ties or affiliate links.
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <nav className="flex flex-wrap gap-x-6 gap-y-2">
+            <nav className="flex flex-wrap gap-x-5 gap-y-2">
               {footerLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-ocean transition-colors"
+                  className="text-xs font-semibold text-foreground/80 transition-colors hover:text-accent"
                 >
                   {link.label}
                 </Link>
@@ -42,7 +48,7 @@ export default function SiteFooter() {
                 <Link
                   key={zone.slug}
                   href={`/kites/${zone.slug}`}
-                  className="text-xs text-gray-500 hover:text-ocean transition-colors"
+                  className="text-xs text-muted transition-colors hover:text-accent"
                 >
                   {zone.label}
                 </Link>
@@ -51,11 +57,13 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-8 pt-5 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <p className="font-mono text-[11px] text-gray-400">
+        <Separator className="my-6" />
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[11px] text-muted">
             © {new Date().getFullYear()} findmykite.com
           </p>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-[11px] text-muted">
             Retailer links go to external shops. Confirm live pricing and size stock before buying.
           </p>
         </div>

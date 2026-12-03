@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { track } from '@vercel/analytics/react';
+import { Button, Card, Chip, Separator } from '@heroui/react';
 import type { Kite } from '@/lib/types';
 import {
   getDiverseAdvisorShortlist,
@@ -96,54 +97,51 @@ export default function ResultsContent({
   const rest = displayKites.slice(3);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="mb-6 border-b border-gray-200 pb-5">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ocean">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-6 border-b border-border pb-5">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
           Ranked by specs &amp; geometry
         </p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate">
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">
           Your kite matches
         </h1>
-        <p className="mt-1 font-mono text-xs text-gray-500">
+        <p className="mt-1 font-mono text-xs text-muted">
           {!showAll && rankedKites.length > 12
             ? `Showing 12 of ${rankedKites.length} matching kites (max 2 per brand)`
             : `${rankedKites.length} matching kites`}
         </p>
-        <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {summaryChips.map((chip) => (
-            <span
-              key={chip}
-              className="border border-gray-200 bg-card px-2.5 py-0.5 capitalize text-gray-600"
-            >
+            <Chip key={chip} size="sm" variant="soft" className="rounded-full capitalize">
               {chip}
-            </span>
+            </Chip>
           ))}
         </div>
       </div>
 
       {/* Collapsible live match controls */}
-      <section className="mb-6 border border-gray-200 bg-card">
+      <Card className="mb-6 p-0 overflow-hidden">
         <button
           type="button"
           onClick={() => setTunerOpen((v) => !v)}
-          className="flex min-h-12 w-full items-center justify-between gap-4 px-4 py-3 text-left"
+          className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-surface-secondary/50"
           aria-expanded={tunerOpen}
         >
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ocean">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
               Match controls
             </p>
-            <p className="text-sm font-semibold text-slate">
+            <p className="text-sm font-semibold text-foreground">
               Adjust discipline, wind, weight, or bar setup
             </p>
           </div>
-          <span className="font-mono text-xs text-gray-500">
+          <Chip size="sm" variant="soft" className="rounded-full font-mono text-xs">
             {tunerOpen ? 'Hide ↑' : 'Edit ↓'}
-          </span>
+          </Chip>
         </button>
 
         {tunerOpen && (
-          <div className="border-t border-gray-200 p-4 sm:p-5">
+          <div className="border-t border-border p-5">
             <AdvisorControls
               compact
               discipline={filters.discipline}
@@ -158,36 +156,29 @@ export default function ResultsContent({
               riderWeightKg={filters.riderWeightKg}
               onChange={handleControlChange}
             />
-            <div className="mt-4 flex flex-col gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={reset}
-                className="border border-gray-300 bg-surface px-4 py-2 text-xs font-semibold text-gray-600 hover:border-ocean hover:text-ocean"
-              >
+            <Separator className="my-4" />
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button size="sm" variant="tertiary" onPress={reset} className="rounded-xl">
                 Reset
-              </button>
-              <button
-                type="button"
-                onClick={shareResults}
-                className="border border-ocean bg-ocean px-4 py-2 text-xs font-semibold text-white hover:bg-ocean-dark"
-              >
+              </Button>
+              <Button size="sm" variant="primary" onPress={shareResults} className="rounded-xl">
                 {shareStatus === 'copied' ? 'Link copied ✓' : 'Copy share link'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
-      </section>
+      </Card>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+      <div className="flex flex-col gap-5 lg:flex-row lg:gap-8">
         <KiteFilters kites={kites} />
-        <div className="flex-1 min-w-0 space-y-8">
+        <div className="min-w-0 flex-1 space-y-8">
           {topThree.length > 0 && (
             <section>
               <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="text-lg font-bold text-slate">Top three</h2>
-                <span className="font-mono text-[11px] text-gray-400">Closest spec match</span>
+                <h2 className="text-lg font-bold text-foreground">Top three</h2>
+                <span className="font-mono text-[11px] text-muted">Closest spec match</span>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {topThree.map((kite, idx) => (
                   <KiteCard
                     key={kite.id}
@@ -208,10 +199,10 @@ export default function ResultsContent({
           {rest.length > 0 && (
             <section>
               <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="text-lg font-bold text-slate">Also worth comparing</h2>
-                <span className="font-mono text-[11px] text-gray-400">{rest.length} kites</span>
+                <h2 className="text-lg font-bold text-foreground">Also worth comparing</h2>
+                <span className="font-mono text-[11px] text-muted">{rest.length} kites</span>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((kite) => (
                   <KiteCard
                     key={kite.id}
@@ -229,20 +220,20 @@ export default function ResultsContent({
           )}
 
           {displayKites.length === 0 && (
-            <div className="border border-gray-200 bg-card py-16 text-center text-sm text-gray-500">
+            <Card className="py-16 text-center text-sm text-muted">
               No kites match these filters. Try widening budget, bar type, or construction.
-            </div>
+            </Card>
           )}
 
           {rankedKites.length > 12 && (
             <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setShowAll((v) => !v)}
-                className="border border-gray-300 bg-card px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate hover:border-ocean hover:text-ocean"
+              <Button
+                variant="secondary"
+                onPress={() => setShowAll((v) => !v)}
+                className="rounded-full px-6 font-semibold"
               >
                 {showAll ? 'Show top 12' : `Show all ${rankedKites.length} matches`}
-              </button>
+              </Button>
             </div>
           )}
         </div>

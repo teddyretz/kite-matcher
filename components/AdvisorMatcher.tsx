@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { track } from '@vercel/analytics/react';
+import { Alert, Button, Card, Chip, Separator, Surface } from '@heroui/react';
 import type { Kite } from '@/lib/types';
 import {
   displayFitScore,
@@ -75,58 +76,74 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
   };
 
   return (
-    <div className="border border-gray-200 bg-card p-5 sm:p-6">
-      <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-gray-200 pb-4">
+    <Card className="p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-ocean">Kite matcher</p>
-          <h2 className="mt-0.5 text-xl font-bold tracking-tight text-slate">
+          <p className="text-xs font-semibold text-accent">Kite matcher</p>
+          <h2 className="mt-0.5 text-xl font-bold tracking-tight text-foreground">
             Set up your riding profile
           </h2>
         </div>
-        <div className="border-l border-gray-200 pl-4 text-right">
-          <p className="font-mono text-2xl font-bold tabular-nums leading-none text-slate">
-            {matches.length}
-          </p>
-          <p className="mt-1 text-[11px] text-gray-400">eligible</p>
-        </div>
+        <Chip size="md" variant="soft" color="accent" className="rounded-2xl px-3 py-1 font-mono font-bold tabular-nums">
+          {matches.length} eligible
+        </Chip>
       </div>
+
+      <Separator className="my-5" />
 
       <AdvisorControls {...values} onChange={handleChange} />
 
-      <div className="mt-5 border-t border-gray-200 pt-4">
-        <div className="mb-2 flex items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold text-gray-500">Top 3 preview</p>
-          <p className="text-xs text-gray-400">Ranked on specs only</p>
+      <Separator className="my-5" />
+
+      <div>
+        <div className="mb-2.5 flex items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold text-muted">Top 3 preview</p>
+          <p className="text-xs text-muted">Ranked on specs only</p>
         </div>
         {topMatches.length > 0 ? (
-          <div className="grid grid-cols-3 border border-gray-200 bg-surface">
+          <div className="grid grid-cols-3 gap-2.5">
             {topMatches.map((match) => (
-              <div key={match.slug} className="min-w-0 border-r border-gray-200 p-2.5 last:border-r-0">
-                <p className="font-mono text-sm font-bold tabular-nums text-ocean">
+              <Surface
+                key={match.slug}
+                variant="secondary"
+                className="min-w-0 rounded-2xl p-3"
+              >
+                <p className="font-mono text-sm font-bold tabular-nums text-accent">
                   {displayFitScore(match.score)}%
                 </p>
-                <p className="mt-0.5 truncate text-xs font-semibold text-slate">{match.model}</p>
-                <p className="truncate text-[11px] text-gray-500">
-                  {match.brand}
-                  {match.recommendedSize ? ` · ${match.recommendedSize.minSize}–${match.recommendedSize.maxSize}m` : ''}
+                <p className="mt-0.5 truncate text-xs font-semibold text-foreground">
+                  {match.model}
                 </p>
-              </div>
+                <p className="truncate text-[11px] text-muted">
+                  {match.brand}
+                  {match.recommendedSize
+                    ? ` · ${match.recommendedSize.minSize}–${match.recommendedSize.maxSize}m`
+                    : ''}
+                </p>
+              </Surface>
             ))}
           </div>
         ) : (
-          <p className="border border-gray-200 bg-surface p-3 text-xs text-gray-500">
-            No kites match all constraints. Try widening budget, bar system, or construction.
-          </p>
+          <Alert status="warning">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Description>
+                No kites match all constraints. Try widening budget, bar system, or construction.
+              </Alert.Description>
+            </Alert.Content>
+          </Alert>
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={openResults}
-        className="mt-4 w-full border border-ocean bg-ocean px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ocean-dark"
+      <Button
+        variant="primary"
+        size="lg"
+        fullWidth
+        onPress={openResults}
+        className="mt-5 rounded-2xl font-semibold"
       >
         View {matches.length} ranked matches →
-      </button>
-    </div>
+      </Button>
+    </Card>
   );
 }

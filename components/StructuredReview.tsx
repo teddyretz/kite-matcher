@@ -1,3 +1,6 @@
+'use client';
+
+import { Chip, Separator, Surface } from '@heroui/react';
 import { StructuredReview as StructuredReviewType } from '@/lib/types';
 import {
   reviewerByName,
@@ -14,12 +17,12 @@ function Stars({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((i) => (
         <svg
           key={i}
-          className={`w-5 h-5 ${
+          className={`h-5 w-5 ${
             i <= full
               ? 'text-sand'
               : i === full + 1 && hasHalf
-              ? 'text-sand/50'
-              : 'text-gray-200'
+                ? 'text-sand/50'
+                : 'text-default'
           }`}
           fill="currentColor"
           viewBox="0 0 20 20"
@@ -52,57 +55,57 @@ export default function StructuredReview({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
-          <span className="font-mono text-4xl font-bold tabular-nums text-slate">
+          <span className="font-mono text-4xl font-bold tabular-nums text-foreground">
             {review.rating.toFixed(1)}
           </span>
           <Stars rating={review.rating} />
-          <span className="font-mono text-sm tabular-nums text-gray-500">/ 5.0</span>
+          <span className="font-mono text-sm tabular-nums text-muted">/ 5.0</span>
         </div>
 
         {showSplit && (
           <div className="flex flex-wrap gap-2 text-xs">
-            <div className="border border-gray-200 bg-surface px-3 py-1.5">
-              <span className="text-gray-500">Independent</span>{' '}
-              <span className="font-mono font-bold tabular-nums text-slate">
+            <Chip size="md" variant="soft" color="success" className="rounded-xl px-3">
+              <span>Independent</span>{' '}
+              <strong className="ml-1 font-mono tabular-nums">
                 {split.independentAvg !== null ? `${split.independentAvg.toFixed(1)}/5` : '-'}
-              </span>
+              </strong>
               {split.independentCount > 0 && (
-                <span className="ml-1 text-[11px] text-gray-400">({split.independentCount})</span>
+                <span className="ml-1 text-[11px] opacity-75">({split.independentCount})</span>
               )}
-            </div>
-            <div className="border border-gray-200 bg-surface px-3 py-1.5">
-              <span className="text-gray-500">Shop</span>{' '}
-              <span className="font-mono font-bold tabular-nums text-slate">
+            </Chip>
+            <Chip size="md" variant="soft" color="warning" className="rounded-xl px-3">
+              <span>Shop</span>{' '}
+              <strong className="ml-1 font-mono tabular-nums">
                 {split.shopAvg !== null ? `${split.shopAvg.toFixed(1)}/5` : '-'}
-              </span>
+              </strong>
               {split.shopCount > 0 && (
-                <span className="ml-1 text-[11px] text-gray-400">({split.shopCount})</span>
+                <span className="ml-1 text-[11px] opacity-75">({split.shopCount})</span>
               )}
-            </div>
+            </Chip>
           </div>
         )}
       </div>
 
-      <p className="text-gray-700 leading-relaxed">{review.summary}</p>
+      <p className="leading-relaxed text-foreground/85">{review.summary}</p>
 
-      <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>
-          <h3 className="text-sm font-bold tracking-wide uppercase text-emerald-700 mb-3">Pros</h3>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-success">Pros</h3>
           <ul className="space-y-2">
             {review.pros.map((p, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-700">
-                <span className="text-emerald-600 font-bold mt-0.5">+</span>
+              <li key={i} className="flex gap-2 text-sm text-foreground/85">
+                <span className="mt-0.5 font-bold text-success">+</span>
                 <span>{p}</span>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h3 className="text-sm font-bold tracking-wide uppercase text-amber-700 mb-3">Cons</h3>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-sand">Cons</h3>
           <ul className="space-y-2">
             {review.cons.map((c, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-700">
-                <span className="text-amber-600 font-bold mt-0.5">−</span>
+              <li key={i} className="flex gap-2 text-sm text-foreground/85">
+                <span className="mt-0.5 font-bold text-sand">−</span>
                 <span>{c}</span>
               </li>
             ))}
@@ -110,47 +113,46 @@ export default function StructuredReview({
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4 pt-2">
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-4">
-          <p className="text-xs font-bold tracking-wide uppercase text-emerald-700 mb-1">Best for</p>
-          <p className="text-sm text-gray-700">{review.best_for}</p>
-        </div>
-        <div className="border border-sand/25 bg-sand/[0.04] p-4">
-          <p className="text-xs font-bold tracking-wide uppercase text-amber-700 mb-1">Not for</p>
-          <p className="text-sm text-gray-700">{review.not_for}</p>
-        </div>
+      <div className="grid gap-4 pt-1 sm:grid-cols-2">
+        <Surface className="rounded-2xl border border-success/25 bg-success/10 p-4">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-success">Best for</p>
+          <p className="text-sm text-foreground/90">{review.best_for}</p>
+        </Surface>
+        <Surface className="rounded-2xl border border-sand/30 bg-sand-light/40 p-4">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-sand">Not for</p>
+          <p className="text-sm text-foreground/90">{review.not_for}</p>
+        </Surface>
       </div>
 
       {review.sources.length > 0 && (
-        <div className="pt-4 border-t border-gray-200">
-          <h3 className="mb-2 text-xs font-semibold text-gray-500">
-            Reviewer disclosure
-          </h3>
-          <div className="overflow-x-auto border border-gray-200 bg-surface">
+        <div>
+          <Separator className="mb-4" />
+          <h3 className="mb-2.5 text-xs font-semibold text-muted">Reviewer disclosure</h3>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-surface-secondary">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-gray-200 text-gray-500">
-                  <th className="px-3 py-2 font-semibold">Reviewer</th>
-                  <th className="px-3 py-2 font-semibold">Commercial tie</th>
-                  <th className="px-3 py-2 font-semibold">Score</th>
-                  <th className="px-3 py-2 font-semibold">Disclosure</th>
+                <tr className="border-b border-border text-muted">
+                  <th className="px-3.5 py-2.5 font-semibold">Reviewer</th>
+                  <th className="px-3.5 py-2.5 font-semibold">Commercial tie</th>
+                  <th className="px-3.5 py-2.5 font-semibold">Score</th>
+                  <th className="px-3.5 py-2.5 font-semibold">Disclosure</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-border/60">
                 {review.sources.map((source) => {
                   const video = videos.find((v) => v.reviewer === source);
                   const meta = reviewerByName(source);
                   const type = sourceType(source);
                   return (
                     <tr key={source}>
-                      <td className="px-3 py-2 font-medium text-slate whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-medium text-foreground">
                         {video ? (
                           <a
                             href={video.video_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             title={video.video_title}
-                            className="text-ocean hover:underline"
+                            className="text-accent hover:underline"
                           >
                             {source} ↗
                           </a>
@@ -158,13 +160,13 @@ export default function StructuredReview({
                           source
                         )}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3.5 py-2.5">
                         <SourceBadge type={type} note={meta?.note} />
                       </td>
-                      <td className="px-3 py-2 font-mono tabular-nums text-slate whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-mono tabular-nums text-foreground">
                         {typeof video?.rating === 'number' ? `${video.rating.toFixed(1)}/5` : '-'}
                       </td>
-                      <td className="px-3 py-2 text-gray-600">
+                      <td className="px-3.5 py-2.5 text-muted">
                         {meta?.note ?? 'Affiliation not yet confirmed.'}
                       </td>
                     </tr>

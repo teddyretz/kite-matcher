@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { Button, Label, Separator, Slider } from '@heroui/react';
 import type { DisciplineKey, SkillLevel } from '@/lib/types';
 import type {
   BarPreference,
@@ -75,10 +75,6 @@ const FLYING_STYLES: Array<{ value: FlyingStylePreference; label: string }> = [
   { value: 'active', label: 'Active' },
 ];
 
-function rangePct(value: number, min: number, max: number): string {
-  return `${((value - min) / (max - min)) * 100}%`;
-}
-
 function SegmentedGroup<T extends string>({
   label,
   value,
@@ -92,26 +88,21 @@ function SegmentedGroup<T extends string>({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-xs font-medium text-gray-500">
-        {label}
-      </legend>
+      <legend className="mb-2 text-xs font-medium text-muted">{label}</legend>
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const active = value === option.value;
           return (
-            <button
+            <Button
               key={option.value}
-              type="button"
+              size="sm"
+              variant={active ? 'primary' : 'tertiary'}
               aria-pressed={active}
-              onClick={() => onSelect(option.value)}
-              className={`min-h-9 flex-1 min-w-fit whitespace-nowrap border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                active
-                  ? 'border-ocean bg-ocean text-white'
-                  : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
-              }`}
+              onPress={() => onSelect(option.value)}
+              className="flex-1 min-w-fit whitespace-nowrap rounded-xl px-3 text-xs font-semibold"
             >
               {option.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -185,96 +176,100 @@ export default function AdvisorControls({
         />
       </div>
 
+      <Separator />
+
       {/* True continuums only: wind speed (kt), max budget (USD), optional rider weight (kg) */}
-      <div className={`grid gap-4 border-t border-gray-200 pt-4 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-wind" className="text-xs font-medium text-gray-500">
-              Typical wind
-            </label>
-            <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-              {windKnots} kt
-            </span>
+      <div className={`grid gap-5 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <Slider
+          minValue={10}
+          maxValue={35}
+          step={1}
+          value={windKnots}
+          onChange={(v) => onChange({ windKnots: Array.isArray(v) ? v[0] : v })}
+          className="w-full"
+        >
+          <div className="mb-1 flex items-baseline justify-between gap-2">
+            <Label className="text-xs font-medium text-muted">Typical wind</Label>
+            <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+              {() => `${windKnots} kt`}
+            </Slider.Output>
           </div>
-          <input
-            id="advisor-wind"
-            type="range"
-            min={10}
-            max={35}
-            step={1}
-            value={windKnots}
-            onChange={(e) => onChange({ windKnots: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': rangePct(windKnots, 10, 35) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
             <span>10 kt</span>
             <span>35 kt</span>
           </div>
-        </div>
+        </Slider>
 
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-budget" className="text-xs font-medium text-gray-500">
-              Max price
-            </label>
-            <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-              {budget >= 5000 ? 'No limit' : `$${budget.toLocaleString()}`}
-            </span>
+        <Slider
+          minValue={800}
+          maxValue={5000}
+          step={100}
+          value={budget}
+          onChange={(v) => onChange({ budget: Array.isArray(v) ? v[0] : v })}
+          className="w-full"
+        >
+          <div className="mb-1 flex items-baseline justify-between gap-2">
+            <Label className="text-xs font-medium text-muted">Max price</Label>
+            <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+              {() => (budget >= 5000 ? 'No limit' : `$${budget.toLocaleString()}`)}
+            </Slider.Output>
           </div>
-          <input
-            id="advisor-budget"
-            type="range"
-            min={800}
-            max={5000}
-            step={100}
-            value={budget}
-            onChange={(e) => onChange({ budget: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': rangePct(budget, 800, 5000) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
             <span>$800</span>
             <span>$5,000+</span>
           </div>
-        </div>
+        </Slider>
 
         <div className={compact ? '' : 'sm:col-span-2'}>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-weight" className="text-xs font-medium text-gray-500">
-              Rider weight <span className="font-normal text-gray-400">(optional, for kite sizing)</span>
-            </label>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-                {riderWeightKg ? `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)` : 'Not set'}
-              </span>
-              {riderWeightKg !== null && (
-                <button
-                  type="button"
-                  onClick={() => onChange({ riderWeightKg: null })}
-                  className="text-[11px] font-medium text-gray-400 hover:text-sand"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-          <input
-            id="advisor-weight"
-            type="range"
-            min={50}
-            max={120}
+          <Slider
+            minValue={50}
+            maxValue={120}
             step={1}
             value={riderWeightKg ?? 80}
-            onChange={(e) => onChange({ riderWeightKg: Number(e.target.value) })}
+            onChange={(v) => onChange({ riderWeightKg: Array.isArray(v) ? v[0] : v })}
             className="w-full"
-            style={{ '--range-pct': rangePct(riderWeightKg ?? 80, 50, 120) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
-            <span>50 kg</span>
-            <span>85 kg</span>
-            <span>120 kg</span>
-          </div>
+          >
+            <div className="mb-1 flex items-baseline justify-between gap-2">
+              <Label className="text-xs font-medium text-muted">
+                Rider weight <span className="font-normal opacity-75">(optional, for kite sizing)</span>
+              </Label>
+              <div className="flex items-center gap-2">
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                  {() =>
+                    riderWeightKg
+                      ? `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`
+                      : 'Not set'
+                  }
+                </Slider.Output>
+                {riderWeightKg !== null && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ riderWeightKg: null })}
+                    className="text-[11px] font-medium text-muted hover:text-sand"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+            <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
+              <span>50 kg</span>
+              <span>85 kg</span>
+              <span>120 kg</span>
+            </div>
+          </Slider>
         </div>
       </div>
     </div>
