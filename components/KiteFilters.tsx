@@ -181,12 +181,10 @@ export default function KiteFilters({ kites }: KiteFiltersProps) {
         onChange={(v) => setFilters({ budget: Array.isArray(v) ? v[0] : v })}
         className="w-full"
       >
-        <div className="mb-1 flex items-baseline justify-between">
-          <Label className="text-xs font-semibold text-muted">Max price</Label>
-          <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
-            {() => (filters.budget >= 5000 ? 'No limit' : `$${filters.budget.toLocaleString()}`)}
-          </Slider.Output>
-        </div>
+        <Label className="text-xs font-semibold text-muted">Max price</Label>
+        <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+          {() => (filters.budget >= 5000 ? 'No limit' : `$${filters.budget.toLocaleString()}`)}
+        </Slider.Output>
         <Slider.Track>
           <Slider.Fill />
           <Slider.Thumb />

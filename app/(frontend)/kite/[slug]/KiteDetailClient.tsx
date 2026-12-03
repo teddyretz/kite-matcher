@@ -333,12 +333,10 @@ export default function KiteDetailClient({
               onChange={(v) => setRiderWeightKg(Array.isArray(v) ? v[0] : v)}
               className="w-full"
             >
-              <div className="mb-1 flex justify-between text-xs">
-                <Label className="text-muted">Rider weight</Label>
-                <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
-                  {() => `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`}
-                </Slider.Output>
-              </div>
+              <Label className="text-xs text-muted">Rider weight</Label>
+              <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                {() => `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`}
+              </Slider.Output>
               <Slider.Track>
                 <Slider.Fill />
                 <Slider.Thumb />
@@ -354,12 +352,10 @@ export default function KiteDetailClient({
                 onChange={(v) => setWindKnots(Array.isArray(v) ? v[0] : v)}
                 className="w-full"
               >
-                <div className="mb-1 flex justify-between text-xs">
-                  <Label className="text-muted">Target wind</Label>
-                  <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
-                    {() => `${windKnots} kt`}
-                  </Slider.Output>
-                </div>
+                <Label className="text-xs text-muted">Target wind</Label>
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                  {() => `${windKnots} kt`}
+                </Slider.Output>
                 <Slider.Track>
                   <Slider.Fill />
                   <Slider.Thumb />
@@ -379,12 +375,10 @@ export default function KiteDetailClient({
                   }}
                   className="w-full"
                 >
-                  <div className="mb-1 flex justify-between text-xs">
-                    <Label className="text-muted">Light days</Label>
-                    <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
-                      {() => `${windMin} kt`}
-                    </Slider.Output>
-                  </div>
+                  <Label className="text-xs text-muted">Light days</Label>
+                  <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                    {() => `${windMin} kt`}
+                  </Slider.Output>
                   <Slider.Track>
                     <Slider.Fill />
                     <Slider.Thumb />
@@ -403,12 +397,10 @@ export default function KiteDetailClient({
                   }}
                   className="w-full"
                 >
-                  <div className="mb-1 flex justify-between text-xs">
-                    <Label className="text-muted">Nuking days</Label>
-                    <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
-                      {() => `${windMax} kt`}
-                    </Slider.Output>
-                  </div>
+                  <Label className="text-xs text-muted">Nuking days</Label>
+                  <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                    {() => `${windMax} kt`}
+                  </Slider.Output>
                   <Slider.Track>
                     <Slider.Fill />
                     <Slider.Thumb />
