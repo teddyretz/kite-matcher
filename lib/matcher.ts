@@ -39,6 +39,20 @@ export interface KiteSizeRecommendation {
   note: string;
 }
 
+export interface QuiverKiteSlot {
+  size: number;
+  windLow: number;
+  windHigh: number;
+  sweetSpot: number;
+}
+
+export interface QuiverRecommendation {
+  slots: QuiverKiteSlot[];
+  coveredLow: number;
+  coveredHigh: number;
+  note: string;
+}
+
 export interface UnifiedMatch extends Kite {
   score: number;
   fitLabel: 'Excellent fit' | 'Strong fit' | 'Good fit' | 'Worth a look';
@@ -169,6 +183,89 @@ export function recommendKiteSizeRange(
   }
 
   return { idealSize, minSize, maxSize, matchingSizes, note };
+}
+
+/**
+ * Estimates the practical wind window (knots) for a single kite size given
+ * rider weight, board type, and the kite's low-end / depower ratings.
+ */
+export function estimateSizeWindRange(
+  kite: Pick<Kite, 'low_end_power' | 'depower_range' | 'canopy_shape'>,
+  sizeM: number,
+  riderWeightKg: number,
+  boardType: BoardType = 'twin-tip',
+): QuiverKiteSlot {
+  const safeWeight = clamp(riderWeightKg, 40, 140);
+  const boardFactor =
+    boardType === 'hydrofoil' ? 0.72 : boardType === 'surfboard' ? 0.88 : 1.0;
+  const canopyFactor = kite.canopy_shape === 'foil' ? 0.92 : 1.0;
+  const powerBias = kite.low_end_power >= 9 ? 0.5 : kite.low_end_power <= 5 ? -0.5 : 0;
+  const effectiveSize = Math.max(3, sizeM + powerBias);
+
+  const sweetSpot = Math.round(
+    (safeWeight / 75) * 18 * ((10 * boardFactor * canopyFactor) / effectiveSize),
+  );
+  const lowFactor = 0.78 - (kite.low_end_power - 7) * 0.015;
+  const highFactor = 1.24 + (kite.depower_range - 7) * 0.02;
+
+  const windLow = Math.max(6, Math.round(sweetSpot * clamp(lowFactor, 0.7, 0.84)));
+  const windHigh = Math.min(48, Math.max(windLow + 5, Math.round(sweetSpot * clamp(highFactor, 1.16, 1.34))));
+
+  return { size: sizeM, windLow, windHigh, sweetSpot };
+}
+
+/**
+ * Recommends a 2- or 3-kite quiver from `kite.sizes` to cover a rider's
+ * home-spot wind range (`windMinKt` to `windMaxKt`) with natural overlap.
+ */
+export function recommendQuiver(
+  kite: Pick<Kite, 'sizes' | 'low_end_power' | 'depower_range' | 'canopy_shape'>,
+  riderWeightKg: number,
+  windMinKt: number,
+  windMaxKt: number,
+  boardType: BoardType = 'twin-tip',
+  count: 2 | 3 = 2,
+): QuiverRecommendation {
+  const safeLow = clamp(Math.min(windMinKt, windMaxKt - 4), 8, 35);
+  const safeHigh = clamp(Math.max(windMaxKt, safeLow + 4), 12, 42);
+
+  // Target sweet-spot winds inside [safeLow, safeHigh] using geometric spacing
+  // because kite area scales inversely with wind speed.
+  const lowAnchor = safeLow * 1.22;
+  const highAnchor = safeHigh * 0.84;
+  const anchors =
+    count === 2
+      ? [lowAnchor, highAnchor]
+      : [lowAnchor, Math.sqrt(lowAnchor * highAnchor), highAnchor];
+
+  const available = [...new Set(kite.sizes)].sort((a, b) => a - b);
+  const picked: number[] = [];
+
+  for (const anchorWind of anchors) {
+    const rec = recommendKiteSizeRange(kite, riderWeightKg, anchorWind, boardType);
+    const remaining = available.filter((s) => !picked.includes(s));
+    const pool = remaining.length > 0 ? remaining : available;
+    if (pool.length === 0) continue;
+    const closest = [...pool].sort(
+      (a, b) => Math.abs(a - rec.idealSize) - Math.abs(b - rec.idealSize),
+    )[0];
+    if (!picked.includes(closest)) picked.push(closest);
+  }
+
+  picked.sort((a, b) => b - a);
+  const slots = picked.map((size) =>
+    estimateSizeWindRange(kite, size, riderWeightKg, boardType),
+  );
+
+  const coveredLow = slots.length > 0 ? Math.min(...slots.map((s) => s.windLow)) : safeLow;
+  const coveredHigh = slots.length > 0 ? Math.max(...slots.map((s) => s.windHigh)) : safeHigh;
+  const sizeLabel = slots.map((s) => `${s.size}m`).join(' + ');
+  const note =
+    slots.length > 0
+      ? `${sizeLabel} covers roughly ${coveredLow}–${coveredHigh} kt for a ${Math.round(clamp(riderWeightKg, 40, 140))} kg rider (${boardType}).`
+      : 'Not enough listed sizes to build a multi-kite quiver.';
+
+  return { slots, coveredLow, coveredHigh, note };
 }
 
 export function kiteMatchesConstraints(kite: Kite, constraints: MatchConstraints): boolean {
