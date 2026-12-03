@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { track } from '@vercel/analytics/react';
@@ -80,6 +80,18 @@ export default function KiteDetailClient({
   const [boardType, setBoardType] = useState<BoardType>(
     kite.canopy_shape === 'foil' ? 'hydrofoil' : 'twin-tip',
   );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const w = Number(params.get('weight'));
+    if (Number.isFinite(w) && w >= 50 && w <= 120) {
+      setRiderWeightKg(Math.round(w));
+    }
+    const wind = Number(params.get('wind'));
+    if (Number.isFinite(wind) && wind >= 10 && wind <= 35) {
+      setWindKnots(Math.round(wind));
+    }
+  }, []);
 
   const sizeRec = useMemo(
     () => recommendKiteSizeRange(kite, riderWeightKg, windKnots, boardType),
