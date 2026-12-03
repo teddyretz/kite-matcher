@@ -1,4 +1,5 @@
 import AdvisorMatcher from '@/components/AdvisorMatcher';
+import HeroKiteVideo from '@/components/HeroKiteVideo';
 import QuickKiteSearch from '@/components/QuickKiteSearch';
 import { getActiveKites, getAllKites } from '@/lib/getKites';
 import type { KiteSearchItem } from '@/lib/kiteSearch';
@@ -28,7 +29,7 @@ export default async function Home() {
   return (
     <div className="border-b border-border">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)] lg:gap-10 lg:px-8">
-        <div className="flex flex-col justify-between gap-8">
+        <div className="flex flex-col justify-between gap-6">
           <div>
             <div className="space-y-4">
               <Chip color="accent" variant="soft" size="sm">
@@ -46,29 +47,33 @@ export default async function Home() {
             <QuickKiteSearch items={searchItems} />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <Card className="border border-border p-4">
-              <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
-                {kites.length}
-              </strong>
-              <span className="text-xs text-muted">Active kites</span>
-            </Card>
-            <Card className="border border-border p-4">
-              <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
-                {brandCount}
-              </strong>
-              <span className="text-xs text-muted">Brands</span>
-            </Card>
-            <Link href="/kites" className="group block">
-              <Card className="h-full border border-border p-4 transition-colors group-hover:border-accent group-hover:bg-accent-soft">
-                <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground group-hover:text-accent-soft-foreground">
-                  {reviewedCount}
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_168px]">
+            <HeroKiteVideo />
+
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-1">
+              <Card className="flex flex-col justify-center border border-border p-4">
+                <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
+                  {kites.length}
                 </strong>
-                <span className="text-xs text-muted group-hover:text-accent-soft-foreground">
-                  Reviewed →
-                </span>
+                <span className="text-xs text-muted">Active kites</span>
               </Card>
-            </Link>
+              <Card className="flex flex-col justify-center border border-border p-4">
+                <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground">
+                  {brandCount}
+                </strong>
+                <span className="text-xs text-muted">Brands</span>
+              </Card>
+              <Link href="/kites" className="group block">
+                <Card className="flex h-full flex-col justify-center border border-border p-4 transition-colors group-hover:border-accent group-hover:bg-accent-soft">
+                  <strong className="block font-mono text-2xl font-bold tabular-nums text-foreground group-hover:text-accent-soft-foreground">
+                    {reviewedCount}
+                  </strong>
+                  <span className="text-xs text-muted group-hover:text-accent-soft-foreground">
+                    Reviewed →
+                  </span>
+                </Card>
+              </Link>
+            </div>
           </div>
         </div>
 
