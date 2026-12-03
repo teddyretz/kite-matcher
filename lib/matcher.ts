@@ -53,6 +53,40 @@ export interface QuiverRecommendation {
   note: string;
 }
 
+export interface MixedQuiverEntry {
+  kite: Pick<
+    Kite,
+    'slug' | 'brand' | 'model' | 'year' | 'bar_type' | 'low_end_power' | 'depower_range' | 'canopy_shape'
+  >;
+  sizeM: number;
+}
+
+export interface MixedQuiverSlot extends QuiverKiteSlot {
+  slug: string;
+  brand: string;
+  model: string;
+  year: number;
+  barType: Kite['bar_type'];
+}
+
+export interface MixedQuiverAnalysis {
+  slots: MixedQuiverSlot[];
+  coveredLow: number;
+  coveredHigh: number;
+  barCompatibility: {
+    status: 'compatible' | 'conflict';
+    requiredBar: 'high-y' | 'low-v' | 'either' | 'multiple';
+    message: string;
+  };
+  transitions: Array<{
+    largerSize: number;
+    largerLabel: string;
+    smallerSize: number;
+    smallerLabel: string;
+    overlapKnots: number;
+  }>;
+}
+
 export interface UnifiedMatch extends Kite {
   score: number;
   fitLabel: 'Excellent fit' | 'Strong fit' | 'Good fit' | 'Worth a look';
@@ -266,6 +300,79 @@ export function recommendQuiver(
       : 'Not enough listed sizes to build a multi-kite quiver.';
 
   return { slots, coveredLow, coveredHigh, note };
+}
+
+/**
+ * Evaluates a mixed-model quiver (2 or 3 kites of any model/size) for
+ * combined wind coverage, adjacent overlaps/gaps, and bar compatibility.
+ */
+export function analyzeMixedQuiver(
+  entries: MixedQuiverEntry[],
+  riderWeightKg: number,
+  boardType: BoardType = 'twin-tip',
+): MixedQuiverAnalysis {
+  const slots: MixedQuiverSlot[] = entries
+    .map(({ kite, sizeM }) => {
+      const range = estimateSizeWindRange(kite, sizeM, riderWeightKg, boardType);
+      return {
+        ...range,
+        slug: kite.slug,
+        brand: kite.brand,
+        model: kite.model,
+        year: kite.year,
+        barType: kite.bar_type,
+      };
+    })
+    .sort((a, b) => a.windLow - b.windLow || b.size - a.size);
+
+  const coveredLow = slots.length > 0 ? Math.min(...slots.map((s) => s.windLow)) : 0;
+  const coveredHigh = slots.length > 0 ? Math.max(...slots.map((s) => s.windHigh)) : 0;
+
+  const hasStrictHighY = entries.some((e) => e.kite.bar_type === 'high-y');
+  const hasStrictLowV = entries.some((e) => e.kite.bar_type === 'low-v');
+
+  let barCompatibility: MixedQuiverAnalysis['barCompatibility'];
+  if (hasStrictHighY && hasStrictLowV) {
+    barCompatibility = {
+      status: 'conflict',
+      requiredBar: 'multiple',
+      message:
+        'Bar conflict: this quiver mixes High-Y and Low-V kites. You will need two bars or a convertible split bar.',
+    };
+  } else if (hasStrictHighY) {
+    barCompatibility = {
+      status: 'compatible',
+      requiredBar: 'high-y',
+      message: 'One High-Y bar runs this whole quiver.',
+    };
+  } else if (hasStrictLowV) {
+    barCompatibility = {
+      status: 'compatible',
+      requiredBar: 'low-v',
+      message: 'One Low-V bar runs this whole quiver.',
+    };
+  } else {
+    barCompatibility = {
+      status: 'compatible',
+      requiredBar: 'either',
+      message: 'Any High-Y or Low-V bar works across this quiver.',
+    };
+  }
+
+  const transitions: MixedQuiverAnalysis['transitions'] = [];
+  for (let i = 0; i < slots.length - 1; i++) {
+    const larger = slots[i];
+    const smaller = slots[i + 1];
+    transitions.push({
+      largerSize: larger.size,
+      largerLabel: `${larger.brand} ${larger.model}`,
+      smallerSize: smaller.size,
+      smallerLabel: `${smaller.brand} ${smaller.model}`,
+      overlapKnots: larger.windHigh - smaller.windLow,
+    });
+  }
+
+  return { slots, coveredLow, coveredHigh, barCompatibility, transitions };
 }
 
 export function kiteMatchesConstraints(kite: Kite, constraints: MatchConstraints): boolean {

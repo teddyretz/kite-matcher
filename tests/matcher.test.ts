@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {
+  analyzeMixedQuiver,
   DEFAULT_RIDER_PROFILE,
   displayFitScore,
   estimateSizeWindRange,
@@ -167,6 +168,47 @@ test('quiver planner picks distinct descending sizes with sensible wind overlap'
   const foilSlot = estimateSizeWindRange(sample, 9, 75, 'hydrofoil');
   const ttSlot = estimateSizeWindRange(sample, 9, 75, 'twin-tip');
   assert.ok(foilSlot.windLow < ttSlot.windLow, 'same kite size starts earlier on a hydrofoil');
+});
+
+test('analyzeMixedQuiver flags High-Y + Low-V bar conflicts and detects wind gaps', () => {
+  const highY = makeKite({ slug: 'high-y-kite', brand: 'Duotone', model: 'Evo SLS', bar_type: 'high-y' });
+  const lowV = makeKite({ slug: 'low-v-kite', brand: 'North', model: 'Orbit', bar_type: 'low-v' });
+  const bothBar = makeKite({ slug: 'both-kite', brand: 'Ozone', model: 'Enduro', bar_type: 'both' });
+
+  const conflict = analyzeMixedQuiver(
+    [
+      { kite: highY, sizeM: 12 },
+      { kite: lowV, sizeM: 9 },
+    ],
+    80,
+    'twin-tip',
+  );
+  assert.equal(conflict.barCompatibility.status, 'conflict');
+  assert.equal(conflict.barCompatibility.requiredBar, 'multiple');
+  assert.equal(conflict.transitions.length, 1);
+  assert.ok(conflict.transitions[0].overlapKnots >= 0, '12m + 9m should overlap');
+
+  const compatibleHighY = analyzeMixedQuiver(
+    [
+      { kite: highY, sizeM: 12 },
+      { kite: bothBar, sizeM: 9 },
+    ],
+    80,
+    'twin-tip',
+  );
+  assert.equal(compatibleHighY.barCompatibility.status, 'compatible');
+  assert.equal(compatibleHighY.barCompatibility.requiredBar, 'high-y');
+
+  const gapped = analyzeMixedQuiver(
+    [
+      { kite: lowV, sizeM: 15 },
+      { kite: lowV, sizeM: 6 },
+    ],
+    80,
+    'twin-tip',
+  );
+  assert.equal(gapped.barCompatibility.status, 'compatible');
+  assert.ok(gapped.transitions[0].overlapKnots < 0, '15m + 6m should show a wind gap');
 });
 
 // ── Persona Regression Suite (10 real-world rider profiles on the 89-kite catalog) ──

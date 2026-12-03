@@ -110,5 +110,56 @@
       "Vs."
     ],
     "max_recent": 60
+  },
+  {
+    "reviewer": "IKSURFMAG",
+    "channel": "IKSURFMAG",
+    "channel_url": "https://www.youtube.com/@IKSURFMAG",
+    "commercial_tie": "independent",
+    "title_include": [
+      "Review"
+    ],
+    "title_exclude": [
+      "Board",
+      "Twin Tip",
+      "Twintip",
+      "Surfboard",
+      "Bar",
+      "Harness",
+      "Wing",
+      "Parawing",
+      "Foil",
+      "Wetsuit",
+      "Podcast",
+      "First Impressions",
+      "First Look",
+      "Vs."
+    ],
+    "max_recent": 60
+  },
+  {
+    "reviewer": "FORCE Kiteboarding",
+    "channel": "FORCE Kiteboarding",
+    "channel_url": "https://www.youtube.com/@forcekiteandwake",
+    "commercial_tie": "shop-affiliated",
+    "title_include": [
+      "Review"
+    ],
+    "title_exclude": [
+      "Board",
+      "Wake",
+      "Surfboard",
+      "Bar",
+      "Harness",
+      "Wing",
+      "Parawing",
+      "Foil",
+      "Wetsuit",
+      "Unboxed",
+      "First Impressions",
+      "First Look",
+      "Vs."
+    ],
+    "max_recent": 50
   }
 ]

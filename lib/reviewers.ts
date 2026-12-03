@@ -28,6 +28,11 @@ export const REVIEWERS: Record<string, Reviewer> = {
     type: 'independent',
     note: 'Plus-Sized Kite Reviews. Discloses demo kites lent by MACkiteboarding and brands.',
   },
+  '@iksurfmag': {
+    name: 'IKSURFMAG',
+    type: 'independent',
+    note: 'Online kitesurfing magazine. Does not sell kites; tests demo gear supplied by brands.',
+  },
   '@kitemana': { name: 'Kitemana', type: 'retailer', note: 'Online kite shop that sells the kites it reviews.' },
   '@mackiteboarding': { name: 'MACkite', type: 'retailer', note: 'Online kite shop (Grand Haven, MI) that sells the kites it reviews.' },
   '@mackiteboardingofficial': { name: 'MACkite', type: 'retailer', note: 'Online kite shop (Grand Haven, MI) that sells the kites it reviews.' },

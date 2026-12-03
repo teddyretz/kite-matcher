@@ -9,7 +9,7 @@ import {
   type BarPreference,
 } from '@/lib/matcher';
 import { applyFilters, filtersToRiderProfile, useFilters } from '@/lib/useFilters';
-import KiteCard from '@/components/KiteCard';
+import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
 import KiteFilters from '@/components/KiteFilters';
 import AdvisorControls, { type AdvisorControlValues } from '@/components/AdvisorControls';
 
@@ -21,7 +21,13 @@ const DISCIPLINE_LABEL: Record<string, string> = {
   freestyle: 'Freestyle',
 };
 
-export default function ResultsContent({ kites }: { kites: Kite[] }) {
+export default function ResultsContent({
+  kites,
+  usedDealSummaries = {},
+}: {
+  kites: Kite[];
+  usedDealSummaries?: Record<string, KiteCardUsedDealSummary>;
+}) {
   const { filters, setFilters, reset } = useFilters();
   const [tunerOpen, setTunerOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle');
@@ -192,6 +198,7 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
                     recommendedSize={kite.recommendedSize}
                     compactMatch
                     pickLabel={`#${idx + 1}`}
+                    usedDealSummary={usedDealSummaries[kite.slug]}
                   />
                 ))}
               </div>
@@ -214,6 +221,7 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
                     tradeoff={kite.tradeoffs[0]}
                     recommendedSize={kite.recommendedSize}
                     compactMatch
+                    usedDealSummary={usedDealSummaries[kite.slug]}
                   />
                 ))}
               </div>

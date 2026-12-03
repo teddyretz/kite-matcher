@@ -36,11 +36,13 @@ app/
     layout.tsx            <- 'use client' nav layout, CompareProvider, CompareDrawer
     page.tsx              <- homepage (QuickKiteSearch + AdvisorMatcher)
     kites/page.tsx        <- browse catalog (server wrapper -> BrowseContent client, supports ?q=)
-    kite/[slug]/page.tsx  <- detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product + quiver planner + used deals)
-    deals/page.tsx        <- used deals hub (server wrapper -> DealsContent client)
-    brand/[brand]/page.tsx<- brand index pages
-    results/page.tsx      <- advisor results (server wrapper -> ResultsContent client)
-    compare/page.tsx      <- side-by-side comparison (server wrapper -> CompareContent client)
+    kite/[slug]/page.tsx       <- detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product + quiver planner + used deals)
+    quiver/page.tsx            <- mixed-model quiver builder (bar compatibility, wind overlap, matching used deals)
+    deals/page.tsx             <- used deals hub (URL-synced filters, server wrapper -> DealsContent client)
+    brand/[brand]/page.tsx     <- brand index pages
+    results/page.tsx           <- advisor results (server wrapper -> ResultsContent client)
+    compare/page.tsx           <- side-by-side comparison (server wrapper -> CompareContent client)
+    compare/[matchup]/page.tsx <- static SEO head-to-head comparison pages (20 curated matchups)
     about/page.tsx
     not-found.tsx
     api/kites/route.ts    <- REST endpoint (used by CompareContext via fetch)

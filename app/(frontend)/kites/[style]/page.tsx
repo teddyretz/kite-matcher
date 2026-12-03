@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getActiveKites } from '@/lib/getKites';
+import { getUsedDealSummaryBySlug } from '@/lib/getUsedDeals';
 import { SITE_URL, STYLE_ZONES, breadcrumbJsonLd, kiteListJsonLd, sortForListing, styleZoneForKite } from '@/lib/seo';
 import KiteCard from '@/components/KiteCard';
 
@@ -41,6 +42,7 @@ export default async function StylePage({ params }: { params: Promise<{ style: s
 
   const all = await getActiveKites();
   const kites = sortForListing(all.filter((k) => styleZoneForKite(k).slug === zone.slug));
+  const usedDealSummaries = getUsedDealSummaryBySlug();
   const reviewed = kites.filter((k) => k.structured_review).length;
   const year = new Date().getFullYear();
 
@@ -76,7 +78,11 @@ export default async function StylePage({ params }: { params: Promise<{ style: s
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {kites.map((kite) => (
-          <KiteCard key={kite.id} kite={kite} />
+          <KiteCard
+            key={kite.id}
+            kite={kite}
+            usedDealSummary={usedDealSummaries[kite.slug]}
+          />
         ))}
       </div>
 

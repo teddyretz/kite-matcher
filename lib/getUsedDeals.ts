@@ -31,6 +31,32 @@ export function getUsedDealsForSlug(slug: string): UsedDeal[] {
     .sort((a, b) => a.price - b.price);
 }
 
+export interface UsedDealSummary {
+  count: number;
+  minPrice: number;
+  currency: string;
+}
+
+export function getUsedDealSummaryBySlug(): Record<string, UsedDealSummary> {
+  const bySlug: Record<string, UsedDeal[]> = {};
+  for (const deal of getAllUsedDeals()) {
+    (bySlug[deal.kite_slug] ??= []).push(deal);
+  }
+  const summary: Record<string, UsedDealSummary> = {};
+  for (const [slug, list] of Object.entries(bySlug)) {
+    // Prefer USD deals for the "from $X" display if any USD listing exists.
+    const usd = list.filter((d) => d.currency === 'USD');
+    const pool = usd.length > 0 ? usd : list;
+    const cheapest = pool.reduce((best, cur) => (cur.price < best.price ? cur : best), pool[0]);
+    summary[slug] = {
+      count: list.length,
+      minPrice: cheapest.price,
+      currency: cheapest.currency,
+    };
+  }
+  return summary;
+}
+
 export function getDealsFeedUpdatedAt(): string | null {
   return loadDealsFeed().updated_at;
 }

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getActiveKites } from '@/lib/getKites';
+import { getUsedDealSummaryBySlug } from '@/lib/getUsedDeals';
 import { SITE_URL } from '@/lib/seo';
 import BrowseContent from './BrowseContent';
 
@@ -13,9 +14,10 @@ export const metadata: Metadata = {
 
 export default async function BrowsePage() {
   const kites = await getActiveKites();
+  const usedDealSummaries = getUsedDealSummaryBySlug();
   return (
     <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8">Loading kites…</div>}>
-      <BrowseContent kites={kites} />
+      <BrowseContent kites={kites} usedDealSummaries={usedDealSummaries} />
     </Suspense>
   );
 }

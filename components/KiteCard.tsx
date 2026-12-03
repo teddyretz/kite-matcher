@@ -46,6 +46,12 @@ function KiteImage({ slug, model, brand, compact = false }: { slug: string; mode
   );
 }
 
+export interface KiteCardUsedDealSummary {
+  count: number;
+  minPrice: number;
+  currency: string;
+}
+
 interface KiteCardProps {
   kite: Kite;
   matchScore?: number;
@@ -55,6 +61,7 @@ interface KiteCardProps {
   recommendedSize?: KiteSizeRecommendation;
   compactMatch?: boolean;
   pickLabel?: string;
+  usedDealSummary?: KiteCardUsedDealSummary;
 }
 
 export default function KiteCard({
@@ -65,6 +72,7 @@ export default function KiteCard({
   recommendedSize,
   compactMatch = false,
   pickLabel,
+  usedDealSummary,
 }: KiteCardProps) {
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
   const inCompare = isInCompare(kite.slug);
@@ -73,6 +81,12 @@ export default function KiteCard({
   const sources = kite.structured_review?.sources ?? [];
   const independenceTier = sourceIndependenceTier(sources);
   const independenceLabel = sourceIndependenceLabel(sources);
+  const usedCurrency =
+    usedDealSummary?.currency === 'GBP'
+      ? '£'
+      : usedDealSummary?.currency === 'EUR'
+        ? '€'
+        : '$';
 
   return (
     <article className="flex flex-col border border-gray-200 bg-card transition-colors hover:border-ocean">
@@ -151,7 +165,7 @@ export default function KiteCard({
         )}
 
         {/* Rating + price */}
-        <div className="flex items-baseline justify-between gap-2 border-t border-gray-100 pt-2.5 text-xs tabular-nums">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-gray-100 pt-2.5 text-xs tabular-nums">
           {kite.structured_review ? (
             <span className="flex flex-wrap items-center gap-1.5 text-gray-600">
               <span className="font-mono">
@@ -176,6 +190,26 @@ export default function KiteCard({
           )}
           <span className="font-mono font-bold text-slate">${kite.price_new.toLocaleString()}</span>
         </div>
+
+        {usedDealSummary && usedDealSummary.count > 0 && (
+          <Link
+            href={`/deals?q=${encodeURIComponent(`${kite.brand} ${kite.model}`)}`}
+            onClick={() =>
+              track('used_deal_clicked', {
+                slug: kite.slug,
+                source: 'kite_card_badge',
+                count: usedDealSummary.count,
+              })
+            }
+            className="flex items-center justify-between border border-emerald-200 bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition-colors hover:border-ocean hover:text-ocean"
+          >
+            <span>
+              {usedDealSummary.count} used in stock from {usedCurrency}
+              {Math.round(usedDealSummary.minPrice).toLocaleString()}
+            </span>
+            <span aria-hidden>→</span>
+          </Link>
+        )}
 
         {/* Match reasons / tradeoff */}
         {matchReasons && matchReasons.length > 0 && (
