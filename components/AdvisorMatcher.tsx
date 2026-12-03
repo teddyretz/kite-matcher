@@ -92,7 +92,13 @@ function parseMatcherParams(params: URLSearchParams): AdvisorControlValues {
   };
 }
 
-export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
+export default function AdvisorMatcher({
+  kites,
+  className = '',
+}: {
+  kites: Kite[];
+  className?: string;
+}) {
   const { searchParams, setSearchParams } = useUrlSearchParams();
   const [copied, setCopied] = useState(false);
   const router = useRouter();
@@ -223,7 +229,7 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
   const detailQuery = `?weight=${values.riderWeightKg ?? 80}&wind=${values.windKnots}`;
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className={`p-5 sm:p-6 ${className}`.trim()}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <Chip size="sm" variant="soft" color="accent" className="mb-1.5 rounded-full font-semibold">
