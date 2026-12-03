@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="oceanBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b7fb5" />
+      <stop offset="100%" stop-color="#0a3f63" />
+    </linearGradient>
+    <clipPath id="canopyClip">
+      <path d="M 10 35 C 14 16, 25 11, 37 11 C 48 11, 55 18, 56 32 C 47 26.5, 39.5 25, 32 25.5 C 24 26, 17 29.5, 10 35 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Ocean badge -->
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#oceanBg)" />
+
+  <!-- Subtle swept kite lines converging to lower-left rider position -->
+  <path
+    d="M 12 34 L 22 54 L 54 31"
+    fill="none"
+    stroke="#8ed4f5"
+    stroke-width="2.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.85"
+  />
+  <path
+    d="M 27 26 L 22 54"
+    fill="none"
+    stroke="#8ed4f5"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    opacity="0.55"
+  />
+  <!-- Small control bar accent -->
+  <line
+    x1="17"
+    y1="54"
+    x2="27"
+    y2="54"
+    stroke="#e8875b"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+
+  <!-- Sleek swept kitesurfing canopy -->
+  <path
+    d="M 10 35 C 14 16, 25 11, 37 11 C 48 11, 55 18, 56 32 C 47 26.5, 39.5 25, 32 25.5 C 24 26, 17 29.5, 10 35 Z"
+    fill="#ffffff"
+  />
+
+  <!-- Clipped 3-strut ribs + leading-edge sand highlight (zero edge pokes) -->
+  <g clip-path="url(#canopyClip)">
+    <path
+      d="M 35 10 L 33 27 M 22.5 14 L 23.5 28 M 46.5 13.5 L 44.5 27.5"
+      fill="none"
+      stroke="#0e5a8a"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 9 35 C 13.5 15.5, 25 10.5, 37 10.5 C 48.5 10.5, 55.5 17.5, 57 32.5"
+      fill="none"
+      stroke="#e8875b"
+      stroke-width="6.2"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>
