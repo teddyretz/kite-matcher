@@ -67,14 +67,21 @@ export default async function StylePage({ params }: { params: Promise<{ style: s
         <span className="text-slate">{zone.label}</span>
       </nav>
 
-      <h1 className="mb-2 text-3xl font-bold tracking-tight text-slate sm:text-4xl">
+      <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
         {zone.label} Kites ({year})
       </h1>
-      <p className="mb-2 max-w-2xl text-sm text-gray-600">{zone.blurb}</p>
-      <p className="mb-6 font-mono text-xs text-gray-500">
-        {reviewed} of {kites.length} kites have review summaries. Want personalized sizing?{' '}
-        <Link href="/" className="text-ocean hover:underline">Open the matcher →</Link>
-      </p>
+      <p className="mb-3 max-w-2xl text-sm text-muted">{zone.blurb}</p>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Link
+          href={`/?discipline=${zone.discipline}`}
+          className="button button--sm button--primary rounded-full px-4 font-semibold"
+        >
+          Dial in your {zone.label.toLowerCase()} setup →
+        </Link>
+        <span className="font-mono text-xs text-muted">
+          {reviewed} of {kites.length} kites have review summaries.
+        </span>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {kites.map((kite) => (

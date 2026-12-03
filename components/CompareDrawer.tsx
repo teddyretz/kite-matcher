@@ -77,7 +77,7 @@ export default function CompareDrawer() {
               hasUnresolved && kitesLoading ? 'pointer-events-none opacity-50' : ''
             }`}
           >
-            Compare
+            Compare ({compareKites.length}) →
           </Link>
         </div>
       </div>
