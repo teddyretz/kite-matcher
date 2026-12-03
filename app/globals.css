@@ -1,69 +1,80 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
 
-/* Dark theme (default) — crisp utilitarian slate, zero neon/glassmorphism */
-:root,
-[data-theme="dark"] {
-  --color-surface: 15 20 25;
-  --color-card: 22 29 36;
-  --color-ink: 238 242 246;
-  --color-ocean: 56 163 209;
-  --color-ocean-light: 20 43 56;
-  --color-ocean-dark: 39 135 178;
-  --color-sand: 224 122 79;
-  --color-sand-light: 51 31 24;
-  --color-sand-dark: 196 95 54;
-  --color-gray-50: 20 27 34;
-  --color-gray-100: 30 39 48;
-  --color-gray-200: 45 58 70;
-  --color-gray-300: 68 83 97;
-  --color-gray-400: 132 147 161;
-  --color-gray-500: 162 175 187;
-  --color-gray-600: 196 206 214;
-  --color-gray-700: 218 225 231;
-  --color-gray-800: 232 237 241;
-  --color-gray-900: 242 245 248;
-  color-scheme: dark;
+@layer base {
+  :root,
+  .light,
+  [data-theme="light"] {
+    --accent: oklch(0.50 0.13 232);
+    --accent-foreground: oklch(0.99 0 0);
+    --radius: 0.75rem;
+    --fmk-ocean: oklch(0.50 0.13 232);
+    --fmk-ocean-light: color-mix(in oklab, var(--fmk-ocean) 12%, transparent);
+    --fmk-ocean-dark: oklch(0.40 0.12 232);
+    --fmk-sand: oklch(0.60 0.14 48);
+    --fmk-sand-light: color-mix(in oklab, var(--fmk-sand) 14%, transparent);
+    --fmk-sand-dark: oklch(0.48 0.13 48);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --accent: oklch(0.68 0.13 226);
+    --accent-foreground: oklch(0.14 0.01 240);
+    --radius: 0.75rem;
+    --fmk-ocean: oklch(0.68 0.13 226);
+    --fmk-ocean-light: color-mix(in oklab, var(--fmk-ocean) 16%, transparent);
+    --fmk-ocean-dark: oklch(0.58 0.13 226);
+    --fmk-sand: oklch(0.70 0.14 48);
+    --fmk-sand-light: color-mix(in oklab, var(--fmk-sand) 16%, transparent);
+    --fmk-sand-dark: oklch(0.60 0.14 48);
+  }
 }
 
-/* Light theme (daylight sailcloth utility) */
-[data-theme="light"] {
-  --color-surface: 246 245 240;
-  --color-card: 255 255 255;
-  --color-ink: 23 25 28;
-  --color-ocean: 14 90 138;
-  --color-ocean-light: 230 240 247;
-  --color-ocean-dark: 9 62 97;
-  --color-sand: 180 75 30;
-  --color-sand-light: 252 238 232;
-  --color-sand-dark: 138 53 17;
-  --color-gray-50: 240 239 233;
-  --color-gray-100: 229 227 220;
-  --color-gray-200: 212 209 199;
-  --color-gray-300: 180 176 164;
-  --color-gray-400: 120 117 108;
-  --color-gray-500: 87 84 77;
-  --color-gray-600: 61 59 54;
-  --color-gray-700: 42 41 37;
-  --color-gray-800: 29 28 26;
-  --color-gray-900: 20 20 19;
-  color-scheme: light;
+@theme inline {
+  --color-ocean: var(--fmk-ocean);
+  --color-ocean-light: var(--fmk-ocean-light);
+  --color-ocean-dark: var(--fmk-ocean-dark);
+  --color-sand: var(--fmk-sand);
+  --color-sand-light: var(--fmk-sand-light);
+  --color-sand-dark: var(--fmk-sand-dark);
+  --color-slate: var(--foreground);
+  --color-card: var(--surface);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --animate-badge-pop: badgePop 180ms ease-out;
+  --animate-slide-up: slideUp 220ms ease-out;
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 body {
-  color: rgb(var(--color-ink));
-  background: rgb(var(--color-surface));
-}
-
-:focus-visible {
-  outline: 2px solid rgb(var(--color-ocean));
-  outline-offset: 2px;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 [aria-current="page"] {
-  color: rgb(var(--color-ink));
-  border-color: rgb(var(--color-ocean));
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -75,24 +86,37 @@ body {
   }
 }
 
-/* Range sliders: crisp track for true continuums (wind, budget, weight). */
+/* Native select styling harmonized with HeroUI fields */
+select {
+  background-color: var(--surface-secondary);
+  color: var(--foreground);
+  border-color: var(--border);
+  border-radius: var(--radius);
+}
+
+select option {
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+/* Native range fallback styling for any custom sliders */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 2px;
-  background: rgb(var(--color-gray-200));
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-tertiary);
   outline: none;
   cursor: pointer;
 }
 
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 9999px;
   background: linear-gradient(
     to right,
-    rgb(var(--color-ocean)) var(--range-pct, 50%),
-    rgb(var(--color-gray-200)) var(--range-pct, 50%)
+    var(--accent) var(--range-pct, 50%),
+    var(--surface-tertiary) var(--range-pct, 50%)
   );
 }
 
@@ -101,58 +125,31 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
   height: 18px;
-  border-radius: 2px;
-  background: rgb(var(--color-ocean));
+  border-radius: 9999px;
+  background: var(--accent);
   cursor: pointer;
-  border: 2px solid rgb(var(--color-card));
-  box-shadow: 0 0 0 1px rgb(var(--color-ocean));
-  margin-top: -7px;
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  margin-top: -6px;
 }
 
 input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  border-radius: 2px;
-  background: rgb(var(--color-ocean));
+  border-radius: 9999px;
+  background: var(--accent);
   cursor: pointer;
-  border: 2px solid rgb(var(--color-card));
-  box-shadow: 0 0 0 1px rgb(var(--color-ocean));
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 input[type="range"]::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: rgb(var(--color-gray-200));
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-tertiary);
 }
 
-/* Select elements */
-select {
-  background-color: rgb(var(--color-card));
-  color: rgb(var(--color-ink));
-  border-color: rgb(var(--color-gray-200));
-}
-
-select option {
-  background-color: rgb(var(--color-card));
-  color: rgb(var(--color-ink));
-}
-
-/* Text selection */
 ::selection {
-  background: rgb(var(--color-ocean));
-  color: rgb(var(--color-surface));
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: rgb(var(--color-surface));
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-gray-300));
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-gray-400));
+  background: var(--accent);
+  color: var(--accent-foreground);
 }

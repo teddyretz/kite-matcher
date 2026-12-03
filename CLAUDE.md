@@ -14,7 +14,7 @@ An independent kite buying advisor at **findmykite.com**. Helps kitesurfers matc
 |---|---|
 | Framework | Next.js 15.5.28 (App Router) |
 | React | 19 |
-| Styling | Tailwind CSS 3.4.x |
+| Styling / UI | Tailwind CSS v4 + HeroUI v3 (`@heroui/react`, `@heroui/styles`) |
 | Data | Per-kite JSON files in `data/kites/` + daily used-kite feed `data/deals.json` (Zod-validated) |
 | LLM | `@anthropic-ai/sdk` (`claude-sonnet-4-6`) for review synthesis |
 | User reviews | Neon Postgres (`user_reviews` table, via `/api/reviews`) |
