@@ -4,6 +4,7 @@ import { STYLE_ZONES } from '@/lib/seo';
 const footerLinks = [
   { href: '/', label: 'Matcher' },
   { href: '/kites', label: 'Index' },
+  { href: '/deals', label: 'Deals' },
   { href: '/compare', label: 'Compare' },
   { href: '/about', label: 'About' },
 ];

@@ -1,10 +1,30 @@
 {
-  "updated_at": "2026-11-29T03:39:52.467Z",
+  "updated_at": "2026-12-03T02:05:52.689Z",
   "sources": [
     "REAL Watersports",
+    "Windance",
+    "Green Hat Kiteboarding",
+    "Kite Paddle Surf",
+    "Houston Kiteboarding",
     "Boardworx"
   ],
   "deals": [
+    {
+      "id": "green-hat-kiteboarding-7318073213061",
+      "kite_slug": "cabrinha-drifter-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2025 Cabrinha Drifter APEX Kiteboarding Kite 7m USED",
+      "url": "https://greenhatkiteboarding.com/products/2025-cabrinha-drifter-apex-kiteboarding-kite-7m-used",
+      "price": 899,
+      "currency": "USD",
+      "compare_at_price": 1719,
+      "size_m": 7,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1122_Large_6be8b454-8389-4511-9b2c-9d3864c375de.jpg?v=1786824815",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
     {
       "id": "real-watersports-8467514982586",
       "kite_slug": "core-nexus-4-2025",
@@ -19,7 +39,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11899.jpg?v=1785348843",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8268454625466",
@@ -35,7 +55,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11902.JPG?v=1763644250",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10393204195514",
@@ -51,7 +71,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11824.jpg?v=1792526882",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665861306",
@@ -67,7 +87,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11906.JPG?v=1783635577",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665926842",
@@ -83,7 +103,39 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11907.JPG?v=1783635579",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10358806675752",
+      "kite_slug": "core-nexus-4-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "12m CORE Nexus-4,  B Condition",
+      "url": "https://www.windance.com/products/12m-core-nexus-4-b-condition-1d67",
+      "price": 918.54,
+      "currency": "USD",
+      "compare_at_price": 1400,
+      "size_m": 12,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_3c00496e-0bd5-4c2a-ae65-ace63a94cbbf.jpg?v=1784838552",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10358813983016",
+      "kite_slug": "core-nexus-4-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "9m2 CORE Nexus-4, 2025 A- Condition",
+      "url": "https://www.windance.com/products/9m2-core-nexus-4-2025-a-condition-f13b",
+      "price": 984.15,
+      "currency": "USD",
+      "compare_at_price": 1500,
+      "size_m": 9,
+      "condition": "Grade A-",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_47a380c1-dc3a-4a4a-a81e-cf748e076049.jpg?v=1784839444",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665959610",
@@ -99,7 +151,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11908.JPG?v=1783635581",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665992378",
@@ -115,7 +167,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11910.JPG?v=1783635582",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8467515015354",
@@ -131,7 +183,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11911.JPG?v=1785348845",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10440732115130",
@@ -147,7 +199,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11909.jpg?v=1794917501",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10440732147898",
@@ -163,7 +215,103 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11914.jpg?v=1794917504",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7172838031493",
+      "kite_slug": "core-nexus-4-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Nexus 4 7m Kiteboarding Kite USED",
+      "url": "https://greenhatkiteboarding.com/products/core-nexus-4-7m-kite-used",
+      "price": 1175.97,
+      "currency": "USD",
+      "compare_at_price": 1959.95,
+      "size_m": 7,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/Core_Nexus_4_7m_Kiteboarding_Kite_USED.heic?v=1752409569",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7314332844165",
+      "kite_slug": "core-pace-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Pace (ExoTex) Kiteboarding Kite 9m USED",
+      "url": "https://greenhatkiteboarding.com/products/core-pace-exotex-kiteboarding-kite-9m-used",
+      "price": 1619.96,
+      "currency": "USD",
+      "compare_at_price": 2159.95,
+      "size_m": 9,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0923_Large_a8987c9f-d2db-454a-8d93-99d3508279c7.jpg?v=1786224455",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7314336874629",
+      "kite_slug": "core-pace-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Pace (ExoTex) Kiteboarding Kite 12m USED",
+      "url": "https://greenhatkiteboarding.com/products/core-pace-exotex-kiteboarding-kite-12m-used",
+      "price": 1999,
+      "currency": "USD",
+      "compare_at_price": 2489.95,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0911_Large_a098afd9-57c6-450e-8a97-2432266afd86.jpg?v=1786225350",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7221859385477",
+      "kite_slug": "core-pace-pro-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Pace Pro 7m Kiteboarding Kite USED",
+      "url": "https://greenhatkiteboarding.com/products/core-pace-pro-9m-kiteboarding-kite-used",
+      "price": 1998.1,
+      "currency": "USD",
+      "compare_at_price": 3074,
+      "size_m": 7,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/CORE_PACEPRO6.jpg?v=1764619879",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7223134322821",
+      "kite_slug": "core-pace-pro-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Pace Pro Kiteboarding 12m Kite USED",
+      "url": "https://greenhatkiteboarding.com/products/core-pace-pro-kiteboarding-kite-used",
+      "price": 2299,
+      "currency": "USD",
+      "compare_at_price": 3599.95,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/PACEPRO9M2.jpg?v=1765305958",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7304250228869",
+      "kite_slug": "core-pace-pro-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Core Pace Pro Kiteboarding Kite 12m USED",
+      "url": "https://greenhatkiteboarding.com/products/core-pace-pro-kiteboarding-kite-12m-used",
+      "price": 2339.97,
+      "currency": "USD",
+      "compare_at_price": 3599.95,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0548Large.jpg?v=1783798812",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8467514851514",
@@ -179,7 +327,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11593.JPG?v=1785348840",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665435322",
@@ -195,7 +343,23 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11149.JPG?v=1783635560",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10349940408616",
+      "kite_slug": "core-xr7-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "6m2 CORE XR7,   Condition",
+      "url": "https://www.windance.com/products/6m2-core-xr7-condition-5869",
+      "price": 393.66,
+      "currency": "USD",
+      "compare_at_price": 600,
+      "size_m": 6,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_532bfb8a-9ed6-4fd3-bbb1-fafb4c47c33c.jpg?v=1784161947",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "boardworx-16143937831292",
@@ -211,7 +375,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/IMG_6009.jpg?v=1790967425",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8421704204474",
@@ -227,7 +391,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11694.JPG?v=1782732100",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8442665566394",
@@ -243,7 +407,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11691.JPG?v=1783635564",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10440732213434",
@@ -259,7 +423,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12382.jpg?v=1794917509",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8312590303418",
@@ -275,7 +439,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11369.JPG?v=1768224661",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8421703680186",
@@ -291,7 +455,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11358.JPG?v=1782732065",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10440732278970",
@@ -307,7 +471,23 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12384.jpg?v=1794917512",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "houston-kiteboarding-9927601881323",
+      "kite_slug": "core-xr8-2026",
+      "shop": "Houston Kiteboarding",
+      "region": "US",
+      "title": "Used Core XR8 12M Kiteboarding Kite Black",
+      "url": "https://houstonkiteboarding.com/products/demo-core-xrx-12m-black",
+      "price": 900,
+      "currency": "USD",
+      "compare_at_price": null,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0071/5282/8485/files/355961633040.jpg?v=1788906751",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8171862163642",
@@ -323,7 +503,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11368.JPG?v=1753276814",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8421704138938",
@@ -339,7 +519,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11689.JPG?v=1782732079",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8360678850746",
@@ -355,7 +535,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11367.JPG?v=1774264905",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8421704270010",
@@ -371,7 +551,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11918.JPG?v=1782732104",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8421704761530",
@@ -387,7 +567,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12388.JPG?v=1782732129",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10393204949178",
@@ -403,7 +583,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12637.jpg?v=1792526906",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10393204490426",
@@ -419,7 +599,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12565.jpg?v=1792526896",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10440732016826",
@@ -435,7 +615,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11327.jpg?v=1794917496",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "boardworx-16123888894332",
@@ -451,7 +631,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/used-duotone-dice-sls-2026-9m-1.jpg?v=1789641197",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "boardworx-16069809045884",
@@ -467,7 +647,151 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/duotone-dice-sls-12m-2026-used-kite.jpg?v=1785591308",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "houston-kiteboarding-15437036159211",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Houston Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/LAB 11m Alulla Kiteboarding Kite Only",
+      "url": "https://houstonkiteboarding.com/products/2026-duotone-evo-d-lab-11m-alulla-kiteboarding-kite",
+      "price": 1630.64,
+      "currency": "USD",
+      "compare_at_price": 3269,
+      "size_m": 11,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0071/5282/8485/files/361513161040.jpg?v=1792517356",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7324987588741",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/Lab Kiteboarding Kite 11m USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-d-lab-kiteboarding-kite-11m-used",
+      "price": 2125,
+      "currency": "USD",
+      "compare_at_price": 3269,
+      "size_m": 11,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1551_Large_efaf971a-e729-4d23-b11e-fbadd302a993.jpg?v=1788120856",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7305424961669",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/Lab Kiteboarding Kite USED 9m",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-dlab-kiteboarding-kite-used-9m",
+      "price": 2134.3,
+      "currency": "USD",
+      "compare_at_price": 3049,
+      "size_m": 9,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2056.jpg?v=1786545975",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7299134488709",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/Lab Kiteboarding Kite 10M USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-d-lab-kiteboarding-kite-10m-used",
+      "price": 2211.3,
+      "currency": "USD",
+      "compare_at_price": 3159,
+      "size_m": 10,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2729Large.jpg?v=1783177273",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7317678522501",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/Lab Kiteboarding Kite 12m USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-d-lab-kiteboarding-kite-12m-used",
+      "price": 2365.3,
+      "currency": "USD",
+      "compare_at_price": 3379,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2859_Large_9e9dc20c-4635-4e6b-8be4-0dd18c393eb5.jpg?v=1786739660",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7305445212293",
+      "kite_slug": "duotone-evo-dlab-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo D/Lab Kiteboarding Kite USED 12m",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-d-lab-kiteboarding-kite-used-12m",
+      "price": 2365.3,
+      "currency": "USD",
+      "compare_at_price": 3379,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2056.jpg?v=1786545975",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7314321932421",
+      "kite_slug": "duotone-evo-sls-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 Duotone Evo SLS Kiteboarding Kite 9m USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-duotone-evo-sls-kiteboarding-kite-9m-used",
+      "price": 1641.75,
+      "currency": "USD",
+      "compare_at_price": 2189,
+      "size_m": 9,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0880_Large_02277350-bb79-49db-b0e3-89b2cd270810.jpg?v=1786218671",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-15442144788776",
+      "kite_slug": "duotone-neo-2026",
+      "shop": "Windance",
+      "region": "US",
+      "title": "10m Duotone Neo, C+ Condition",
+      "url": "https://www.windance.com/products/10m-duotone-neo-b-condition-41f1",
+      "price": 1620,
+      "currency": "USD",
+      "compare_at_price": 1800,
+      "size_m": 10,
+      "condition": "Grade C+",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/IMG_0983.jpg?v=1792790817",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7371988369541",
+      "kite_slug": "duotone-neo-sls-2027",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2027 Duotone Neo SLS Kiteboarding Kite 9m USED",
+      "url": "https://greenhatkiteboarding.com/products/2027-duotone-neo-sls-kiteboarding-kite-9m-used",
+      "price": 1735,
+      "currency": "USD",
+      "compare_at_price": 2169,
+      "size_m": 9,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2956_Large_25000c32-a2c9-457e-9c10-64490a521e2c.jpg?v=1793383653",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "boardworx-16069787451772",
@@ -483,7 +807,39 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/duotone-rebel-sls-12m-wingtip-profile.jpg?v=1785587336",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10451667845416",
+      "kite_slug": "north-orbit-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "8.0m2 North Orbit, 2025 B Condition",
+      "url": "https://www.windance.com/products/80m2-north-orbit-2025-b-condition-622e",
+      "price": 890.19,
+      "currency": "USD",
+      "compare_at_price": 1023.17,
+      "size_m": 8,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_e34e55cd-0b6d-410d-8432-63bc280a6e0f.jpg?v=1790108753",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10285930840360",
+      "kite_slug": "north-orbit-2026",
+      "shop": "Windance",
+      "region": "US",
+      "title": "8.0m2 North Orbit, 2026 B Condition",
+      "url": "https://www.windance.com/products/80m2-north-orbit-2026-b-condition-301b",
+      "price": 828.51,
+      "currency": "USD",
+      "compare_at_price": 1879,
+      "size_m": 8,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_f72a3dd3-31d0-4a45-b21b-964efe0488bf.jpg?v=1779403393",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8519175667898",
@@ -499,7 +855,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12674.JPG?v=1788784190",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-8487801651386",
@@ -515,7 +871,167 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12676.JPG?v=1787136861",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-15395308437800",
+      "kite_slug": "north-orbit-2026",
+      "shop": "Windance",
+      "region": "US",
+      "title": "11m North Orbit, 2026 A- Condition",
+      "url": "https://www.windance.com/products/11m-north-orbit-2026-a-condition-2c6f",
+      "price": 1247.39,
+      "currency": "USD",
+      "compare_at_price": 1539.99,
+      "size_m": 11,
+      "condition": "Grade A-",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_70ad02a0-eb05-46ad-b55b-bfa5fca03f64.jpg?v=1790445930",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7306927407237",
+      "kite_slug": "north-orbit-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 North Orbit Kite 9m USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-north-orbit-kite-9m-used",
+      "price": 1485,
+      "currency": "USD",
+      "compare_at_price": 1959,
+      "size_m": 9,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0554.jpg?v=1784398790",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7307074764933",
+      "kite_slug": "north-orbit-2026",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2026 North Orbit Kite 12m USED",
+      "url": "https://greenhatkiteboarding.com/products/2026-north-orbit-kite-12m-used",
+      "price": 1675,
+      "currency": "USD",
+      "compare_at_price": 2199,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0569_2_Large_817650d2-8873-4e25-a651-d13bfd2b2be1.jpg?v=1784469632",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10285931266344",
+      "kite_slug": "north-reach-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "5.0m2 North Reach, 2025 B Condition",
+      "url": "https://www.windance.com/products/50m2-north-reach-2025-b-condition-cdbf",
+      "price": 557.68,
+      "currency": "USD",
+      "compare_at_price": 1449,
+      "size_m": 5,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_cb55dbaa-5a4b-4975-b82d-ed55c42f9d30.jpg?v=1779487816",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10285931135272",
+      "kite_slug": "north-reach-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "7.0m2 North Reach, 2025 B Condition",
+      "url": "https://www.windance.com/products/70m2-north-reach-2025-b-condition-34f6",
+      "price": 557.68,
+      "currency": "USD",
+      "compare_at_price": 1589,
+      "size_m": 7,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_16608064-3961-469a-9621-001a8b7b796b.jpg?v=1779488563",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10285930938664",
+      "kite_slug": "north-reach-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "8.0m2 North Reach, 2025 B Condition",
+      "url": "https://www.windance.com/products/80m2-north-reach-2025-b-condition-4530",
+      "price": 557.68,
+      "currency": "USD",
+      "compare_at_price": 1679,
+      "size_m": 8,
+      "condition": "Grade B",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_3991e856-2dd0-4b4c-b20a-65abb60c779f.jpg?v=1779486230",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-10285931495720",
+      "kite_slug": "north-reach-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "9.0m2 North Reach, 2025 C+ Condition",
+      "url": "https://www.windance.com/products/90m2-north-reach-2025-c-condition-b81d",
+      "price": 557.68,
+      "currency": "USD",
+      "compare_at_price": 1749,
+      "size_m": 9,
+      "condition": "Grade C+",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_0d4d1844-a23d-4ad7-9583-2b133c9e6daf.jpg?v=1779484392",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7324983099525",
+      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 8m USED",
+      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-8m-used",
+      "price": 1865,
+      "currency": "USD",
+      "compare_at_price": 2869,
+      "size_m": 8,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1517_Large_ef079428-414a-4823-9a52-1c8695f6e4c9.jpg?v=1788118038",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7308935200901",
+      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 10m USED",
+      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-10m-used",
+      "price": 2099,
+      "currency": "USD",
+      "compare_at_price": 3111,
+      "size_m": 10,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0758_Large_e9e9d55b-ce1f-4ea6-b311-8291286a5797.jpg?v=1784997148",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "green-hat-kiteboarding-7324983754885",
+      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 11m USED",
+      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-11m-used",
+      "price": 2103,
+      "currency": "USD",
+      "compare_at_price": 3234,
+      "size_m": 11,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1527_Large_f4170cb4-c9c9-4f92-9197-7874f1531f90.jpg?v=1788119247",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332081225914",
@@ -531,7 +1047,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12441.jpg?v=1790717080",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332081324218",
@@ -547,7 +1063,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12443.jpg?v=1790717082",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10393204392122",
@@ -563,7 +1079,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12765.jpg?v=1792526912",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332081094842",
@@ -579,7 +1095,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12766.jpg?v=1790717091",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332081815738",
@@ -595,7 +1111,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12779.jpg?v=1790717095",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332079325370",
@@ -611,7 +1127,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11641.jpg?v=1790717055",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     },
     {
       "id": "real-watersports-10332081455290",
@@ -627,7 +1143,23 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12445.jpg?v=1790717087",
       "in_stock": true,
-      "fetched_at": "2026-11-29T03:39:52.467Z"
+      "fetched_at": "2026-12-03T02:05:52.689Z"
+    },
+    {
+      "id": "windance-15445261287720",
+      "kite_slug": "slingshot-ufo-v3-2025",
+      "shop": "Windance",
+      "region": "US",
+      "title": "8m2 Slingshot UFO V3,  A- Condition",
+      "url": "https://www.windance.com/products/8m2-slingshot-ufo-v3-a-condition-0742",
+      "price": 720,
+      "currency": "USD",
+      "compare_at_price": null,
+      "size_m": 8,
+      "condition": "Grade A-",
+      "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_bad00649-84c9-4ed1-b2bb-64a6e7abbfb2.jpg?v=1792959401",
+      "in_stock": true,
+      "fetched_at": "2026-12-03T02:05:52.689Z"
     }
   ]
 }

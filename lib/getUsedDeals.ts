@@ -21,13 +21,20 @@ function loadDealsFeed(): UsedDealsFeed {
   return cache;
 }
 
+export function getAllUsedDeals(): UsedDeal[] {
+  return loadDealsFeed().deals.filter((d) => d.in_stock);
+}
+
 export function getUsedDealsForSlug(slug: string): UsedDeal[] {
-  const feed = loadDealsFeed();
-  return feed.deals
-    .filter((d) => d.kite_slug === slug && d.in_stock)
+  return getAllUsedDeals()
+    .filter((d) => d.kite_slug === slug)
     .sort((a, b) => a.price - b.price);
 }
 
 export function getDealsFeedUpdatedAt(): string | null {
   return loadDealsFeed().updated_at;
+}
+
+export function getDealsFeedSources(): string[] {
+  return loadDealsFeed().sources;
 }
