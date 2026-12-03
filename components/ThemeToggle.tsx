@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Button } from '@heroui/react';
 
 type Theme = 'dark' | 'light';
 
@@ -15,7 +16,10 @@ export default function ThemeToggle() {
   const toggle = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    root.dataset.theme = next;
+    root.classList.toggle('dark', next === 'dark');
+    root.classList.toggle('light', next === 'light');
     try {
       localStorage.setItem('fmk-theme', next);
     } catch {
@@ -24,12 +28,12 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
+    <Button
+      size="sm"
+      variant="tertiary"
+      onPress={toggle}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="inline-flex items-center gap-1.5 border border-gray-200 bg-card px-2.5 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:border-ocean hover:text-slate"
+      className="gap-1.5 text-xs font-medium"
     >
       {theme === 'dark' ? (
         <>
@@ -56,6 +60,6 @@ export default function ThemeToggle() {
           <span>Dark</span>
         </>
       )}
-    </button>
+    </Button>
   );
 }

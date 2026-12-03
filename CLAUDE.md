@@ -14,7 +14,7 @@ An independent kite buying advisor at **findmykite.com**. Helps kitesurfers matc
 |---|---|
 | Framework | Next.js 15.5.28 (App Router) |
 | React | 19 |
-| Styling | Tailwind CSS 3.4.x |
+| Styling / UI | Tailwind CSS v4 + HeroUI v3 (`@heroui/react`, `@heroui/styles`) |
 | Data | Per-kite JSON files in `data/kites/` + daily used-kite feed `data/deals.json` (Zod-validated) |
 | LLM | `@anthropic-ai/sdk` (`claude-sonnet-4-6`) for review synthesis |
 | User reviews | Neon Postgres (`user_reviews` table, via `/api/reviews`) |
@@ -36,11 +36,13 @@ app/
     layout.tsx            <- 'use client' nav layout, CompareProvider, CompareDrawer
     page.tsx              <- homepage (QuickKiteSearch + AdvisorMatcher)
     kites/page.tsx        <- browse catalog (server wrapper -> BrowseContent client, supports ?q=)
-    kite/[slug]/page.tsx  <- detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product + quiver planner + used deals)
-    deals/page.tsx        <- used deals hub (server wrapper -> DealsContent client)
-    brand/[brand]/page.tsx<- brand index pages
-    results/page.tsx      <- advisor results (server wrapper -> ResultsContent client)
-    compare/page.tsx      <- side-by-side comparison (server wrapper -> CompareContent client)
+    kite/[slug]/page.tsx       <- detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product + quiver planner + used deals)
+    quiver/page.tsx            <- mixed-model quiver builder (bar compatibility, wind overlap, matching used deals)
+    deals/page.tsx             <- used deals hub (URL-synced filters, server wrapper -> DealsContent client)
+    brand/[brand]/page.tsx     <- brand index pages
+    results/page.tsx           <- advisor results (server wrapper -> ResultsContent client)
+    compare/page.tsx           <- side-by-side comparison (server wrapper -> CompareContent client)
+    compare/[matchup]/page.tsx <- static SEO head-to-head comparison pages (20 curated matchups)
     about/page.tsx
     not-found.tsx
     api/kites/route.ts    <- REST endpoint (used by CompareContext via fetch)

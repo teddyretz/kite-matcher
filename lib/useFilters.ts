@@ -1,7 +1,7 @@
 'use client';
 
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
+import { useUrlSearchParams } from './useUrlParams';
 import type {
   AspectRatio as KiteAspectRatio,
   CanopyShape,
@@ -114,13 +114,13 @@ interface ReadonlyURLSearchParamsLike {
 function parseFilters(params: URLSearchParams | ReadonlyURLSearchParamsLike): FilterValues {
   const get = (key: string): string | null => params.get(key);
 
-  const disciplineRaw = get('discipline');
+  const disciplineRaw = get('discipline')?.replace(/-/g, '_') ?? null;
   const boardRaw = get('board');
   const levelRaw = get('level');
   const pressureRaw = get('pressure');
   const flyingRaw = get('flying');
   const construction = get('construction');
-  const barType = get('barType');
+  const barType = get('barType') ?? get('bar');
   const aspect = get('aspect');
   const canopy = get('canopy');
   const sort = get('sort');
@@ -246,35 +246,32 @@ export function applyFilters<K extends Kite>(kites: K[], filters: FilterValues):
 }
 
 export function useFilters() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { searchParams, setSearchParams, clearSearchParams } = useUrlSearchParams();
 
   const filters = useMemo<FilterValues>(() => parseFilters(searchParams), [searchParams]);
 
   const setFilters = useCallback(
     (updates: Partial<FilterValues>) => {
-      const next = new URLSearchParams(searchParams.toString());
-      (Object.entries(updates) as Array<[keyof FilterValues, FilterValues[keyof FilterValues]]>).forEach(
-        ([key, value]) => {
-          if (value === undefined) return;
-          const paramKey = PARAM_KEY_MAP[key];
-          if (isDefault(key, value)) {
-            next.delete(paramKey);
-          } else {
-            next.set(paramKey, serialize(key, value));
-          }
-        },
-      );
-      const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      setSearchParams((next) => {
+        (Object.entries(updates) as Array<[keyof FilterValues, FilterValues[keyof FilterValues]]>).forEach(
+          ([key, value]) => {
+            if (value === undefined) return;
+            const paramKey = PARAM_KEY_MAP[key];
+            if (isDefault(key, value)) {
+              next.delete(paramKey);
+            } else {
+              next.set(paramKey, serialize(key, value));
+            }
+          },
+        );
+      });
     },
-    [searchParams, router, pathname],
+    [setSearchParams],
   );
 
   const reset = useCallback(() => {
-    router.replace(pathname, { scroll: false });
-  }, [router, pathname]);
+    clearSearchParams();
+  }, [clearSearchParams]);
 
   return { filters, setFilters, reset };
 }

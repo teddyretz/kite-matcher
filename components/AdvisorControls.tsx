@@ -1,6 +1,7 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useState } from 'react';
+import { Button, Chip, Label, Separator, Slider } from '@heroui/react';
 import type { DisciplineKey, SkillLevel } from '@/lib/types';
 import type {
   BarPreference,
@@ -26,6 +27,7 @@ export interface AdvisorControlValues {
 interface AdvisorControlsProps extends AdvisorControlValues {
   onChange: (updates: Partial<AdvisorControlValues>) => void;
   compact?: boolean;
+  progressiveDisclosure?: boolean;
 }
 
 const DISCIPLINES: Array<{ value: DisciplineKey; label: string }> = [
@@ -75,9 +77,8 @@ const FLYING_STYLES: Array<{ value: FlyingStylePreference; label: string }> = [
   { value: 'active', label: 'Active' },
 ];
 
-function rangePct(value: number, min: number, max: number): string {
-  return `${((value - min) / (max - min)) * 100}%`;
-}
+const KT_TO_MPH = 1.15078;
+const KG_TO_LBS = 2.20462;
 
 function SegmentedGroup<T extends string>({
   label,
@@ -92,30 +93,61 @@ function SegmentedGroup<T extends string>({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-xs font-medium text-gray-500">
-        {label}
-      </legend>
+      <legend className="mb-2 text-xs font-medium text-muted">{label}</legend>
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const active = value === option.value;
           return (
-            <button
+            <Button
               key={option.value}
-              type="button"
+              size="sm"
+              variant={active ? 'primary' : 'tertiary'}
               aria-pressed={active}
-              onClick={() => onSelect(option.value)}
-              className={`min-h-9 flex-1 min-w-fit whitespace-nowrap border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                active
-                  ? 'border-ocean bg-ocean text-white'
-                  : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
-              }`}
+              onPress={() => onSelect(option.value)}
+              className="flex-1 min-w-fit whitespace-nowrap rounded-xl px-3 text-xs font-semibold"
             >
               {option.label}
-            </button>
+            </Button>
           );
         })}
       </div>
     </fieldset>
+  );
+}
+
+function UnitPill<T extends string>({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+}: {
+  value: T;
+  options: readonly T[];
+  onChange: (next: T) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <span
+      role="group"
+      aria-label={ariaLabel}
+      className="inline-flex rounded-lg border border-border bg-surface-secondary p-0.5 text-[10px] font-semibold"
+    >
+      {options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          aria-pressed={value === opt}
+          onClick={() => onChange(opt)}
+          className={`rounded-md px-1.5 py-0.5 transition-colors ${
+            value === opt
+              ? 'bg-accent text-accent-foreground'
+              : 'text-muted hover:text-foreground'
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -132,9 +164,34 @@ export default function AdvisorControls({
   riderWeightKg,
   onChange,
   compact = false,
+  progressiveDisclosure = false,
 }: AdvisorControlsProps) {
+  const [windUnit, setWindUnit] = useState<'kt' | 'mph'>('kt');
+  const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
+  const [advancedOpen, setAdvancedOpen] = useState(!progressiveDisclosure);
+
+  const activeAdvancedCount = [
+    boardType !== 'twin-tip',
+    barType !== 'any',
+    construction !== 'all',
+    barPressure !== 'any',
+    flyingStyle !== 'any',
+    budget < 5000,
+  ].filter(Boolean).length;
+
+  const formatWind = (kt: number) =>
+    windUnit === 'kt' ? `${kt} kt` : `${Math.round(kt * KT_TO_MPH)} mph`;
+
+  const formatWeight = (kg: number | null) => {
+    if (kg === null) return 'Not set';
+    return weightUnit === 'kg'
+      ? `${kg} kg`
+      : `${Math.round(kg * KG_TO_LBS)} lbs`;
+  };
+
   return (
     <div className="space-y-4">
+      {/* Primary Controls (Always Visible): Discipline, Skill Level, Typical Wind, Rider Weight */}
       <SegmentedGroup
         label="Discipline"
         value={discipline}
@@ -146,137 +203,176 @@ export default function AdvisorControls({
         }}
       />
 
-      <div className={`grid gap-4 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
-        <SegmentedGroup
-          label="Board"
-          value={boardType}
-          options={BOARDS}
-          onSelect={(next) => onChange({ boardType: next })}
-        />
-        <SegmentedGroup
-          label="Skill level"
-          value={level}
-          options={LEVELS}
-          onSelect={(next) => onChange({ level: next })}
-        />
-        <SegmentedGroup
-          label="Bar system"
-          value={barType}
-          options={BAR_SYSTEMS}
-          onSelect={(next) => onChange({ barType: next })}
-        />
-        <SegmentedGroup
-          label="Construction"
-          value={construction}
-          options={CONSTRUCTIONS}
-          onSelect={(next) => onChange({ construction: next })}
-        />
-        <SegmentedGroup
-          label="Bar pressure"
-          value={barPressure}
-          options={BAR_PRESSURES}
-          onSelect={(next) => onChange({ barPressure: next })}
-        />
-        <SegmentedGroup
-          label="Flying style"
-          value={flyingStyle}
-          options={FLYING_STYLES}
-          onSelect={(next) => onChange({ flyingStyle: next })}
-        />
-      </div>
+      <SegmentedGroup
+        label="Skill level"
+        value={level}
+        options={LEVELS}
+        onSelect={(next) => onChange({ level: next })}
+      />
 
-      {/* True continuums only: wind speed (kt), max budget (USD), optional rider weight (kg) */}
-      <div className={`grid gap-4 border-t border-gray-200 pt-4 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-wind" className="text-xs font-medium text-gray-500">
-              Typical wind
-            </label>
-            <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-              {windKnots} kt
-            </span>
-          </div>
-          <input
-            id="advisor-wind"
-            type="range"
-            min={10}
-            max={35}
-            step={1}
-            value={windKnots}
-            onChange={(e) => onChange({ windKnots: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': rangePct(windKnots, 10, 35) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
-            <span>10 kt</span>
-            <span>35 kt</span>
-          </div>
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-budget" className="text-xs font-medium text-gray-500">
-              Max price
-            </label>
-            <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-              {budget >= 5000 ? 'No limit' : `$${budget.toLocaleString()}`}
-            </span>
-          </div>
-          <input
-            id="advisor-budget"
-            type="range"
-            min={800}
-            max={5000}
-            step={100}
-            value={budget}
-            onChange={(e) => onChange({ budget: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': rangePct(budget, 800, 5000) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
-            <span>$800</span>
-            <span>$5,000+</span>
-          </div>
-        </div>
-
-        <div className={compact ? '' : 'sm:col-span-2'}>
-          <div className="mb-1.5 flex items-baseline justify-between gap-2">
-            <label htmlFor="advisor-weight" className="text-xs font-medium text-gray-500">
-              Rider weight <span className="font-normal text-gray-400">(optional, for kite sizing)</span>
-            </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Slider
+          minValue={10}
+          maxValue={35}
+          step={1}
+          value={windKnots}
+          onChange={(val) => onChange({ windKnots: Array.isArray(val) ? val[0] : val })}
+          className="w-full"
+        >
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <Label className="text-xs font-medium text-muted">Typical wind</Label>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold tabular-nums text-ocean">
-                {riderWeightKg ? `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)` : 'Not set'}
-              </span>
+              <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                {() => formatWind(windKnots)}
+              </Slider.Output>
+              <UnitPill
+                value={windUnit}
+                options={['kt', 'mph'] as const}
+                onChange={setWindUnit}
+                ariaLabel="Wind speed unit"
+              />
+            </div>
+          </div>
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
+            <span>{formatWind(10)}</span>
+            <span>{formatWind(35)}</span>
+          </div>
+        </Slider>
+
+        <Slider
+          minValue={50}
+          maxValue={120}
+          step={1}
+          value={riderWeightKg ?? 80}
+          onChange={(val) => onChange({ riderWeightKg: Array.isArray(val) ? val[0] : val })}
+          className="w-full"
+        >
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <Label className="text-xs font-medium text-muted">Rider weight</Label>
+            <div className="flex items-center gap-1.5">
+              <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                {() => formatWeight(riderWeightKg)}
+              </Slider.Output>
               {riderWeightKg !== null && (
                 <button
                   type="button"
                   onClick={() => onChange({ riderWeightKg: null })}
-                  className="text-[11px] font-medium text-gray-400 hover:text-sand"
+                  className="text-[11px] font-medium text-muted hover:text-sand"
                 >
                   Clear
                 </button>
               )}
+              <UnitPill
+                value={weightUnit}
+                options={['kg', 'lbs'] as const}
+                onChange={setWeightUnit}
+                ariaLabel="Rider weight unit"
+              />
             </div>
           </div>
-          <input
-            id="advisor-weight"
-            type="range"
-            min={50}
-            max={120}
-            step={1}
-            value={riderWeightKg ?? 80}
-            onChange={(e) => onChange({ riderWeightKg: Number(e.target.value) })}
-            className="w-full"
-            style={{ '--range-pct': rangePct(riderWeightKg ?? 80, 50, 120) } as CSSProperties}
-          />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-gray-400">
-            <span>50 kg</span>
-            <span>85 kg</span>
-            <span>120 kg</span>
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
+            <span>{weightUnit === 'kg' ? '50 kg' : `${Math.round(50 * KG_TO_LBS)} lbs`}</span>
+            <span>{weightUnit === 'kg' ? '120 kg' : `${Math.round(120 * KG_TO_LBS)} lbs`}</span>
+          </div>
+        </Slider>
+      </div>
+
+      {/* Advanced Tuning (Progressive Disclosure) */}
+      <Separator />
+
+      {progressiveDisclosure && (
+        <button
+          type="button"
+          onClick={() => setAdvancedOpen((prev) => !prev)}
+          aria-expanded={advancedOpen}
+          className="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary px-3.5 py-2 text-left transition-colors hover:border-accent"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-foreground">
+              Advanced tuning
+            </span>
+            <span className="hidden text-[11px] text-muted sm:inline">
+              Board, bar system, construction, feel &amp; max price
+            </span>
+            {activeAdvancedCount > 0 && (
+              <Chip size="sm" variant="soft" color="accent" className="rounded-full text-[10px]">
+                {activeAdvancedCount} active
+              </Chip>
+            )}
+          </div>
+          <span className="font-mono text-xs text-muted">
+            {advancedOpen ? 'Hide ↑' : 'Expand ↓'}
+          </span>
+        </button>
+      )}
+
+      {advancedOpen && (
+        <div className="space-y-4 pt-1">
+          <div className={`grid gap-4 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
+            <SegmentedGroup
+              label="Board"
+              value={boardType}
+              options={BOARDS}
+              onSelect={(next) => onChange({ boardType: next })}
+            />
+            <SegmentedGroup
+              label="Bar system"
+              value={barType}
+              options={BAR_SYSTEMS}
+              onSelect={(next) => onChange({ barType: next })}
+            />
+            <SegmentedGroup
+              label="Construction"
+              value={construction}
+              options={CONSTRUCTIONS}
+              onSelect={(next) => onChange({ construction: next })}
+            />
+            <SegmentedGroup
+              label="Bar pressure"
+              value={barPressure}
+              options={BAR_PRESSURES}
+              onSelect={(next) => onChange({ barPressure: next })}
+            />
+            <SegmentedGroup
+              label="Flying style"
+              value={flyingStyle}
+              options={FLYING_STYLES}
+              onSelect={(next) => onChange({ flyingStyle: next })}
+            />
+            <Slider
+              minValue={800}
+              maxValue={5000}
+              step={100}
+              value={budget}
+              onChange={(val) => onChange({ budget: Array.isArray(val) ? val[0] : val })}
+              className="w-full self-end"
+            >
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <Label className="text-xs font-medium text-muted">Max price</Label>
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                  {() => (budget >= 5000 ? 'No limit' : `$${budget.toLocaleString()}`)}
+                </Slider.Output>
+              </div>
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+              <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
+                <span>$800</span>
+                <span>$5,000+</span>
+              </div>
+            </Slider>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

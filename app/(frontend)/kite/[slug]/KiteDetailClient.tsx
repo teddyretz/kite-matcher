@@ -1,18 +1,20 @@
 'use client';
 
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { track } from '@vercel/analytics/react';
+import { Button, Card, Chip, Label, Separator, Slider, Surface, Tabs } from '@heroui/react';
 import type { DisciplineKey, Kite, ReviewEntry } from '@/lib/types';
 import { getRelatedKites, recommendKiteSizeRange, recommendQuiver, type BoardType } from '@/lib/matcher';
 import { retailerSearchUrls } from '@/lib/retailers';
 import { usedMarketplaceLinks, type UsedDeal } from '@/lib/usedDeals';
 import { brandSlug } from '@/lib/seo';
+import { getMatchupsForKite } from '@/lib/matchups';
 import StructuredReview from '@/components/StructuredReview';
 import YouTubeReviews from '@/components/YouTubeReviews';
 import OwnerReports from '@/components/OwnerReports';
-import KiteCard from '@/components/KiteCard';
+import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
 import UserReviews from '@/components/UserReviews';
 import { normalizeBuyLink } from '@/lib/buyLinks';
 import {
@@ -31,7 +33,7 @@ const DISCIPLINE_ROWS: Array<{ key: DisciplineKey; label: string }> = [
 
 const QUIVER_AXIS_MIN = 8;
 const QUIVER_AXIS_MAX = 40;
-const QUIVER_BAR_COLORS = ['bg-ocean', 'bg-slate', 'bg-sand'] as const;
+const QUIVER_BAR_COLORS = ['bg-accent', 'bg-foreground/75', 'bg-sand'] as const;
 
 type SizePlannerMode = 'single' | 'quiver-2' | 'quiver-3';
 
@@ -44,12 +46,16 @@ export default function KiteDetailClient({
   kite,
   allKites,
   usedDeals = [],
+  usedDealSummaries = {},
 }: {
   kite: Kite;
   allKites: Kite[];
   usedDeals?: UsedDeal[];
+  usedDealSummaries?: Record<string, KiteCardUsedDealSummary>;
 }) {
   const related = getRelatedKites(kite, allKites, 3);
+  const matchups = useMemo(() => getMatchupsForKite(kite.slug), [kite.slug]);
+  const bySlug = useMemo(() => new Map(allKites.map((k) => [k.slug, k])), [allKites]);
   const youtubeReviews = (kite.reviews ?? []).filter(
     (r): r is Extract<ReviewEntry, { source: 'youtube' }> => r.source === 'youtube',
   );
@@ -74,6 +80,18 @@ export default function KiteDetailClient({
   const [boardType, setBoardType] = useState<BoardType>(
     kite.canopy_shape === 'foil' ? 'hydrofoil' : 'twin-tip',
   );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const w = Number(params.get('weight'));
+    if (Number.isFinite(w) && w >= 50 && w <= 120) {
+      setRiderWeightKg(Math.round(w));
+    }
+    const wind = Number(params.get('wind'));
+    if (Number.isFinite(wind) && wind >= 10 && wind <= 35) {
+      setWindKnots(Math.round(wind));
+    }
+  }, []);
 
   const sizeRec = useMemo(
     () => recommendKiteSizeRange(kite, riderWeightKg, windKnots, boardType),
@@ -119,22 +137,22 @@ export default function KiteDetailClient({
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {/* Breadcrumb */}
-      <nav className="mb-5 font-mono text-xs text-gray-500">
-        <Link href="/kites" className="hover:text-ocean">Index</Link>
+      <nav className="mb-5 font-mono text-xs text-muted">
+        <Link href="/kites" className="hover:text-accent">Index</Link>
         <span className="mx-2">/</span>
-        <Link href={`/brand/${brandSlug(kite.brand)}`} className="hover:text-ocean">{kite.brand}</Link>
+        <Link href={`/brand/${brandSlug(kite.brand)}`} className="hover:text-accent">{kite.brand}</Link>
         <span className="mx-2">/</span>
-        <span className="text-slate">{kite.model} {kite.year}</span>
+        <span className="text-foreground">{kite.model} {kite.year}</span>
       </nav>
 
       {/* Hero */}
-      <div className="mb-6 border border-gray-200 bg-card">
+      <Card className="mb-6 overflow-hidden p-0">
         <div className="grid md:grid-cols-2">
-          <div className="relative h-56 sm:h-64 md:h-auto md:min-h-[320px] border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50 overflow-hidden">
+          <div className="relative h-56 overflow-hidden border-b border-border bg-surface-secondary sm:h-64 md:h-auto md:min-h-[320px] md:border-b-0 md:border-r">
             {imgError ? (
-              <div className="absolute inset-0 flex items-center justify-center font-mono text-sm text-gray-400">
+              <div className="absolute inset-0 flex items-center justify-center font-mono text-sm text-muted">
                 {kite.brand} {kite.model}
               </div>
             ) : (
@@ -150,104 +168,105 @@ export default function KiteDetailClient({
             )}
           </div>
           <div className="p-6">
-            <p className="text-xs font-semibold text-ocean">
+            <p className="text-xs font-semibold text-accent">
               {kite.brand} · {kite.year}
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate sm:text-4xl">
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {kite.model}
             </h1>
 
-            <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {kite.teds_pick && (
-                <span className="border border-sand bg-sand-light px-2 py-0.5 font-semibold text-sand">
+                <Chip size="sm" variant="soft" color="warning" className="rounded-full font-semibold">
                   Ted&apos;s Pick
-                </span>
+                </Chip>
               )}
-              <span className="border border-gray-200 bg-surface px-2 py-0.5 font-semibold uppercase text-slate">
+              <Chip size="sm" variant="secondary" className="rounded-full font-semibold uppercase">
                 {kite.canopy_shape}
-              </span>
+              </Chip>
               {kite.aluula && (
-                <span className="border border-ocean/40 bg-ocean-light px-2 py-0.5 font-semibold text-ocean">
+                <Chip size="sm" variant="soft" color="accent" className="rounded-full font-semibold">
                   Aluula
-                </span>
+                </Chip>
               )}
               {kite.brainchild && (
-                <span className="border border-gray-300 bg-surface px-2 py-0.5 font-semibold text-slate">
+                <Chip size="sm" variant="secondary" className="rounded-full font-semibold">
                   Brainchild
-                </span>
+                </Chip>
               )}
               {kite.style_tags.map((tag) => (
-                <span key={tag} className="border border-gray-200 bg-surface px-2 py-0.5 text-gray-600">
+                <Chip key={tag} size="sm" variant="soft" className="rounded-full">
                   {tag}
-                </span>
+                </Chip>
               ))}
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-600">{kite.summary}</p>
-            <p className="mt-3 text-xs text-gray-500">
-              <strong className="text-slate">Best for:</strong> {kite.best_for}
+            <p className="mt-4 text-sm leading-relaxed text-muted">{kite.summary}</p>
+            <p className="mt-3 text-xs text-muted">
+              <strong className="text-foreground">Best for:</strong> {kite.best_for}
             </p>
 
             {kite.structured_review && (
-              <div className="mt-5 border border-gray-200 bg-surface p-4">
+              <Surface variant="secondary" className="mt-5 rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-ocean">
-                      Review verdict
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate">
+                    <p className="text-xs font-semibold text-accent">Review verdict</p>
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {kite.structured_review.rec_blurb}
                     </p>
                   </div>
                   <div className="shrink-0 text-right font-mono">
-                    <span className="text-2xl font-bold tabular-nums text-slate">
+                    <span className="text-2xl font-bold tabular-nums text-foreground">
                       {kite.structured_review.rating.toFixed(1)}
                     </span>
-                    <span className="block text-[10px] text-gray-400">/ 5.0</span>
+                    <span className="block text-[10px] text-muted">/ 5.0</span>
                   </div>
                 </div>
                 <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                  <p className="text-gray-600">
-                    <span className="font-bold text-ocean">+</span> {kite.structured_review.pros[0]}
+                  <p className="text-muted">
+                    <span className="font-bold text-accent">+</span> {kite.structured_review.pros[0]}
                   </p>
-                  <p className="text-gray-600">
+                  <p className="text-muted">
                     <span className="font-bold text-sand">−</span> {kite.structured_review.cons[0]}
                   </p>
                 </div>
-                <p className="mt-3 border-t border-gray-200 pt-2 text-xs text-gray-500">
-                  Evidence: {evidenceLabel}
-                  {evidenceSources.length > 0 && ` · ${evidenceSources.join(', ')}`}
-                </p>
-                <a
-                  href="#review-summary"
-                  className="mt-2 inline-block text-xs font-semibold text-ocean hover:underline"
-                >
-                  Full verdict &amp; sources ↓
-                </a>
-              </div>
+                <Separator className="my-3" />
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-muted">
+                    Evidence: {evidenceLabel}
+                    {evidenceSources.length > 0 && ` · ${evidenceSources.join(', ')}`}
+                  </span>
+                  <a
+                    href="#review-summary"
+                    className="font-semibold text-accent hover:underline"
+                  >
+                    Full verdict &amp; sources ↓
+                  </a>
+                </div>
+              </Surface>
             )}
           </div>
         </div>
-      </div>
+      </Card>
 
-      {/* Discipline Scores + Interactive Size Guide */}
+      {/* Discipline Scores + Interactive Size Guide & Quiver Planner */}
       <div className="mb-6 grid gap-6 md:grid-cols-2">
-        <section className="border border-gray-200 bg-card p-5">
-          <h2 className="mb-4 text-sm font-bold text-slate">
-            Discipline scores
-          </h2>
-          <div className="space-y-3">
+        <Card className="p-5">
+          <h2 className="mb-4 text-sm font-bold text-foreground">Discipline scores</h2>
+          <div className="space-y-3.5">
             {DISCIPLINE_ROWS.map(({ key, label }) => {
               const score = kite.discipline_scores[key];
               return (
                 <div key={key}>
-                  <div className="mb-1 flex items-baseline justify-between text-xs">
-                    <span className="text-gray-600">{label}</span>
-                    <span className="font-mono font-semibold tabular-nums text-slate">{score}/100</span>
+                  <div className="mb-1.5 flex items-baseline justify-between text-xs">
+                    <span className="text-muted">{label}</span>
+                    <span className="font-mono font-semibold tabular-nums text-foreground">
+                      {score}/100
+                    </span>
                   </div>
-                  <div className="h-2 w-full bg-gray-100">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-secondary">
                     <div
-                      className={`h-full ${score >= 80 ? 'bg-ocean' : 'bg-gray-400'}`}
+                      className={`h-full rounded-full ${score >= 80 ? 'bg-accent' : 'bg-muted/50'}`}
                       style={{ width: `${score}%` }}
                     />
                   </div>
@@ -255,166 +274,168 @@ export default function KiteDetailClient({
               );
             })}
           </div>
-        </section>
+        </Card>
 
-        <section className="border border-gray-200 bg-card p-5">
-          <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate">
+        <Card className="p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-foreground">
               {sizeMode === 'single' ? 'Recommended kite size' : 'Quiver planner'}
             </h2>
-            <span className="border border-ocean bg-ocean-light px-2.5 py-0.5 font-mono text-sm font-bold tabular-nums text-ocean">
+            <Chip
+              size="md"
+              variant="soft"
+              color="accent"
+              className="rounded-xl font-mono font-bold tabular-nums"
+            >
               {sizeMode === 'single'
                 ? sizeRec.minSize === sizeRec.maxSize
                   ? `${sizeRec.minSize}m`
                   : `${sizeRec.minSize}–${sizeRec.maxSize}m`
                 : quiverRec.slots.map((s) => `${s.size}m`).join(' + ') || 'N/A'}
-            </span>
+            </Chip>
           </div>
 
           {kite.sizes.length >= 2 && (
-            <div className="mb-3 grid grid-cols-3 gap-1">
-              {(
-                [
-                  { id: 'single', label: 'Single size' },
-                  { id: 'quiver-2', label: '2-kite quiver' },
-                  { id: 'quiver-3', label: '3-kite quiver' },
-                ] as const
-              ).map((tab) => {
-                const disabled = tab.id === 'quiver-3' && kite.sizes.length < 3;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => setSizeMode(tab.id)}
-                    aria-pressed={sizeMode === tab.id}
-                    className={`border py-1 text-[11px] font-semibold transition-colors ${
-                      sizeMode === tab.id
-                        ? 'border-ocean bg-ocean text-white'
-                        : disabled
-                          ? 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300'
-                          : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+            <Tabs
+              selectedKey={sizeMode}
+              onSelectionChange={(k) => setSizeMode(k as SizePlannerMode)}
+              className="mb-3 w-full"
+            >
+              <Tabs.ListContainer>
+                <Tabs.List aria-label="Sizing planner mode" className="w-full">
+                  <Tabs.Tab id="single" className="flex-1 text-xs">
+                    Single size
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                  <Tabs.Tab id="quiver-2" className="flex-1 text-xs">
+                    2-kite quiver
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                  <Tabs.Tab id="quiver-3" isDisabled={kite.sizes.length < 3} className="flex-1 text-xs">
+                    3-kite quiver
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs.ListContainer>
+            </Tabs>
           )}
 
-          <p className="mb-4 text-xs text-gray-600">
+          <p className="mb-4 text-xs text-muted">
             {sizeMode === 'single' ? sizeRec.note : quiverRec.note}
           </p>
 
-          <div className="space-y-3">
-            <div>
+          <div className="space-y-4">
+            <Slider
+              minValue={50}
+              maxValue={120}
+              step={1}
+              value={riderWeightKg}
+              onChange={(v) => setRiderWeightKg(Array.isArray(v) ? v[0] : v)}
+              className="w-full"
+            >
               <div className="mb-1 flex justify-between text-xs">
-                <label htmlFor="detail-weight" className="text-gray-500">Rider weight</label>
-                <span className="font-mono font-semibold tabular-nums text-slate">
-                  {riderWeightKg} kg ({Math.round(riderWeightKg * 2.20462)} lb)
-                </span>
+                <Label className="text-muted">Rider weight</Label>
+                <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
+                  {() => `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`}
+                </Slider.Output>
               </div>
-              <input
-                id="detail-weight"
-                type="range"
-                min={50}
-                max={120}
-                step={1}
-                value={riderWeightKg}
-                onChange={(e) => setRiderWeightKg(Number(e.target.value))}
-                className="w-full"
-                style={{ '--range-pct': `${((riderWeightKg - 50) / (120 - 50)) * 100}%` } as CSSProperties}
-              />
-            </div>
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+            </Slider>
 
             {sizeMode === 'single' ? (
-              <div>
+              <Slider
+                minValue={10}
+                maxValue={35}
+                step={1}
+                value={windKnots}
+                onChange={(v) => setWindKnots(Array.isArray(v) ? v[0] : v)}
+                className="w-full"
+              >
                 <div className="mb-1 flex justify-between text-xs">
-                  <label htmlFor="detail-wind" className="text-gray-500">Target wind</label>
-                  <span className="font-mono font-semibold tabular-nums text-slate">{windKnots} kt</span>
+                  <Label className="text-muted">Target wind</Label>
+                  <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
+                    {() => `${windKnots} kt`}
+                  </Slider.Output>
                 </div>
-                <input
-                  id="detail-wind"
-                  type="range"
-                  min={10}
-                  max={35}
-                  step={1}
-                  value={windKnots}
-                  onChange={(e) => setWindKnots(Number(e.target.value))}
-                  className="w-full"
-                  style={{ '--range-pct': `${((windKnots - 10) / (35 - 10)) * 100}%` } as CSSProperties}
-                />
-              </div>
+                <Slider.Track>
+                  <Slider.Fill />
+                  <Slider.Thumb />
+                </Slider.Track>
+              </Slider>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Slider
+                  minValue={10}
+                  maxValue={24}
+                  step={1}
+                  value={windMin}
+                  onChange={(v) => {
+                    const next = Array.isArray(v) ? v[0] : v;
+                    setWindMin(next);
+                    if (windMax < next + 4) setWindMax(Math.min(38, next + 4));
+                  }}
+                  className="w-full"
+                >
                   <div className="mb-1 flex justify-between text-xs">
-                    <label htmlFor="detail-wind-min" className="text-gray-500">Light days</label>
-                    <span className="font-mono font-semibold tabular-nums text-slate">{windMin} kt</span>
+                    <Label className="text-muted">Light days</Label>
+                    <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
+                      {() => `${windMin} kt`}
+                    </Slider.Output>
                   </div>
-                  <input
-                    id="detail-wind-min"
-                    type="range"
-                    min={10}
-                    max={24}
-                    step={1}
-                    value={windMin}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      setWindMin(next);
-                      if (windMax < next + 4) setWindMax(Math.min(38, next + 4));
-                    }}
-                    className="w-full"
-                    style={{ '--range-pct': `${((windMin - 10) / (24 - 10)) * 100}%` } as CSSProperties}
-                  />
-                </div>
-                <div>
+                  <Slider.Track>
+                    <Slider.Fill />
+                    <Slider.Thumb />
+                  </Slider.Track>
+                </Slider>
+
+                <Slider
+                  minValue={18}
+                  maxValue={38}
+                  step={1}
+                  value={windMax}
+                  onChange={(v) => {
+                    const next = Array.isArray(v) ? v[0] : v;
+                    setWindMax(next);
+                    if (windMin > next - 4) setWindMin(Math.max(10, next - 4));
+                  }}
+                  className="w-full"
+                >
                   <div className="mb-1 flex justify-between text-xs">
-                    <label htmlFor="detail-wind-max" className="text-gray-500">Nuking days</label>
-                    <span className="font-mono font-semibold tabular-nums text-slate">{windMax} kt</span>
+                    <Label className="text-muted">Nuking days</Label>
+                    <Slider.Output className="font-mono font-semibold tabular-nums text-foreground">
+                      {() => `${windMax} kt`}
+                    </Slider.Output>
                   </div>
-                  <input
-                    id="detail-wind-max"
-                    type="range"
-                    min={18}
-                    max={38}
-                    step={1}
-                    value={windMax}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      setWindMax(next);
-                      if (windMin > next - 4) setWindMin(Math.max(10, next - 4));
-                    }}
-                    className="w-full"
-                    style={{ '--range-pct': `${((windMax - 18) / (38 - 18)) * 100}%` } as CSSProperties}
-                  />
-                </div>
+                  <Slider.Track>
+                    <Slider.Fill />
+                    <Slider.Thumb />
+                  </Slider.Track>
+                </Slider>
               </div>
             )}
 
             <div className="grid grid-cols-3 gap-1.5 pt-1">
               {(['twin-tip', 'surfboard', 'hydrofoil'] as const).map((b) => (
-                <button
+                <Button
                   key={b}
-                  type="button"
-                  onClick={() => setBoardType(b)}
+                  size="sm"
+                  variant={boardType === b ? 'primary' : 'tertiary'}
+                  onPress={() => setBoardType(b)}
                   aria-pressed={boardType === b}
-                  className={`border py-1.5 text-xs font-semibold capitalize transition-colors ${
-                    boardType === b
-                      ? 'border-ocean bg-ocean text-white'
-                      : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                  }`}
+                  className="rounded-xl text-xs font-semibold capitalize"
                 >
                   {b}
-                </button>
+                </Button>
               ))}
             </div>
 
             {sizeMode !== 'single' && quiverRec.slots.length > 0 && (
-              <div className="mt-3 border-t border-gray-200 pt-3">
-                <div className="mb-2 flex items-center justify-between text-[11px] text-gray-500">
-                  <span className="font-semibold text-slate">Wind coverage &amp; overlap</span>
+              <div className="mt-3 border-t border-border pt-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-muted">
+                  <span className="font-semibold text-foreground">Wind coverage &amp; overlap</span>
                   <span className="font-mono tabular-nums">
                     Target: {windMin}–{windMax} kt
                   </span>
@@ -442,30 +463,30 @@ export default function KiteDetailClient({
 
                     return (
                       <div key={slot.size} className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-2 text-xs">
-                        <span className="font-mono font-bold tabular-nums text-slate">
+                        <span className="font-mono font-bold tabular-nums text-foreground">
                           {slot.size}m
                         </span>
-                        <div className="relative h-4 overflow-hidden bg-gray-100">
+                        <div className="relative h-3.5 overflow-hidden rounded-full bg-surface-secondary">
                           <div
-                            className="absolute inset-y-0 bg-ocean/10"
+                            className="absolute inset-y-0 bg-accent/15"
                             style={{ left: `${targetLeftPct}%`, width: `${targetWidthPct}%` }}
                           />
                           <div
-                            className={`absolute inset-y-0.5 ${barColor}`}
+                            className={`absolute inset-y-0 rounded-full ${barColor}`}
                             style={{
                               left: `${leftPct}%`,
                               width: `${Math.max(4, rightPct - leftPct)}%`,
                             }}
                           />
                         </div>
-                        <span className="text-right font-mono text-[11px] tabular-nums text-gray-600">
+                        <span className="text-right font-mono text-[11px] tabular-nums text-muted">
                           {slot.windLow}–{slot.windHigh} kt
                         </span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-1.5 grid grid-cols-[2.5rem_1fr_4.5rem] gap-2 font-mono text-[10px] text-gray-400">
+                <div className="mt-1.5 grid grid-cols-[2.5rem_1fr_4.5rem] gap-2 font-mono text-[10px] text-muted">
                   <span />
                   <div className="flex justify-between">
                     <span>8 kt</span>
@@ -478,96 +499,98 @@ export default function KiteDetailClient({
                 </div>
               </div>
             )}
+
+            <div className="pt-1 text-right">
+              <Link
+                href={`/quiver?k=${kite.slug}:${sizeRec.minSize}`}
+                className="text-[11px] font-semibold text-accent hover:underline"
+              >
+                Mix with another model in Quiver Builder →
+              </Link>
+            </div>
           </div>
-        </section>
+        </Card>
       </div>
 
       {/* Specs */}
-      <div className="mb-6 border border-gray-200 bg-card p-5">
-        <h2 className="mb-4 text-sm font-bold text-slate">
-          Specifications
-        </h2>
-        <div className="grid sm:grid-cols-2 gap-x-8">
+      <Card className="mb-6 p-5">
+        <h2 className="mb-4 text-sm font-bold text-foreground">Specifications</h2>
+        <div className="grid gap-x-8 sm:grid-cols-2">
           {specs.map(([label, value]) => (
-            <div key={label} className="flex justify-between border-b border-gray-100 py-2 text-xs">
-              <span className="text-gray-500">{label}</span>
-              <span className="font-semibold tabular-nums capitalize text-slate">{value}</span>
+            <div key={label} className="flex justify-between border-b border-border/60 py-2.5 text-xs">
+              <span className="text-muted">{label}</span>
+              <span className="font-semibold capitalize tabular-nums text-foreground">{value}</span>
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Review Summary */}
       {kite.structured_review ? (
-        <div id="review-summary" className="mb-6 scroll-mt-20 border border-gray-200 bg-card p-5">
+        <Card id="review-summary" className="mb-6 scroll-mt-20 p-5">
           <div className="mb-1 flex flex-wrap items-center gap-2.5">
-            <h2 className="text-sm font-bold text-slate">
-              Review summary
-            </h2>
-            <span
-              className={`border px-2 py-0.5 text-[11px] font-semibold ${
+            <h2 className="text-sm font-bold text-foreground">Review summary</h2>
+            <Chip
+              size="sm"
+              variant="soft"
+              color={
                 independenceTier === 'independent'
-                  ? 'border-emerald-300 text-emerald-700'
+                  ? 'success'
                   : independenceTier === 'shop-only'
-                  ? 'border-amber-300 text-amber-700'
-                  : 'border-ocean/40 bg-ocean-light text-ocean'
-              }`}
+                    ? 'warning'
+                    : 'accent'
+              }
+              className="rounded-full text-[11px] font-semibold"
             >
               {independenceLabel}
-            </span>
+            </Chip>
           </div>
-          <p className="mb-5 text-xs text-gray-500">
+          <p className="mb-5 text-xs text-muted">
             Based on {evidenceLabel}. Brand videos never feed ratings.
           </p>
           <StructuredReview review={kite.structured_review} videos={youtubeReviews} />
-        </div>
+        </Card>
       ) : (
-        <div className="mb-6 border border-gray-200 bg-card p-5">
-          <h2 className="mb-2 text-sm font-bold text-slate">
-            Review summary
-          </h2>
-          <p className="text-xs text-gray-500">
-            No video reviews yet for this model year.
-          </p>
-        </div>
+        <Card className="mb-6 p-5">
+          <h2 className="mb-2 text-sm font-bold text-foreground">Review summary</h2>
+          <p className="text-xs text-muted">No video reviews yet for this model year.</p>
+        </Card>
       )}
 
       {/* Video Reviews */}
       {youtubeReviews.length > 0 && (
-        <div className="mb-6 border border-gray-200 bg-card p-5">
-          <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+        <Card className="mb-6 p-5">
+          <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground">
             Video reviews
           </h2>
           <YouTubeReviews reviews={youtubeReviews} kiteSlug={kite.slug} />
-        </div>
+        </Card>
       )}
 
       {/* Owner Reports */}
       {forumReports.length > 0 && (
-        <div className="mb-6 border border-gray-200 bg-card p-5">
+        <Card className="mb-6 p-5">
           <OwnerReports reports={forumReports} kiteSlug={kite.slug} />
-        </div>
+        </Card>
       )}
 
       {/* User Reviews */}
-      <div className="mb-6 border border-gray-200 bg-card p-5">
+      <Card className="mb-6 p-5">
         <UserReviews kiteSlug={kite.slug} />
-      </div>
+      </Card>
 
       {/* Pricing & Used Deal Finder */}
-      <div className="mb-6 border border-gray-200 bg-card p-5">
+      <Card id="used-deals" className="mb-6 scroll-mt-20 p-5">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate">
-            Where to buy
-          </h2>
-          <span className="text-[11px] text-gray-400">
+          <h2 className="text-sm font-bold text-foreground">Where to buy</h2>
+          <span className="text-[11px] text-muted">
             Shop and used links never affect fit scores or rankings.
           </span>
         </div>
         <div className="space-y-6">
           <div>
-            <h3 className="mb-2 text-xs font-semibold text-gray-500">New</h3>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <h3 className="mb-2.5 text-xs font-semibold text-muted">New</h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {kite.buy_links.new.map((rawLink, i) => {
                 const link = normalizeBuyLink(rawLink);
                 const meta = buyLinkTypeMeta(link.type);
@@ -584,18 +607,18 @@ export default function KiteDetailClient({
                         link_type: link.type ?? 'search_fallback',
                       })
                     }
-                    className="flex items-center justify-between gap-3 border border-gray-200 bg-surface p-3.5 transition-colors hover:border-ocean"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-secondary p-3.5 transition-colors hover:border-accent"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate">{link.retailer}</span>
-                        <span className="border border-gray-300 bg-card px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
+                        <span className="text-xs font-semibold text-foreground">{link.retailer}</span>
+                        <Chip size="sm" variant="soft" className="rounded-full text-[10px]">
                           {meta.badge}
-                        </span>
+                        </Chip>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-gray-500">{meta.detail}</div>
+                      <div className="mt-0.5 text-[11px] text-muted">{meta.detail}</div>
                     </div>
-                    <span className="font-mono text-sm font-bold tabular-nums text-ocean whitespace-nowrap">
+                    <span className="whitespace-nowrap font-mono text-sm font-bold tabular-nums text-accent">
                       ${link.price.toLocaleString()}
                     </span>
                   </a>
@@ -605,38 +628,35 @@ export default function KiteDetailClient({
           </div>
 
           {kite.price_new_aluula && (
-            <p className="font-mono text-xs text-gray-500">
+            <p className="font-mono text-xs text-muted">
               Aluula version from ${kite.price_new_aluula.toLocaleString()}
             </p>
           )}
 
-          {/* Phase 2a + 2b Used Deal Finder */}
-          <div className="border-t border-gray-200 pt-5">
+          <Separator />
+
+          {/* Used Deal Finder */}
+          <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-xs font-semibold text-slate">
-                  Used deal finder
-                </h3>
-                <p className="text-[11px] text-gray-500">
+                <h3 className="text-xs font-semibold text-foreground">Used deal finder</h3>
+                <p className="text-[11px] text-muted">
                   Pre-filtered second-hand searches for {kite.brand} {kite.model}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFilterUsedBySize((prev) => !prev)}
+                <Button
+                  size="sm"
+                  variant={filterUsedBySize ? 'primary' : 'tertiary'}
+                  onPress={() => setFilterUsedBySize((prev) => !prev)}
                   aria-pressed={filterUsedBySize}
-                  className={`border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    filterUsedBySize
-                      ? 'border-ocean bg-ocean-light text-ocean'
-                      : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400'
-                  }`}
+                  className="rounded-full px-3 text-[11px] font-semibold"
                 >
                   {filterUsedBySize ? `Filtering by ${sizeRec.minSize}m ✓` : `Include ${sizeRec.minSize}m size`}
-                </button>
+                </Button>
                 <Link
                   href="/deals"
-                  className="text-[11px] font-semibold text-ocean hover:underline"
+                  className="text-[11px] font-semibold text-accent hover:underline"
                 >
                   All used deals →
                 </Link>
@@ -645,10 +665,10 @@ export default function KiteDetailClient({
 
             {usedDeals.length > 0 && (
               <div className="mb-4">
-                <p className="mb-2 text-[11px] font-semibold text-emerald-700">
+                <p className="mb-2 text-[11px] font-semibold text-success">
                   In-stock used listings ({usedDeals.length})
                 </p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {usedDeals.slice(0, 6).map((deal) => {
                     const savingsPct =
                       deal.currency === 'USD' && kite.price_new > deal.price
@@ -668,21 +688,21 @@ export default function KiteDetailClient({
                             price: deal.price,
                           })
                         }
-                        className="flex items-center justify-between gap-3 border border-emerald-200 bg-surface p-3 transition-colors hover:border-ocean"
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-success/40 bg-surface-secondary p-3.5 transition-colors hover:border-accent"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-slate">{deal.title}</p>
-                          <p className="mt-0.5 text-[11px] text-gray-500">
+                          <p className="truncate text-xs font-semibold text-foreground">{deal.title}</p>
+                          <p className="mt-0.5 text-[11px] text-muted">
                             {deal.shop} · {deal.region}
                             {deal.size_m ? ` · ${deal.size_m}m` : ''} · {deal.condition}
                           </p>
                         </div>
                         <div className="shrink-0 text-right font-mono tabular-nums">
-                          <span className="block text-sm font-bold text-ocean">
+                          <span className="block text-sm font-bold text-accent">
                             {currencySymbol}{Math.round(deal.price).toLocaleString()}
                           </span>
                           {savingsPct && savingsPct >= 10 && (
-                            <span className="block text-[10px] font-semibold text-emerald-700">
+                            <span className="block text-[10px] font-semibold text-success">
                               ~{savingsPct}% off new
                             </span>
                           )}
@@ -694,7 +714,7 @@ export default function KiteDetailClient({
               </div>
             )}
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {usedLinks.map((link) => (
                 <a
                   key={link.source}
@@ -708,18 +728,18 @@ export default function KiteDetailClient({
                       size_filtered: filterUsedBySize,
                     })
                   }
-                  className="flex items-center justify-between gap-3 border border-gray-200 bg-surface p-3 transition-colors hover:border-ocean"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-secondary p-3.5 transition-colors hover:border-accent"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-slate">{link.source}</span>
-                      <span className="border border-gray-200 bg-card px-1.5 py-0.5 text-[10px] text-gray-500">
+                      <span className="text-xs font-semibold text-foreground">{link.source}</span>
+                      <Chip size="sm" variant="soft" className="rounded-full text-[10px]">
                         {link.region}
-                      </span>
+                      </Chip>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-gray-500">{link.note}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{link.note}</p>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-ocean" aria-hidden>
+                  <span className="shrink-0 text-xs font-semibold text-accent" aria-hidden>
                     Search →
                   </span>
                 </a>
@@ -727,7 +747,7 @@ export default function KiteDetailClient({
             </div>
 
             {kite.buy_links.used.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
                 <span>More classifieds:</span>
                 {kite.buy_links.used.map((link, i) => (
                   <a
@@ -736,7 +756,7 @@ export default function KiteDetailClient({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => track('used_market_clicked', { slug: kite.slug, source: link.source })}
-                    className="font-semibold text-ocean hover:underline"
+                    className="font-semibold text-accent hover:underline"
                   >
                     {link.source} →
                   </a>
@@ -745,11 +765,11 @@ export default function KiteDetailClient({
             )}
           </div>
 
-          <div className="border-t border-gray-200 pt-4">
-            <h3 className="mb-2 text-xs font-semibold text-gray-500">
-              Search shops (new)
-            </h3>
-            <div className="flex flex-wrap gap-1.5">
+          <Separator />
+
+          <div>
+            <h3 className="mb-2.5 text-xs font-semibold text-muted">Search shops (new)</h3>
+            <div className="flex flex-wrap gap-2">
               {retailerSearchUrls(kite).map((r) => (
                 <a
                   key={r.name}
@@ -757,26 +777,59 @@ export default function KiteDetailClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => track('retailer_search_clicked', { slug: kite.slug, retailer: r.name })}
-                  className="inline-flex items-center gap-1 border border-gray-200 bg-surface px-2.5 py-1 text-xs font-semibold text-gray-600 transition-colors hover:border-ocean hover:text-ocean"
+                  className="button button--sm button--tertiary rounded-full text-xs font-semibold"
                 >
                   <span>{r.name}</span>
-                  {r.region && <span className="text-[10px] text-gray-400">· {r.region}</span>}
+                  {r.region && <span className="text-[10px] opacity-70">· {r.region}</span>}
                   <span aria-hidden>→</span>
                 </a>
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </Card>
+
+      {/* Head-to-head comparisons */}
+      {matchups.length > 0 && (
+        <div className="mb-8">
+          <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground">
+            Head-to-head comparisons
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {matchups.map((m) => {
+              const otherSlug = m.kiteA === kite.slug ? m.kiteB : m.kiteA;
+              const other = bySlug.get(otherSlug);
+              if (!other) return null;
+              return (
+                <Link key={m.slug} href={`/compare/${m.slug}`} className="block">
+                  <Card className="h-full p-4 transition-all hover:border-accent hover:shadow-sm">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                      {m.category}
+                    </p>
+                    <p className="mt-1 text-xs font-bold text-foreground">
+                      {kite.brand} {kite.model} vs {other.brand} {other.model}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-muted">{m.angle}</p>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Related Kites */}
       <div>
-        <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+        <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground">
           Similar kites
         </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           {related.map((k) => (
-            <KiteCard key={k.id} kite={k} />
+            <KiteCard
+              key={k.id}
+              kite={k}
+              usedDealSummary={usedDealSummaries[k.slug]}
+            />
           ))}
         </div>
       </div>

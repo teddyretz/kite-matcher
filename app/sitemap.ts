@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getAllKites } from '@/lib/getKites';
+import { KITE_MATCHUPS } from '@/lib/matchups';
 import { SITE_URL, STYLE_ZONES, brandSlug } from '@/lib/seo';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -9,8 +10,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`,        lastModified: now, changeFrequency: 'weekly',  priority: 1.0 },
     { url: `${SITE_URL}/kites`,   lastModified: now, changeFrequency: 'weekly',  priority: 0.9 },
+    { url: `${SITE_URL}/quiver`,  lastModified: now, changeFrequency: 'weekly',  priority: 0.9 },
     { url: `${SITE_URL}/deals`,   lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
-    { url: `${SITE_URL}/compare`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/compare`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/about`,   lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
   ];
 
@@ -19,6 +21,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.9,
+  }));
+
+  const matchupRoutes: MetadataRoute.Sitemap = KITE_MATCHUPS.map((m) => ({
+    url: `${SITE_URL}/compare/${m.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.85,
   }));
 
   const activeBrands = [...new Set(kites.filter((k) => !k.discontinued).map((k) => brandSlug(k.brand)))].sort();
@@ -36,5 +45,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...styleRoutes, ...brandRoutes, ...kiteRoutes];
+  return [...staticRoutes, ...styleRoutes, ...matchupRoutes, ...brandRoutes, ...kiteRoutes];
 }

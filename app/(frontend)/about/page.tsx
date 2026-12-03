@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Card } from '@/components/HeroUIClient';
 import { SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -11,12 +12,14 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16">
-      <h1 className="text-3xl font-bold text-slate mb-6">About FindMyKite</h1>
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        About FindMyKite
+      </h1>
 
-      <div className="space-y-8 text-gray-600 leading-relaxed">
+      <div className="space-y-8 leading-relaxed text-muted">
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">Hey, I&apos;m Ted</h2>
+          <h2 className="mb-3 text-xl font-bold text-foreground">Hey, I&apos;m Ted</h2>
           <p>
             I love to kite. I&apos;m not a pro or a brand ambassador or anything like that.
             I just spend way too much time thinking, reading, and watching videos about kites.
@@ -34,22 +37,22 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">Reviews I actually trust</h2>
+          <h2 className="mb-3 text-xl font-bold text-foreground">Reviews I actually trust</h2>
           <p>
             The places I actually listen to and like:{' '}
-            <a href="https://www.youtube.com/channel/UCqYmOgADcUgcMmme-MtKfww" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">Jason Montreal</a>
+            <a href="https://www.youtube.com/channel/UCqYmOgADcUgcMmme-MtKfww" target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">Jason Montreal</a>
             {' '}on YouTube.{' '}
-            <a href="https://www.reddit.com/r/Kiteboarding/" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">r/kiteboarding on Reddit</a>
+            <a href="https://www.reddit.com/r/Kiteboarding/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">r/kiteboarding on Reddit</a>
             , where random people post their honest takes and you can tell who actually rides
             the gear. And{' '}
-            <a href="https://www.kiteforum.com/" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">Kiteforum</a>
+            <a href="https://www.kiteforum.com/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">Kiteforum</a>
             , which has been around forever and still has solid discussion if you dig through it.
             That&apos;s the data source for a lot of what I build here.
           </p>
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">How the matching works</h2>
+          <h2 className="mb-3 text-xl font-bold text-foreground">How the matching works</h2>
           <p>
             Every kite is scored against your discipline, board, bar system, wind speed,
             budget, construction, bar pressure, flying style, and skill level. Skill level
@@ -67,7 +70,7 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">No sponsors, no affiliates</h2>
+          <h2 className="mb-3 text-xl font-bold text-foreground">No sponsors, no affiliates</h2>
           <p>
             Nobody pays me to put their kite higher in the results. There are no affiliate links.
             No brand deals. I pay for the hosting and the development myself because I wanted a
@@ -83,10 +86,10 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">What I&apos;m working on</h2>
+          <h2 className="mb-3 text-xl font-bold text-foreground">What I&apos;m working on</h2>
           <p>
             The{' '}
-            <Link href="/deals" className="text-ocean hover:underline font-medium">
+            <Link href="/deals" className="font-medium text-accent hover:underline">
               Used Deals finder
             </Link>{' '}
             is now live and checks used kite stock across six shops every day. Kiting is an
@@ -99,28 +102,26 @@ export default function AboutPage() {
           </p>
         </section>
 
-        <section className="bg-sand/10 rounded-xl p-6 border border-sand/20">
-          <h2 className="text-xl font-bold text-sand-dark mb-3">Support the site</h2>
-          <p className="text-gray-600">
+        <Card className="border-sand/30 bg-sand-light/40 p-6">
+          <h2 className="mb-2.5 text-xl font-bold text-sand">Support the site</h2>
+          <p className="text-muted">
             I pay for everything out of pocket and I&apos;m adding a tip jar soon. If FindMyKite
             has helped you at all, that&apos;ll be the way to support it. No pressure, but it
             would help me keep things running and keep adding new kites every season.
           </p>
-          <p className="mt-4 text-sm text-gray-500 italic">
-            Tip jar coming soon.
-          </p>
-        </section>
+          <p className="mt-4 text-sm italic text-muted">Tip jar coming soon.</p>
+        </Card>
 
-        <section className="bg-ocean/5 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-ocean mb-3">Say hi</h2>
-          <p>
+        <Card className="border-accent/25 bg-accent/10 p-6">
+          <h2 className="mb-2.5 text-xl font-bold text-accent">Say hi</h2>
+          <p className="text-foreground/85">
             Got a kite that should be on here? Found something broken? Just want to talk kites?
             Hit me up at{' '}
-            <a href="mailto:hello@findmykite.com" className="text-ocean hover:underline font-medium">
+            <a href="mailto:hello@findmykite.com" className="font-semibold text-accent hover:underline">
               hello@findmykite.com
             </a>
           </p>
-        </section>
+        </Card>
       </div>
     </div>
   );

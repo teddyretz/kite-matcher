@@ -45,9 +45,15 @@ const themeInitScript = `
   try {
     var stored = localStorage.getItem('fmk-theme');
     var theme = stored === 'light' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
+    var root = document.documentElement;
+    root.dataset.theme = theme;
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
   } catch (e) {
-    document.documentElement.dataset.theme = 'dark';
+    var root = document.documentElement;
+    root.dataset.theme = 'dark';
+    root.classList.add('dark');
+    root.classList.remove('light');
   }
 })();
 `;
@@ -58,12 +64,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className="dark" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${inter.variable} ${plexMono.variable} font-sans antialiased bg-surface text-slate`}
+        className={`${inter.variable} ${plexMono.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
         {children}
         <Analytics />
