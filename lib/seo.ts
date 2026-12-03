@@ -19,35 +19,35 @@ export const STYLE_ZONES: StyleZone[] = [
     discipline: 'foil',
     label: 'Foil',
     blurb:
-      'Light, drifty kites built for hydrofoiling: strong low-end pull, stable at the edge of the window, and easy to keep airborne in lulls.',
+      'Light, drifty kites for hydrofoiling that stay airborne in lulls and sit stable at the edge of the window.',
   },
   {
     slug: 'surf',
     discipline: 'wave',
     label: 'Surf & Wave',
     blurb:
-      'Wave kites built for drift, fast pivot turns, and instant depower so the canopy stays out of your way on a wave face.',
+      'Wave kites that drift down the line and dump power quickly so the canopy stays out of your way on a face.',
   },
   {
     slug: 'freestyle',
     discipline: 'freestyle',
     label: 'Freestyle',
     blurb:
-      'C and open-C kites with direct bar feel, line slack, and predictable pull for unhooked tricks and wakestyle.',
+      'C and open-C kites with direct bar feel and slack after pop for unhooked tricks.',
   },
   {
     slug: 'freeride',
     discipline: 'freeride',
     label: 'Freeride',
     blurb:
-      'All-round kites that cover the widest conditions: easy relaunch, broad depower, and predictable handling for everyday sessions.',
+      'All-round kites built for everyday sessions, with easy relaunch and a wide wind range.',
   },
   {
     slug: 'big-air',
     discipline: 'big_air',
     label: 'Big Air',
     blurb:
-      'High-aspect boosters built for vertical lift, hangtime, and reliable loop catch in strong wind.',
+      'High-aspect boosters built for vertical lift, long hangtime, and dependable loop catches in strong wind.',
   },
 ];
 

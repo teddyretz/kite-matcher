@@ -96,12 +96,12 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
           Ranked by specs &amp; geometry
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate">
-          Your Kite Matches
+          Your kite matches
         </h1>
         <p className="mt-1 font-mono text-xs text-gray-500">
           {!showAll && rankedKites.length > 12
-            ? `Showing brand-diverse shortlist of 12 from ${rankedKites.length} eligible kites`
-            : `${rankedKites.length} eligible kites`}
+            ? `Showing 12 of ${rankedKites.length} matching kites (max 2 per brand)`
+            : `${rankedKites.length} matching kites`}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
           {summaryChips.map((chip) => (
@@ -179,7 +179,7 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
             <section>
               <div className="mb-3 flex items-baseline justify-between">
                 <h2 className="text-lg font-bold text-slate">Top three</h2>
-                <span className="font-mono text-[11px] text-gray-400">Highest spec alignment</span>
+                <span className="font-mono text-[11px] text-gray-400">Closest spec match</span>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {topThree.map((kite, idx) => (
@@ -222,7 +222,7 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
 
           {displayKites.length === 0 && (
             <div className="border border-gray-200 bg-card py-16 text-center text-sm text-gray-500">
-              No kites match these constraints. Try widening budget, bar type, or construction.
+              No kites match these filters. Try widening budget, bar type, or construction.
             </div>
           )}
 
@@ -233,7 +233,7 @@ export default function ResultsContent({ kites }: { kites: Kite[] }) {
                 onClick={() => setShowAll((v) => !v)}
                 className="border border-gray-300 bg-card px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate hover:border-ocean hover:text-ocean"
               >
-                {showAll ? 'Show brand-diverse top 12' : `Show all ${rankedKites.length} eligible kites`}
+                {showAll ? 'Show top 12' : `Show all ${rankedKites.length} matches`}
               </button>
             </div>
           )}
