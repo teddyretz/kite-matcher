@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { track } from '@vercel/analytics/react';
 import type { BarType, DisciplineKey } from '@/lib/types';
 import type { UsedDeal } from '@/lib/usedDeals';
@@ -22,6 +23,10 @@ export interface EnrichedUsedDeal extends UsedDeal {
 
 type SizeBucket = 'all' | 'small' | 'mid' | 'large' | 'lightwind';
 type SortKey = 'savings' | 'price-low' | 'price-high' | 'rating';
+
+const VALID_DISCIPLINES = new Set<string>(['freeride', 'big_air', 'wave', 'foil', 'freestyle']);
+const VALID_SIZE_BUCKETS = new Set<string>(['all', 'small', 'mid', 'large', 'lightwind']);
+const VALID_SORTS = new Set<string>(['savings', 'price-low', 'price-high', 'rating']);
 
 const DISCIPLINE_OPTIONS: Array<{ value: DisciplineKey | 'all'; label: string }> = [
   { value: 'all', label: 'All' },
@@ -72,13 +77,51 @@ export default function DealsContent({
   updatedAt: string | null;
   sources: string[];
 }) {
-  const [query, setQuery] = useState('');
-  const [discipline, setDiscipline] = useState<DisciplineKey | 'all'>('all');
-  const [sizeBucket, setSizeBucket] = useState<SizeBucket>('all');
-  const [brand, setBrand] = useState('all');
-  const [shop, setShop] = useState('all');
-  const [region, setRegion] = useState('all');
-  const [sort, setSort] = useState<SortKey>('savings');
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [copied, setCopied] = useState(false);
+
+  const query = searchParams.get('q') ?? '';
+  const rawDisc = searchParams.get('discipline') ?? 'all';
+  const discipline: DisciplineKey | 'all' = VALID_DISCIPLINES.has(rawDisc)
+    ? (rawDisc as DisciplineKey)
+    : 'all';
+  const rawSize = searchParams.get('size') ?? 'all';
+  const sizeBucket: SizeBucket = VALID_SIZE_BUCKETS.has(rawSize)
+    ? (rawSize as SizeBucket)
+    : 'all';
+  const brand = searchParams.get('brand') ?? 'all';
+  const shop = searchParams.get('shop') ?? 'all';
+  const region = searchParams.get('region') ?? 'all';
+  const rawSort = searchParams.get('sort') ?? 'savings';
+  const sort: SortKey = VALID_SORTS.has(rawSort) ? (rawSort as SortKey) : 'savings';
+
+  const updateParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (!value || value === 'all' || (key === 'sort' && value === 'savings')) {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [searchParams, router, pathname],
+  );
+
+  const copyFilterLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable in restricted browser context.
+    }
+  };
 
   const brands = useMemo(
     () => [...new Set(deals.map((d) => d.brand))].sort(),
@@ -135,7 +178,8 @@ export default function DealsContent({
     sizeBucket !== 'all' ||
     brand !== 'all' ||
     shop !== 'all' ||
-    region !== 'all';
+    region !== 'all' ||
+    sort !== 'savings';
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -167,8 +211,8 @@ export default function DealsContent({
                 key={opt.value}
                 type="button"
                 aria-pressed={discipline === opt.value}
-                onClick={() => setDiscipline(opt.value)}
-                className={`border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                onClick={() => updateParams({ discipline: opt.value })}
+                className={`min-h-8 border px-2.5 py-1 text-xs font-semibold transition-colors ${
                   discipline === opt.value
                     ? 'border-ocean bg-ocean text-white'
                     : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
@@ -186,8 +230,8 @@ export default function DealsContent({
                 key={opt.value}
                 type="button"
                 aria-pressed={sizeBucket === opt.value}
-                onClick={() => setSizeBucket(opt.value)}
-                className={`border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                onClick={() => updateParams({ size: opt.value })}
+                className={`min-h-8 border px-2.5 py-1 text-xs font-semibold transition-colors ${
                   sizeBucket === opt.value
                     ? 'border-ocean bg-ocean text-white'
                     : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
@@ -203,16 +247,16 @@ export default function DealsContent({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => updateParams({ q: e.target.value || null })}
             placeholder="Search kite, size, shop..."
-            className="border border-gray-200 bg-surface px-3 py-2 text-xs text-slate placeholder:text-gray-400"
+            className="min-h-10 border border-gray-200 bg-surface px-3 py-2 text-xs text-slate placeholder:text-gray-400"
           />
 
           <select
             value={brand}
-            onChange={(e) => setBrand(e.target.value)}
+            onChange={(e) => updateParams({ brand: e.target.value })}
             aria-label="Filter by brand"
-            className="border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
+            className="min-h-10 border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
           >
             <option value="all">All brands ({brands.length})</option>
             {brands.map((b) => (
@@ -222,9 +266,9 @@ export default function DealsContent({
 
           <select
             value={shop}
-            onChange={(e) => setShop(e.target.value)}
+            onChange={(e) => updateParams({ shop: e.target.value })}
             aria-label="Filter by shop"
-            className="border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
+            className="min-h-10 border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
           >
             <option value="all">All shops ({shops.length})</option>
             {shops.map((s) => (
@@ -234,9 +278,9 @@ export default function DealsContent({
 
           <select
             value={region}
-            onChange={(e) => setRegion(e.target.value)}
+            onChange={(e) => updateParams({ region: e.target.value })}
             aria-label="Filter by region"
-            className="border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
+            className="min-h-10 border border-gray-200 bg-surface px-3 py-2 text-xs text-slate"
           >
             <option value="all">All regions</option>
             {regions.map((r) => (
@@ -246,9 +290,9 @@ export default function DealsContent({
 
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
+            onChange={(e) => updateParams({ sort: e.target.value })}
             aria-label="Sort deals"
-            className="border border-gray-200 bg-surface px-3 py-2 text-xs font-semibold text-slate"
+            className="min-h-10 border border-gray-200 bg-surface px-3 py-2 text-xs font-semibold text-slate"
           >
             <option value="savings">Biggest % off retail</option>
             <option value="price-low">Price: low to high</option>
@@ -258,17 +302,17 @@ export default function DealsContent({
         </div>
 
         {hasActiveFilters && (
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
-              onClick={() => {
-                setQuery('');
-                setDiscipline('all');
-                setSizeBucket('all');
-                setBrand('all');
-                setShop('all');
-                setRegion('all');
-              }}
+              onClick={copyFilterLink}
+              className="text-xs font-semibold text-gray-600 hover:text-ocean hover:underline"
+            >
+              {copied ? 'Link copied ✓' : 'Copy filtered link'}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.replace(pathname, { scroll: false })}
               className="text-xs font-semibold text-ocean hover:underline"
             >
               Clear filters
