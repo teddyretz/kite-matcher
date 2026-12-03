@@ -34,7 +34,7 @@ export default async function Home() {
                 Independent kite index &amp; matcher
               </p>
               <h1 className="text-4xl font-bold tracking-tight text-slate sm:text-5xl leading-[1.06]">
-                Specs, sizing, and honest reviews, without shop spin.
+                Specs, sizing, and honest reviews without the shop spin.
               </h1>
               <p className="max-w-lg text-sm leading-relaxed text-gray-600 sm:text-base">
                 Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly

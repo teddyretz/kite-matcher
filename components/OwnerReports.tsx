@@ -13,7 +13,7 @@ export default function OwnerReports({ reports, kiteSlug }: { reports: ForumRepo
   return (
     <div>
       <div className="flex items-center gap-3 mb-1">
-        <h2 className="text-lg font-bold text-slate">Owner Reports</h2>
+        <h2 className="text-sm font-bold text-slate">Owner reports</h2>
         <SourceBadge type="owner" />
       </div>
       <p className="text-xs text-gray-500 mb-4">
@@ -37,7 +37,7 @@ export default function OwnerReports({ reports, kiteSlug }: { reports: ForumRepo
             </p>
             <p className="mt-2 text-sm text-gray-700 leading-relaxed">{r.summary}</p>
             <blockquote className="mt-2 border-l-2 border-gray-200 pl-3 text-xs italic text-gray-500">
-              “{r.excerpt}”
+              &quot;{r.excerpt}&quot;
             </blockquote>
           </div>
         ))}

@@ -186,7 +186,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
   if (slugs.length === 0) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="mb-5 text-2xl font-bold text-slate">Compare Kites</h1>
+        <h1 className="mb-5 text-2xl font-bold text-slate">Compare kites</h1>
         {Header}
         <div className="border border-gray-200 bg-card p-8 text-center">
           <p className="mb-3 text-sm text-gray-500">Pick up to 3 kites above or add them from the index.</p>
@@ -201,7 +201,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
   if (kitesInCompare.length === 0) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="mb-5 text-2xl font-bold text-slate">Compare Kites</h1>
+        <h1 className="mb-5 text-2xl font-bold text-slate">Compare kites</h1>
         {Header}
         <div className="border border-gray-200 bg-card p-8 text-center">
           <p className="mb-2 text-sm text-gray-500">Could not find: <span className="font-mono">{missing.join(', ')}</span></p>
@@ -247,7 +247,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate">Compare Kites</h1>
+        <h1 className="text-2xl font-bold text-slate">Compare kites</h1>
         <label className="flex items-center gap-2 font-mono text-xs text-gray-600 cursor-pointer">
           <input
             type="checkbox"
@@ -263,7 +263,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
 
       {missing.length > 0 && (
         <div className="mb-4 border-l-2 border-sand bg-sand-light px-4 py-2.5 text-xs text-slate">
-          Skipped unknown slug(s): <span className="font-mono">{missing.join(', ')}</span>
+          Could not find: <span className="font-mono">{missing.join(', ')}</span>
         </div>
       )}
 

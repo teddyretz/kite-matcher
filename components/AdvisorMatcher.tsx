@@ -80,7 +80,7 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
         <div>
           <p className="text-xs font-semibold text-ocean">Kite matcher</p>
           <h2 className="mt-0.5 text-xl font-bold tracking-tight text-slate">
-            Dial in your setup
+            Set up your riding profile
           </h2>
         </div>
         <div className="border-l border-gray-200 pl-4 text-right">
@@ -96,7 +96,7 @@ export default function AdvisorMatcher({ kites }: { kites: Kite[] }) {
       <div className="mt-5 border-t border-gray-200 pt-4">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <p className="text-xs font-semibold text-gray-500">Top 3 preview</p>
-          <p className="text-xs text-gray-400">Specs only · no sponsored boosts</p>
+          <p className="text-xs text-gray-400">Ranked on specs only</p>
         </div>
         {topMatches.length > 0 ? (
           <div className="grid grid-cols-3 border border-gray-200 bg-surface">

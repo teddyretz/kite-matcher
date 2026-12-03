@@ -18,8 +18,8 @@ export default function SiteFooter() {
               FindMyKite
             </Link>
             <p className="mt-2.5 text-xs text-gray-500 leading-relaxed">
-              Independent kite specs, sizing, and source-labeled reviews. Fit scores never use
-              reviews, shop ties, or affiliate links.
+              Kite specs, sizing, and labeled video reviews. Fit scores use specs only, never
+              shop ties or affiliate links.
             </p>
           </div>
 

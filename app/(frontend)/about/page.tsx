@@ -53,17 +53,17 @@ export default function AboutPage() {
         <section>
           <h2 className="text-xl font-bold text-slate mb-3">How the matching works</h2>
           <p>
-            Every kite is scored against the way you actually want to ride: discipline, flight
-            character, wave priority, handling, wind profile, budget, construction, and rider
-            level. The sliders update the ranking live. Rider level changes the emphasis too:
-            newer riders get more weight on control and relaunch, while advanced riders can let
-            the performance controls drive the result.
+            Every kite is scored against your discipline, board, bar system, wind speed,
+            budget, construction, bar pressure, flying style, and skill level. Skill level
+            shifts what gets weighed heavier: beginners get more weight on relaunch and
+            depower, while advanced riders can let canopy performance drive the ranking.
+            If you enter your weight, it also estimates kite size for your wind speed.
           </p>
           <p className="mt-3">
-            The fit percentage is an estimate, not a laboratory measurement. We round the number
-            and show the review-source count separately so a close match is never confused with
-            strong review evidence. Two kites with the same score can still feel very
-            different on the water, but the matcher gets you into the right neighborhood quickly.
+            The fit percentage is a rough guide. Review counts and commercial labels sit
+            separately from the score so a well-reviewed kite never jumps ahead of a better
+            physical fit. Two kites with the same score can still feel different on the water,
+            so use the shortlist to narrow your demo list down to two or three options.
           </p>
         </section>
 

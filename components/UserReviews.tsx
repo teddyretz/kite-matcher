@@ -114,22 +114,22 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate">
-          Rider Reviews {reviews.length > 0 && `(${reviews.length})`}
+        <h3 className="text-sm font-bold text-slate">
+          Rider reviews {reviews.length > 0 && `(${reviews.length})`}
         </h3>
         {!showForm && enabled && (
           <button
             onClick={() => { setShowForm(true); setSubmitted(false); }}
             className="px-4 py-1.5 text-sm font-medium bg-sand text-white rounded-lg hover:bg-sand-dark transition-colors"
           >
-            Write a Review
+            Write a review
           </button>
         )}
       </div>
 
       {submitted && (
         <div className="p-3 bg-green-50 text-green-700 text-sm rounded-lg">
-          Thanks for your review!
+          Thanks for adding your review.
         </div>
       )}
 
@@ -147,7 +147,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
             className="hidden"
           />
           <div>
-            <label className="block text-sm font-medium text-slate mb-1">Your Rating</label>
+            <label className="block text-sm font-medium text-slate mb-1">Your rating</label>
             <StarInput value={rating} onChange={setRating} />
           </div>
 
@@ -164,7 +164,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate mb-1">Experience Level</label>
+              <label className="block text-sm font-medium text-slate mb-1">Experience level</label>
               <select
                 value={experienceLevel}
                 onChange={e => setExperienceLevel(e.target.value)}
@@ -179,7 +179,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate mb-1">Riding Style</label>
+            <label className="block text-sm font-medium text-slate mb-1">Riding style</label>
             <select
               value={ridingStyle}
               onChange={e => setRidingStyle(e.target.value)}
@@ -196,14 +196,14 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate mb-1">Your Review</label>
+            <label className="block text-sm font-medium text-slate mb-1">Your review</label>
             <textarea
               value={reviewText}
               onChange={e => setReviewText(e.target.value)}
               rows={4}
               maxLength={2000}
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"
-              placeholder="What do you think of this kite? How does it fly, what conditions did you ride it in?"
+              placeholder="How does it fly, and what wind and board did you ride it on?"
             />
           </div>
 
@@ -215,7 +215,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
               disabled={submitting}
               className="px-5 py-2 bg-ocean text-white text-sm font-medium rounded-lg hover:bg-ocean-light transition-colors disabled:opacity-50"
             >
-              {submitting ? 'Submitting...' : 'Submit Review'}
+              {submitting ? 'Submitting...' : 'Submit review'}
             </button>
             <button
               type="button"
@@ -236,7 +236,7 @@ export default function UserReviews({ kiteSlug }: UserReviewsProps) {
           Rider reviews are unavailable right now.
         </p>
       ) : reviews.length === 0 ? (
-        <p className="text-sm text-gray-400">No rider reviews yet. Be the first!</p>
+        <p className="text-sm text-gray-400">No rider reviews yet.</p>
       ) : (
         <div className="space-y-3">
           {reviews.map(review => (

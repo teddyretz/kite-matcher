@@ -70,19 +70,19 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         <span className="text-slate">{name}</span>
       </nav>
 
-      <h1 className="font-display font-black italic text-4xl sm:text-5xl uppercase tracking-tight text-white mb-3">
-        {name} <span className="text-ocean">Kites</span>
+      <h1 className="mb-2 text-3xl font-bold tracking-tight text-slate sm:text-4xl">
+        {name} kites
       </h1>
-      <p className="text-gray-500 max-w-2xl mb-2">
-        All {kites.length} current {name} kites in our catalog, covering {zones.join(', ')}.
+      <p className="text-gray-600 max-w-2xl mb-2 text-sm">
+        All {kites.length} current {name} kites in the catalog, covering {zones.join(', ')}.
         {reviewed > 0 && (
-          <> {reviewed} of them have summaries from labeled video reviews, ranked highest-rated first.</>
+          <> {reviewed} have summaries from labeled video reviews, sorted highest-rated first.</>
         )}
       </p>
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-xs text-gray-500 mb-8">
         <Link href="/kites" className="text-ocean hover:underline">Browse every brand</Link>
         {' '}or{' '}
-        <Link href="/" className="text-ocean hover:underline">take the style matcher</Link>{' '}
+        <Link href="/" className="text-ocean hover:underline">open the matcher</Link>{' '}
         to see which kite fits how you ride.
       </p>
 
