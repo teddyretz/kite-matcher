@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -35,17 +36,14 @@ export default function AboutPage() {
         <section>
           <h2 className="text-xl font-bold text-slate mb-3">Reviews I actually trust</h2>
           <p>
-            The people I actually listen to and like:{' '}
+            The places I actually listen to and like:{' '}
             <a href="https://www.youtube.com/channel/UCqYmOgADcUgcMmme-MtKfww" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">Jason Montreal</a>
             {' '}on YouTube.{' '}
             <a href="https://www.reddit.com/r/Kiteboarding/" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">r/kiteboarding on Reddit</a>
             , where random people post their honest takes and you can tell who actually rides
-            the gear.{' '}
+            the gear. And{' '}
             <a href="https://www.kiteforum.com/" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">Kiteforum</a>
             , which has been around forever and still has solid discussion if you dig through it.
-            And{' '}
-            <a href="https://www.youtube.com/@portraitpremium" target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline font-medium">Portrait Kite</a>
-            , which does really thoughtful breakdowns.
             That&apos;s the data source for a lot of what I build here.
           </p>
         </section>
@@ -57,7 +55,8 @@ export default function AboutPage() {
             budget, construction, bar pressure, flying style, and skill level. Skill level
             shifts what gets weighed heavier: beginners get more weight on relaunch and
             depower, while advanced riders can let canopy performance drive the ranking.
-            If you enter your weight, it also estimates kite size for your wind speed.
+            If you enter your weight, it also estimates kite size and 2- or 3-kite quivers
+            for your wind range.
           </p>
           <p className="mt-3">
             The fit percentage is a rough guide. Review counts and commercial labels sit
@@ -84,15 +83,19 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate mb-3">Things I want to add</h2>
+          <h2 className="text-xl font-bold text-slate mb-3">What I&apos;m working on</h2>
           <p>
-            Next I want to build a scraper that looks for used kites or good kite deals. Did you
-            know the margin on kites can be around 100% for shops, brokers and brands? Kiting is
-            an expensive hobby but there are good deals to be had, we just have to look for them.
+            The{' '}
+            <Link href="/deals" className="text-ocean hover:underline font-medium">
+              Used Deals finder
+            </Link>{' '}
+            is now live and checks used kite stock across six shops every day. Kiting is an
+            expensive hobby and retail margins are high, so I want to keep expanding that feed
+            to more shops and demo fleets.
           </p>
           <p className="mt-3">
-            More reviews would also help. If you have a good or bad experience with a kite,
-            add a review here.
+            More rider reviews would also help. If you have a good or bad experience with a kite,
+            leave a review on its page.
           </p>
         </section>
 

@@ -1,10 +1,10 @@
-# FindMyKite — Claude Code Handoff
+# FindMyKite - Agent Handoff
 
 ## What This Is
-A kite buying advisor at **findmykite.com**. Helps kitesurfers find the right kite through a style quiz, filtered browsing, and AI-generated reviews. Built with Next.js 15 (App Router), Tailwind CSS v3, TypeScript. Data is stored as per-kite JSON files in the repo (no DB, no CMS).
+An independent kite buying advisor at **findmykite.com**. Helps kitesurfers match kites to their riding style, wind range, and weight; browse and compare models; inspect labeled review summaries; plan 2- or 3-kite quivers; and find in-stock used kites. Built with Next.js 15 (App Router), Tailwind CSS v3, TypeScript. Data is stored as per-kite JSON files in the repo (no CMS).
 
 **Repo:** `teddyretz/kite-matcher`
-**Deploy:** `vercel --prod --yes` from repo root (auto-aliases to findmykite.com)
+**Deploy:** Vercel auto-deploys from `main` (auto-aliases to findmykite.com). Always open PRs from feature branches; never push directly to `main`.
 
 ---
 
@@ -15,9 +15,10 @@ A kite buying advisor at **findmykite.com**. Helps kitesurfers find the right ki
 | Framework | Next.js 15.5.28 (App Router) |
 | React | 19 |
 | Styling | Tailwind CSS 3.4.x |
-| Data | Per-kite JSON files in `data/kites/` (Zod-validated) |
-| LLM | `@anthropic-ai/sdk` — `claude-sonnet-4-6` for review synthesis |
+| Data | Per-kite JSON files in `data/kites/` + daily used-kite feed `data/deals.json` (Zod-validated) |
+| LLM | `@anthropic-ai/sdk` (`claude-sonnet-4-6`) for review synthesis |
 | User reviews | Neon Postgres (`user_reviews` table, via `/api/reviews`) |
+| CI | GitHub Actions (`.github/workflows/ci.yml` on PRs and `main`) |
 | Deploy | Vercel |
 
 ---
@@ -28,59 +29,56 @@ A kite buying advisor at **findmykite.com**. Helps kitesurfers find the right ki
 
 ```
 app/
-  layout.tsx              ← server root (html/body/font, metadataBase, default OG)
-  robots.ts               ← /robots.txt
-  sitemap.ts              ← /sitemap.xml (static routes + every kite slug)
-  (frontend)/             ← all public pages
-    layout.tsx            ← 'use client' nav layout, CompareProvider, CompareDrawer
-    page.tsx              ← homepage
-    kites/page.tsx        ← browse catalog (server wrapper → BrowseContent client)
-    kite/[slug]/page.tsx  ← detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product)
-    results/page.tsx      ← quiz results (server wrapper → ResultsContent client)
-    compare/page.tsx      ← comparison (server wrapper → CompareContent client)
+  layout.tsx              <- server root (html/body/font, metadataBase, default OG)
+  robots.ts               <- /robots.txt
+  sitemap.ts              <- /sitemap.xml (static routes + /deals + brands + every kite slug)
+  (frontend)/             <- all public pages
+    layout.tsx            <- 'use client' nav layout, CompareProvider, CompareDrawer
+    page.tsx              <- homepage (QuickKiteSearch + AdvisorMatcher)
+    kites/page.tsx        <- browse catalog (server wrapper -> BrowseContent client, supports ?q=)
+    kite/[slug]/page.tsx  <- detail (SSG via generateStaticParams + per-kite metadata + JSON-LD Product + quiver planner + used deals)
+    deals/page.tsx        <- used deals hub (server wrapper -> DealsContent client)
+    brand/[brand]/page.tsx<- brand index pages
+    results/page.tsx      <- advisor results (server wrapper -> ResultsContent client)
+    compare/page.tsx      <- side-by-side comparison (server wrapper -> CompareContent client)
     about/page.tsx
-    api/kites/route.ts    ← REST endpoint (used by CompareContext via fetch)
-    api/reviews/route.ts  ← GET/POST rider reviews (Neon; validated, honeypot, 3/hour per hashed IP)
+    not-found.tsx
+    api/kites/route.ts    <- REST endpoint (used by CompareContext via fetch)
+    api/reviews/route.ts  <- GET/POST rider reviews (Neon; validated, honeypot, 3/hour per hashed IP)
 ```
 
 ### Data Flow
-- **Source of truth:** `data/kites/<slug>.json` — one file per kite, 89 total.
-- **Validation:** `lib/schema.ts` — Zod `KiteSchema`. `npm run validate-kites` (also runs as `prebuild`) blocks the build on any malformed file.
-- **Server reads:** `lib/getKites.ts` reads + caches in module scope. SSG bakes the data into static HTML at build.
-- **Runtime reads:** `app/api/kites/route.ts` (used by `CompareContext`) reads from disk on demand. Files are bundled into the serverless function via `outputFileTracingIncludes` in `next.config.mjs`.
-- **Matching:** `lib/matcher.ts` — pure functions on `Kite[]`.
+- **Catalog source of truth:** `data/kites/<slug>.json` (89 active kites).
+- **Used deals feed:** `data/deals.json` populated daily by `.github/workflows/fetch-used-deals.yml` via `scripts/fetch-used-deals.ts` across 6 Shopify kite shops.
+- **Validation:** `lib/schema.ts` (Zod `KiteSchema`) and `lib/usedDeals.ts` (`UsedDealsFeedSchema`). `npm run validate-kites` (also runs as `prebuild`) blocks builds on any malformed file.
+- **Server reads:** `lib/getKites.ts` and `lib/getUsedDeals.ts` read and cache in module scope. SSG bakes data into static HTML at build.
+- **Runtime reads:** `app/api/kites/route.ts` reads from disk on demand (bundled via `outputFileTracingIncludes` in `next.config.mjs`).
+- **Matching & Sizing:** `lib/matcher.ts` contains pure functions on `Kite[]` (`getUnifiedMatches`, `recommendKiteSizeRange`, `estimateSizeWindRange`, `recommendQuiver`). **Strict invariant:** `lib/matcher.ts` must never import or depend on reviews, brand identity, retailers, or used deals (enforced by unit tests).
 
 ### Key Files
-- `lib/schema.ts` — Zod `KiteSchema`, single source of truth for the kite shape.
-- `lib/types.ts` — TypeScript `Kite` interface (kept in sync with the schema).
-- `lib/getKites.ts` — `getAllKites()`, `getKiteBySlug()`, `getActiveKites()`.
-- `lib/seo.ts` — `SITE_URL` + `kiteJsonLd()` for the Schema.org Product blob.
-- `scripts/process-reviews.ts` — synthesizes `structured_review` from YouTube transcripts via `claude-sonnet-4-6`; writes back to per-kite JSON.
-- `scripts/validate-kites.ts` — validates every kite file; exits non-zero on failure.
-- `data/kites.json` — legacy single-array file kept as a backup. Safe to delete once you're confident in the per-kite files.
+- `lib/schema.ts` / `lib/types.ts` - Zod `KiteSchema` and TypeScript `Kite` interface (kept in sync).
+- `lib/matcher.ts` - Unified 5-discipline matching engine, rider-weight sizing, and 2-/3-kite quiver planner.
+- `lib/reviewers.ts` - Source registry (`independent`, `owner`, `retailer`, `brand`, `unverified`) and independence tier helpers.
+- `lib/usedDeals.ts` / `lib/getUsedDeals.ts` - Pre-filtered second-hand marketplace links and daily shop feed loader.
+- `lib/kiteSearch.ts` - Client-side catalog search used by `QuickKiteSearch` and `/kites?q=`.
+- `scripts/process-reviews.ts` - Synthesizes `structured_review` + per-video `rating` and `summary` from YouTube transcripts via `claude-sonnet-4-6`. Strips em dashes and follows humanizer style rules.
+- `scripts/ingest-independent-reviews.ts` - Matches new YouTube videos from `data/review-sources.json` against the catalog and downloads VTT captions via `yt-dlp`. (Note: GitHub Actions IPs can be gated by YouTube bot checks; run locally on a residential IP when needed.)
+- `scripts/fetch-used-deals.ts` - Polls Shopify `/products.json` feeds from 6 shops and matches in-stock used kites to catalog slugs.
+- `scripts/validate-kites.ts` - Validates every kite JSON against `KiteSchema` and reviewer attribution rules.
+- `scripts/check-buy-links.ts` - Audits `buy_links` HTTP resolution across all kites.
+- `data/kites.json` - Legacy single-array backup. Never edit; edit `data/kites/<slug>.json` instead.
 
 ---
 
-## Data
-
-- **89 kites** across 13 brands: Duotone (17), Core (13), North (8), Ozone (8), Slingshot (8), Cabrinha (6), Eleveight (5), Flysurfer (5), Reedin (5), Airush (4), F-One (4), Harlem (4), Naish (2)
-- **Each kite is one file** at `data/kites/<slug>.json`. Editing or adding a kite = editing or creating one file. Validation enforces shape; `npm run validate-kites` runs in `prebuild` so a malformed file fails the deploy.
-- **Adding a kite:** copy any existing file as a template, change `slug` and the rest, drop an image at `public/kites/<slug>.jpg`, commit. The new kite is picked up automatically (no index file).
-
-### Key Data Rules (do not break these)
-- `style_spectrum`: Foil(0–20), Surf(21–40), Freestyle(41–60), Freeride(61–80), Big Air(81–100)
-- `wave_spectrum`: 0–100 secondary score for wave riding
-- `reviews`: always an array. Two entry types:
-  - `{ source: "youtube", reviewer, channel, video_id, excerpt, verdict, summary?, full_transcript? }`
-  - `{ source: "forum", platform, thread_url, thread_title, posted, kite_year_discussed, owner_count, excerpt, summary, approved_by }` — human-approved Reddit/Kiteforum owner threads, added with `npm run add-owner-report`. Shown as Owner Reports; never used in ratings. Candidates: `docs/owner-report-candidates.md`.
-- Every YouTube channel must be labeled in `lib/reviewers.ts` (independent / owner / retailer / brand / unverified). `structured_review.sources` must use those exact names, and brand sources can't feed a rating — `validate-kites` enforces all of this.
-- `structured_review`: optional — `{ rating, summary, pros[], cons[], best_for, not_for, rec_blurb, sources[] }`. Generated by `process-reviews.ts`.
-- YouTube `summary`: per-reviewer 2-3 sentence written take on the kite. Generated by `process-reviews.ts` alongside `structured_review` (one LLM call per kite produces both). Preferred for display; UI falls back to `excerpt` + `verdict` when missing.
-- All Duotone kites: `bar_type: "high-y"`
-- Aluula kites: `aluula: true` (Duotone D/LAB, Core Pace Pro/Air Pro, Eleveight XS Pro, Slingshot Code NXT)
-- Brainchild kites: Harlem (all 3), Reedin HyperModel 2025+2026, F-One Bandit Brainchild 2026
-- `full_transcript` is NEVER rendered in UI — only `excerpt` and `verdict`
-- `turning_speed` valid values: `slow | medium | medium-fast | fast | very-fast`
+## Data Rules (Do Not Break)
+- **Discipline model:** `discipline_scores: { freeride, big_air, wave, foil, freestyle }` (0 to 100), plus `canopy_shape`, `bar_pressure`, and `flying_style`.
+- **`reviews`:** Always an array. Two entry types:
+  - `{ source: "youtube", reviewer, channel, video_id, excerpt, verdict, summary?, rating?, full_transcript? }`
+  - `{ source: "forum", platform, thread_url, thread_title, posted, kite_year_discussed, owner_count, excerpt, summary, approved_by }` (shown as Owner Reports; never feeds ratings).
+- **Source attribution:** Every YouTube channel must be registered in `lib/reviewers.ts`. `structured_review.sources` must use exact registered names, and `brand` sources can never feed ratings (`validate-kites` enforces this).
+- **Construction flags:** Keep `aluula`, `brainchild`, and `teds_pick` intact. All Duotone kites use `bar_type: "high-y"`.
+- **Copy hygiene:** Zero em dashes (`—`) in public UI copy, metadata, or kite summaries/reviews (enforced by `tests/public-data.test.ts`). Follow `.agents/skills/humanizer/SKILL.md`.
+- **Never render `full_transcript` in UI.**
 
 ---
 
@@ -88,60 +86,39 @@ app/
 
 | Var | Required for | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | `npm run process-reviews` | `sk-ant-...` for `claude-sonnet-4-6` |
-| `NEXT_PUBLIC_SITE_URL` | optional | Canonical URL base. Defaults to `https://findmykite.com`. Override per environment for staging. |
-| `DATABASE_URL` | optional | Neon Postgres for rider reviews. Set by the Vercel Neon integration; the `user_reviews` table is created on first request. Without it the review form is hidden. |
-| `REVIEW_IP_SALT` | optional | Salt for the hashed IPs used to rate-limit review submissions |
+| `ANTHROPIC_API_KEY` | `npm run process-reviews` | `sk-ant-...` for `claude-sonnet-4-6` (stored in GitHub Actions Secrets for `review-synthesis.yml`) |
+| `NEXT_PUBLIC_SITE_URL` | optional | Canonical URL base. Defaults to `https://findmykite.com`. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | optional | Google Search Console verification meta tag |
+| `DATABASE_URL` | optional | Neon Postgres for rider reviews. Without it the review form is hidden. |
+| `REVIEW_IP_SALT` | optional | Salt for hashed IPs used to rate-limit review submissions |
 
-The frontend has no required env vars — it builds and runs from the JSON files alone.
+The frontend builds and runs from the JSON files alone with no required env vars.
 
 ---
 
-## Local Dev
+## Local Dev & Verification
 
 ```bash
-npm install
-npm run dev               # http://localhost:3000
-npm run validate-kites    # checks every kite file against KiteSchema
-npm run process-reviews   # synthesize structured_review for kites with YouTube transcripts
-npm run build             # full prod build (runs validate-kites first)
+npm ci
+npm run dev                        # http://localhost:3000
+npx tsc --noEmit                   # TypeScript check
+npm run lint                       # ESLint
+npm run validate-kites             # Zod + attribution check across all 89 kites
+npm test                           # Unit + persona + public-data + deals test suite
+npm run build                      # Full production build (runs validate-kites first)
+npm run fetch-used-deals           # Refresh data/deals.json from Shopify shops
+npm run ingest-independent-reviews # Fetch new YouTube transcripts locally
+npm run process-reviews            # Synthesize structured_review via Claude Sonnet 4.6
+npm run check-buy-links            # Audit buy_links HTTP status across catalog
 ```
-
----
-
-## What Needs Building (Priority Order)
-
-### Priority 1 — URL-state for filters (deferred from previous PRs)
-`KiteFilters` keeps state in `useState`, so refresh wipes selections and URLs aren't shareable. Refactor to read/write filter state via `useSearchParams` + `router.replace`. Affects `KiteFilters.tsx` and `ResultsContent.tsx`. Adds shareable filtered URLs and removes the brittle "initial values from quiz" workaround.
-
-### Priority 2 — Run process-reviews against the rest of the catalog
-24 kites have YouTube transcripts. `npm run process-reviews` writes `structured_review` for each. ~$0.55 on Sonnet 4.6. Use `--slug <slug>` to run on a single kite, `--dry-run` to preview, `--overwrite` to regenerate.
-
-### Priority 3 — Ingest more transcripts
-~55 kites have no source material at all. Add `scripts/ingest-review.ts` that takes a YouTube URL, pulls VTT via `yt-dlp`, and appends a `youtube` entry to the kite's JSON. Then `process-reviews.ts` can pick it up.
-
-### Priority 4 — Mobile polish
-Quiz flow at 375px, KiteCard layout, compare drawer.
-
-### Priority 5 — `/ask` RAG endpoint (future)
-Vector store of transcripts + text query UI.
-
----
-
-## Review Coverage (kites with YouTube transcripts)
-**Jason Montreal** (@jasonofmontreal): cabrinha-moto-x-2025, core-pace-pro-2025, duotone-evo-dlab-2026, duotone-evo-sls-2026, duotone-juice-dlab-2026, duotone-rebel-dlab-2026, f-one-bandit-brainchild-2026, f-one-trigger-2026, flysurfer-era-2025, flysurfer-sonic-5-2026, harlem-peak-2025, harlem-thrive-2025, north-orbit-2025, ozone-edge-vt-2026, ozone-reflex-v1-2026, ozone-vortex-ultra-x-v2-2026, reedin-hypermodel-2026, slingshot-code-nxt-2026, slingshot-code-v2-2025
-
-Before attaching a review, check the video's upload date and the exact model/version in its title against the kite's year and model (see `docs/data-audit-2026-10.md` for the misattributions this caused).
-
-**Kitemana** (@Kitemana): core-xr-pro-2-2026, core-pace-2026, naish-pivot-2025, naish-pivot-nvision-2026, reedin-supermodel-2026, reedin-mastermodel-2026, eleveight-rs-v10-2026, north-orbit-2026 (2nd), duotone-rebel-dlab-2026 (2nd), duotone-evo-dlab-2026 (2nd), harlem-peak-2025 (2nd), flysurfer-era-2025 (2nd)
-
-**Our Kite Life** (@OurKiteLife): flysurfer-soul-3-2026, flysurfer-sonic-v4-2025, flysurfer-stoke-3-2025
 
 ---
 
 ## Do Not
 - Render `full_transcript` in UI
-- Change `reviews` from array to object
-- Remove `aluula`, `brainchild`, `teds_pick` fields
-- Edit `data/kites.json` — it's a legacy backup. Edit `data/kites/<slug>.json` instead.
-- Deploy without `npm run build` passing first (the prebuild hook will catch malformed kite files)
+- Import commercial, retailer, used-deal, or review modules inside `lib/matcher.ts`
+- Change `reviews` from an array to an object
+- Remove `aluula`, `brainchild`, or `teds_pick` fields
+- Edit `data/kites.json` (legacy backup)
+- Introduce em dashes (`—`) in UI copy or kite data
+- Push directly to `main` or merge without passing `tsc`, `lint`, `validate-kites`, `test`, and `build`
