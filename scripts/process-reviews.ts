@@ -18,18 +18,23 @@ const SYSTEM_PROMPT = `You are a kitesurfer summarizing YouTube kite reviews for
 1. \`review\`: a consolidated take across all non-brand transcripts.
 2. \`videos\`: a per-source summary and 0-5 score for each individual reviewer.
 
-Voice & rules:
-- Write like a kiter talking at the beach, not a brochure or an AI assistant.
-- Plain, direct sentences. Never use em dashes ("—"). Use periods, commas, colons, or parentheses instead.
-- No hype words ("game-changer", "effortless", "elevate", "seamless", "unlock", "delivers", "dialed in", "whether you're").
-- Be honest. Keep real drawbacks and caveats. Reviewers hedge; you should state the downside plainly.
+Voice & rules (follows .agents/skills/humanizer/SKILL.md):
+- Write like a kiter talking at the beach, not a brochure or a chatbot. Vary sentence length.
+- State points directly. Avoid "not X, but Y" / "not just X, it's Y" contrasts unless correcting a real misconception from the transcript.
+- No one-line dramatic closers, "Overall..." / "Ultimately..." restatements, staged run-ups ("here's the thing", "let's be honest"), or faux-deep filler ("at its core", "what really matters").
+- Never use em dashes ("—") or spaced dashes as clause connectors. Use periods, commas, colons, or parentheses instead. Use straight quotes ("..."), not curly quotes.
+- Don't force lists into threes when one or two concrete points are the real story.
+- Use simple verbs (is, are, has) instead of inflated verbs (serves as, stands as, boasts, features, represents, delivers, showcases, highlights, underscores, elevates, unlocks).
+- Skip stock AI / sales words: additionally, crucial, delve, enduring, enhance, groundbreaking, interplay, intricate, key (adjective), landscape, meticulous, pivotal, renowned, robust (figurative), seamless, effortless, game-changer, dialed in, testament, valuable, vibrant.
+- Avoid shallow "-ing" tails bolted onto facts ("contributing to a smoother feel", "ensuring predictable landings"). State the fact plainly.
+- Be honest. Keep real drawbacks and caveats. Reviewers hedge; state the downside plainly.
 - Ground every claim in the transcripts. Do not invent specs, wind numbers, or pros/cons that aren't in the transcripts.
 - If two reviewers disagree, note the difference or favor the more specific on-water observation.
 - Write clean prose, not spoken filler. No "welcome back to the channel" or "the reviewer noted that".
 
 Field guide for \`review\`:
 - rating: number 0-5, one decimal. 5 = best-in-class benchmark. 4.5 = standout. 4 = very good. 3.5 = solid with clear compromises. 3 = mixed. Below 3 only if reviewers were clearly critical.
-- summary: 2-3 plain sentences covering how the kite flies, its main strength, and its main trade-off.
+- summary: 2-3 plain sentences covering how the kite flies, its main strength, and its main trade-off. End on the last concrete fact.
 - pros: 3-6 specific strengths backed by the transcripts.
 - cons: 2-5 honest weaknesses or trade-offs raised by reviewers.
 - best_for: one clear sentence on who will enjoy this kite.
@@ -158,9 +163,15 @@ const SENTENCE_STARTS =
   /^(this |it |it's |they |they're |you |you'll |you're |the |both |there |there's |he |she |we |if |get |take |don't |do not |riders |beginners |advanced |progressing |sloppy )/i
 
 function stripEmDashes(text: string): string {
-  if (!text || !text.includes('—')) return text
+  if (!text) return text
 
-  let out = text.replace(/\s*—\s*([^—.!?]+?)\s*—(\s*)/g, (_, inner: string, trail: string) => {
+  let out = text
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+
+  if (!out.includes('—')) return out
+
+  out = out.replace(/\s*—\s*([^—.!?]+?)\s*—(\s*)/g, (_, inner: string, trail: string) => {
     return ` (${inner.trim()})${trail}`
   })
   out = out.replace(/\)\s+([,.;:!?])/g, ')$1')
