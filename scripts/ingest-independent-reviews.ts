@@ -227,6 +227,8 @@ const VARIANT_QUALIFIERS: Array<{ key: string; patterns: string[] }> = [
   { key: 'ultra', patterns: [' ultra '] },
   { key: 'nvision', patterns: [' nvision '] },
   { key: 'brainchild', patterns: [' brainchild '] },
+  { key: 'litex', patterns: [' litex ', ' lite x '] },
+  { key: 'design_works', patterns: [' design works '] },
 ]
 
 const WEAK_SUFFIX_TOKENS = new Set(['apex', 'air', 'team', 'lightwind', 'design', 'designer'])
