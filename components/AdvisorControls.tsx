@@ -211,78 +211,82 @@ export default function AdvisorControls({
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Slider
-          minValue={10}
-          maxValue={35}
-          step={1}
-          value={windKnots}
-          onChange={(val) => onChange({ windKnots: Array.isArray(val) ? val[0] : val })}
-          className="w-full"
-        >
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <Label className="text-xs font-medium text-muted">Typical wind</Label>
-            <div className="flex items-center gap-2">
-              <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
-                {() => formatWind(windKnots)}
-              </Slider.Output>
-              <UnitPill
-                value={windUnit}
-                options={['kt', 'mph'] as const}
-                onChange={setWindUnit}
-                ariaLabel="Wind speed unit"
-              />
+        <div>
+          <Slider
+            minValue={10}
+            maxValue={35}
+            step={1}
+            value={windKnots}
+            onChange={(val) => onChange({ windKnots: Array.isArray(val) ? val[0] : val })}
+            className="w-full"
+          >
+            <div className="col-span-full mb-1 flex items-center justify-between gap-2">
+              <Label className="text-xs font-medium text-muted">Typical wind</Label>
+              <div className="flex items-center gap-2">
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                  {() => formatWind(windKnots)}
+                </Slider.Output>
+                <UnitPill
+                  value={windUnit}
+                  options={['kt', 'mph'] as const}
+                  onChange={setWindUnit}
+                  ariaLabel="Wind speed unit"
+                />
+              </div>
             </div>
-          </div>
-          <Slider.Track>
-            <Slider.Fill />
-            <Slider.Thumb />
-          </Slider.Track>
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider>
           <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
             <span>{formatWind(10)}</span>
             <span>{formatWind(35)}</span>
           </div>
-        </Slider>
+        </div>
 
-        <Slider
-          minValue={50}
-          maxValue={120}
-          step={1}
-          value={riderWeightKg ?? 80}
-          onChange={(val) => onChange({ riderWeightKg: Array.isArray(val) ? val[0] : val })}
-          className="w-full"
-        >
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <Label className="text-xs font-medium text-muted">Rider weight</Label>
-            <div className="flex items-center gap-1.5">
-              <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
-                {() => formatWeight(riderWeightKg)}
-              </Slider.Output>
-              {riderWeightKg !== null && (
-                <button
-                  type="button"
-                  onClick={() => onChange({ riderWeightKg: null })}
-                  className="text-[11px] font-medium text-muted hover:text-sand"
-                >
-                  Clear
-                </button>
-              )}
-              <UnitPill
-                value={weightUnit}
-                options={['kg', 'lbs'] as const}
-                onChange={setWeightUnit}
-                ariaLabel="Rider weight unit"
-              />
+        <div>
+          <Slider
+            minValue={50}
+            maxValue={120}
+            step={1}
+            value={riderWeightKg ?? 80}
+            onChange={(val) => onChange({ riderWeightKg: Array.isArray(val) ? val[0] : val })}
+            className="w-full"
+          >
+            <div className="col-span-full mb-1 flex items-center justify-between gap-2">
+              <Label className="text-xs font-medium text-muted">Rider weight</Label>
+              <div className="flex items-center gap-1.5">
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                  {() => formatWeight(riderWeightKg)}
+                </Slider.Output>
+                {riderWeightKg !== null && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ riderWeightKg: null })}
+                    className="text-[11px] font-medium text-muted hover:text-sand"
+                  >
+                    Clear
+                  </button>
+                )}
+                <UnitPill
+                  value={weightUnit}
+                  options={['kg', 'lbs'] as const}
+                  onChange={setWeightUnit}
+                  ariaLabel="Rider weight unit"
+                />
+              </div>
             </div>
-          </div>
-          <Slider.Track>
-            <Slider.Fill />
-            <Slider.Thumb />
-          </Slider.Track>
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider>
           <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
             <span>{weightUnit === 'kg' ? '50 kg' : `${Math.round(50 * KG_TO_LBS)} lbs`}</span>
             <span>{weightUnit === 'kg' ? '120 kg' : `${Math.round(120 * KG_TO_LBS)} lbs`}</span>
           </div>
-        </Slider>
+        </div>
       </div>
 
       {/* Advanced Tuning (Progressive Disclosure) */}
@@ -347,29 +351,29 @@ export default function AdvisorControls({
               options={FLYING_STYLES}
               onSelect={(next) => onChange({ flyingStyle: next })}
             />
-            <Slider
-              minValue={800}
-              maxValue={5000}
-              step={100}
-              value={budget}
-              onChange={(val) => onChange({ budget: Array.isArray(val) ? val[0] : val })}
-              className="w-full self-end"
-            >
-              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+            <div className="self-end">
+              <Slider
+                minValue={800}
+                maxValue={5000}
+                step={100}
+                value={budget}
+                onChange={(val) => onChange({ budget: Array.isArray(val) ? val[0] : val })}
+                className="w-full"
+              >
                 <Label className="text-xs font-medium text-muted">Max price</Label>
                 <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
                   {() => (budget >= 5000 ? 'No limit' : `$${budget.toLocaleString()}`)}
                 </Slider.Output>
-              </div>
-              <Slider.Track>
-                <Slider.Fill />
-                <Slider.Thumb />
-              </Slider.Track>
+                <Slider.Track>
+                  <Slider.Fill />
+                  <Slider.Thumb />
+                </Slider.Track>
+              </Slider>
               <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
                 <span>$800</span>
                 <span>$5,000+</span>
               </div>
-            </Slider>
+            </div>
           </div>
         </div>
       )}
