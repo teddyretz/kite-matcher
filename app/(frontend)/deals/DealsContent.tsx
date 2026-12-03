@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { track } from '@vercel/analytics/react';
 import { Button, Card, Chip, Input, Separator } from '@heroui/react';
 import type { BarType, DisciplineKey } from '@/lib/types';
 import type { UsedDeal } from '@/lib/usedDeals';
+import { useUrlSearchParams } from '@/lib/useUrlParams';
 
 export interface EnrichedUsedDeal extends UsedDeal {
   brand: string;
@@ -78,13 +78,12 @@ export default function DealsContent({
   updatedAt: string | null;
   sources: string[];
 }) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { searchParams, setSearchParams, clearSearchParams } = useUrlSearchParams();
   const [copied, setCopied] = useState(false);
 
   const query = searchParams.get('q') ?? '';
-  const rawDisc = searchParams.get('discipline') ?? 'all';
+  const kiteSlugFilter = searchParams.get('kite') ?? '';
+  const rawDisc = (searchParams.get('discipline') ?? 'all').replace(/-/g, '_');
   const discipline: DisciplineKey | 'all' = VALID_DISCIPLINES.has(rawDisc)
     ? (rawDisc as DisciplineKey)
     : 'all';
@@ -100,18 +99,17 @@ export default function DealsContent({
 
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
-      const next = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(updates)) {
-        if (!value || value === 'all' || (key === 'sort' && value === 'savings')) {
-          next.delete(key);
-        } else {
-          next.set(key, value);
+      setSearchParams((next) => {
+        for (const [key, value] of Object.entries(updates)) {
+          if (!value || value === 'all' || (key === 'sort' && value === 'savings')) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
         }
-      }
-      const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      });
     },
-    [searchParams, router, pathname],
+    [setSearchParams],
   );
 
   const copyFilterLink = async () => {
@@ -131,6 +129,7 @@ export default function DealsContent({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = deals.filter((d) => {
+      if (kiteSlugFilter && d.kite_slug !== kiteSlugFilter) return false;
       if (discipline !== 'all' && d.primaryDiscipline !== discipline) return false;
       if (!matchesSizeBucket(d.size_m, sizeBucket)) return false;
       if (brand !== 'all' && d.brand !== brand) return false;
@@ -154,7 +153,7 @@ export default function DealsContent({
       if (sort === 'price-high') return b.price - a.price;
       return (b.reviewRating ?? -1) - (a.reviewRating ?? -1) || a.price - b.price;
     });
-  }, [deals, query, discipline, sizeBucket, brand, shop, region, sort]);
+  }, [deals, query, kiteSlugFilter, discipline, sizeBucket, brand, shop, region, sort]);
 
   const updatedLabel = updatedAt
     ? new Date(updatedAt).toLocaleDateString('en-US', {
@@ -166,6 +165,7 @@ export default function DealsContent({
 
   const hasActiveFilters =
     query.trim() !== '' ||
+    kiteSlugFilter !== '' ||
     discipline !== 'all' ||
     sizeBucket !== 'all' ||
     brand !== 'all' ||
@@ -302,7 +302,7 @@ export default function DealsContent({
             <Button
               size="sm"
               variant="tertiary"
-              onPress={() => router.replace(pathname, { scroll: false })}
+              onPress={clearSearchParams}
               className="rounded-full text-xs"
             >
               Clear filters
@@ -394,14 +394,19 @@ export default function DealsContent({
                     href={deal.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() =>
+                    onClick={() => {
                       track('used_deal_clicked', {
                         slug: deal.kite_slug,
                         shop: deal.shop,
                         price: deal.price,
                         source: 'deals_page',
-                      })
-                    }
+                      });
+                      track('retailer_outbound_click', {
+                        kite_slug: deal.kite_slug,
+                        brand: deal.brand,
+                        source_page: 'deals',
+                      });
+                    }}
                     className="button button--sm button--primary flex-1 rounded-xl text-center font-semibold"
                   >
                     View at {deal.shop} →

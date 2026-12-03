@@ -12,6 +12,8 @@ const nextConfig = {
       { source: '/kite/north-orbit-pro-2026', destination: '/kite/north-orbit-2026', permanent: true },
       // Duplicate of flysurfer-era-2025, which is the Era 2.
       { source: '/kite/flysurfer-era-2-2026', destination: '/kite/flysurfer-era-2025', permanent: true },
+      // Alias /brands/:brand to canonical /brand/:brand hub pages.
+      { source: '/brands/:brand', destination: '/brand/:brand', permanent: true },
     ];
   },
 };

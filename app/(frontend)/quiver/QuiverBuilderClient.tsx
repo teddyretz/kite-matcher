@@ -2,12 +2,12 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { track } from '@vercel/analytics/react';
 import { Alert, Button, Card, Chip, Label, Separator, Slider, Surface } from '@heroui/react';
 import type { Kite } from '@/lib/types';
 import { analyzeMixedQuiver, type BoardType } from '@/lib/matcher';
 import type { UsedDeal } from '@/lib/usedDeals';
+import { useUrlSearchParams } from '@/lib/useUrlParams';
 
 interface QuiverSlotInput {
   slug: string;
@@ -89,9 +89,7 @@ export default function QuiverBuilderClient({
   kites: Kite[];
   usedDeals: UsedDeal[];
 }) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { searchParams, setSearchParams } = useUrlSearchParams();
   const [copied, setCopied] = useState(false);
 
   const bySlug = useMemo(() => new Map(kites.map((k) => [k.slug, k])), [kites]);
@@ -156,13 +154,15 @@ export default function QuiverBuilderClient({
 
   const syncUrl = useCallback(
     (nextItems: QuiverSlotInput[], nextWeight: number, nextBoard: BoardType) => {
-      const next = new URLSearchParams();
-      next.set('k', nextItems.map((i) => `${i.slug}:${i.sizeM}`).join(','));
-      if (nextWeight !== 80) next.set('w', String(nextWeight));
-      if (nextBoard !== 'twin-tip') next.set('b', nextBoard);
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+      setSearchParams((next) => {
+        next.set('k', nextItems.map((i) => `${i.slug}:${i.sizeM}`).join(','));
+        if (nextWeight !== 80) next.set('w', String(nextWeight));
+        else next.delete('w');
+        if (nextBoard !== 'twin-tip') next.set('b', nextBoard);
+        else next.delete('b');
+      });
     },
-    [pathname, router],
+    [setSearchParams],
   );
 
   const entries = useMemo(() => {

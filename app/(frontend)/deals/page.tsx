@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getAllKites } from '@/lib/getKites';
 import {
@@ -51,9 +50,5 @@ export default async function DealsPage() {
     })
     .filter((d): d is EnrichedUsedDeal => d !== null);
 
-  return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8">Loading used kite deals...</div>}>
-      <DealsContent deals={deals} updatedAt={updatedAt} sources={sources} />
-    </Suspense>
-  );
+  return <DealsContent deals={deals} updatedAt={updatedAt} sources={sources} />;
 }

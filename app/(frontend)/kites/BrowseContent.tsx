@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button, Card, Input, Tabs } from '@heroui/react';
 import type { DisciplineKey, Kite } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { applyFilters, filtersToRiderProfile, useFilters, type SortOption } from '@/lib/useFilters';
+import { useUrlSearchParams } from '@/lib/useUrlParams';
 import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
 import KiteFilters from '@/components/KiteFilters';
 
@@ -25,9 +25,7 @@ export default function BrowseContent({
   kites: Kite[];
   usedDealSummaries?: Record<string, KiteCardUsedDealSummary>;
 }) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { searchParams, setSearchParams } = useUrlSearchParams();
   const { filters, setFilters } = useFilters();
   const query = searchParams.get('q') ?? '';
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
@@ -36,13 +34,12 @@ export default function BrowseContent({
 
   const setQueryParam = useCallback(
     (value: string) => {
-      const next = new URLSearchParams(searchParams.toString());
-      if (value.trim()) next.set('q', value);
-      else next.delete('q');
-      const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      setSearchParams((next) => {
+        if (value.trim()) next.set('q', value);
+        else next.delete('q');
+      });
     },
-    [searchParams, router, pathname],
+    [setSearchParams],
   );
 
   const hasActiveParams = searchParams.toString().length > 0;

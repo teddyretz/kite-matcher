@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAllKites, getKiteBySlug } from '@/lib/getKites';
 import { getUsedDealsForSlug, getUsedDealSummaryBySlug } from '@/lib/getUsedDeals';
-import { SITE_URL, kiteJsonLd, breadcrumbJsonLd, brandSlug } from '@/lib/seo';
+import { SITE_URL, kiteJsonLd, kiteFaqJsonLd, breadcrumbJsonLd, brandSlug } from '@/lib/seo';
 import KiteDetailClient from './KiteDetailClient';
 
 export async function generateStaticParams() {
@@ -65,8 +65,8 @@ export default async function KiteProfilePage({
   if (!kite) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-slate mb-4">Kite not found</h1>
-        <Link href="/kites" className="text-ocean hover:underline">Browse all kites</Link>
+        <h1 className="text-2xl font-bold text-foreground mb-4">Kite not found</h1>
+        <Link href="/kites" className="text-accent hover:underline">Browse all kites</Link>
       </div>
     );
   }
@@ -80,7 +80,8 @@ export default async function KiteProfilePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
-            kiteJsonLd(kite),
+            kiteJsonLd(kite, usedDealSummaries[kite.slug]),
+            kiteFaqJsonLd(kite),
             breadcrumbJsonLd([
               { name: 'Browse', url: `${SITE_URL}/kites` },
               { name: kite.brand, url: `${SITE_URL}/brand/${brandSlug(kite.brand)}` },
