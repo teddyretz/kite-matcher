@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { DisciplineKey, Kite } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { applyFilters, filtersToRiderProfile, useFilters, type SortOption } from '@/lib/useFilters';
-import KiteCard from '@/components/KiteCard';
+import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
 import KiteFilters from '@/components/KiteFilters';
 
 const DISCIPLINES: Array<{ value: DisciplineKey; label: string }> = [
@@ -17,12 +17,44 @@ const DISCIPLINES: Array<{ value: DisciplineKey; label: string }> = [
   { value: 'freestyle', label: 'Freestyle' },
 ];
 
-export default function BrowseContent({ kites }: { kites: Kite[] }) {
+export default function BrowseContent({
+  kites,
+  usedDealSummaries = {},
+}: {
+  kites: Kite[];
+  usedDealSummaries?: Record<string, KiteCardUsedDealSummary>;
+}) {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const { filters, setFilters } = useFilters();
-  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+  const query = searchParams.get('q') ?? '';
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [visibleCount, setVisibleCount] = useState(18);
+  const [copied, setCopied] = useState(false);
+
+  const setQueryParam = useCallback(
+    (value: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (value.trim()) next.set('q', value);
+      else next.delete('q');
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [searchParams, router, pathname],
+  );
+
+  const hasActiveParams = searchParams.toString().length > 0;
+
+  const copyFilteredLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable.
+    }
+  };
 
   const profile = useMemo(() => filtersToRiderProfile(filters), [filters]);
 
@@ -74,9 +106,18 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
             All {kites.length} active kites
           </h1>
         </div>
-        <p className="font-mono text-xs text-gray-500 tabular-nums">
-          {scoredAndSorted.length} shown
-        </p>
+        <div className="flex items-center gap-3 font-mono text-xs text-gray-500 tabular-nums">
+          <span>{scoredAndSorted.length} shown</span>
+          {hasActiveParams && (
+            <button
+              type="button"
+              onClick={copyFilteredLink}
+              className="border border-gray-200 bg-card px-2.5 py-1 text-[11px] font-semibold text-ocean hover:border-ocean"
+            >
+              {copied ? 'Link copied ✓' : 'Copy link'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Discipline quick-rank bar (unified matcher) */}
@@ -94,7 +135,7 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
                   type="button"
                   onClick={() => setFilters({ discipline: d.value, sort: 'match' })}
                   aria-pressed={active}
-                  className={`border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-8 border px-2.5 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'border-ocean bg-ocean text-white'
                       : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-400 hover:text-slate'
@@ -110,7 +151,7 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
               type="button"
               onClick={() => setViewMode('cards')}
               aria-pressed={viewMode === 'cards'}
-              className={`border px-2.5 py-1 font-semibold ${
+              className={`min-h-8 border px-2.5 py-1 font-semibold ${
                 viewMode === 'cards'
                   ? 'border-slate bg-slate text-white'
                   : 'border-gray-200 bg-surface text-gray-600'
@@ -122,7 +163,7 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
               type="button"
               onClick={() => setViewMode('table')}
               aria-pressed={viewMode === 'table'}
-              className={`border px-2.5 py-1 font-semibold ${
+              className={`min-h-8 border px-2.5 py-1 font-semibold ${
                 viewMode === 'table'
                   ? 'border-slate bg-slate text-white'
                   : 'border-gray-200 bg-surface text-gray-600'
@@ -140,7 +181,7 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
           type="search"
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value);
+            setQueryParam(e.target.value);
             setVisibleCount(18);
           }}
           placeholder="Filter by brand, model, year, or canopy shape…"
@@ -216,6 +257,7 @@ export default function BrowseContent({ kites }: { kites: Kite[] }) {
                   key={kite.id}
                   kite={kite}
                   matchScore={filters.sort === 'match' ? score : undefined}
+                  usedDealSummary={usedDealSummaries[kite.slug]}
                 />
               ))}
             </div>
