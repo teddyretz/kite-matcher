@@ -19,7 +19,7 @@ export const STYLE_ZONES: StyleZone[] = [
     discipline: 'foil',
     label: 'Foil',
     blurb:
-      'Light, drifty kites built for hydrofoiling — strong low-end pull, stable at the edge of the window, and easy to keep airborne in lulls.',
+      'Light, drifty kites built for hydrofoiling: strong low-end pull, stable at the edge of the window, and easy to keep airborne in lulls.',
   },
   {
     slug: 'surf',

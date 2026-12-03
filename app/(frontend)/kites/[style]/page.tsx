@@ -23,7 +23,7 @@ export async function generateMetadata({
   const kites = await getActiveKites();
   const count = kites.filter((k) => styleZoneForKite(k).slug === zone.slug).length;
   const year = new Date().getFullYear();
-  const title = `Best ${zone.label} Kites ${year} — ${count} Kites Ranked & Reviewed`;
+  const title = `Best ${zone.label} Kites ${year}: ${count} Kites Ranked & Reviewed`;
   const description = `${zone.blurb} Compare ${count} ${zone.label.toLowerCase()} kites with specs and source-labeled reviews.`;
   const url = `${SITE_URL}/kites/${zone.slug}`;
   return {

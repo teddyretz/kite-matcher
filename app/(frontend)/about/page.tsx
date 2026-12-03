@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'About — Why FindMyKite Exists',
+  title: 'About | Why FindMyKite Exists',
   description:
     'FindMyKite is an independent kite buying advisor: no sponsors, no paid placements, review summaries with every source labeled by who made it.',
   alternates: { canonical: `${SITE_URL}/about` },

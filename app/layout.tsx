@@ -20,11 +20,11 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "FindMyKite — Kite Specs, Sizing & Independent Reviews",
+    default: "FindMyKite | Kite Specs, Sizing & Independent Reviews",
     template: "%s | FindMyKite",
   },
   description:
-    "Match kites by discipline, bar system, wind range, and rider weight — with review sources labeled by commercial tie and zero sponsored rankings.",
+    "Match kites by discipline, bar system, wind range, and rider weight, with review sources labeled by commercial tie and zero sponsored rankings.",
   openGraph: {
     type: "website",
     siteName: "FindMyKite",
