@@ -64,7 +64,7 @@ export default function StructuredReview({
             <div className="border border-gray-200 bg-surface px-3 py-1.5">
               <span className="text-gray-500">Independent</span>{' '}
               <span className="font-mono font-bold tabular-nums text-slate">
-                {split.independentAvg !== null ? `${split.independentAvg.toFixed(1)}/5` : '—'}
+                {split.independentAvg !== null ? `${split.independentAvg.toFixed(1)}/5` : '-'}
               </span>
               {split.independentCount > 0 && (
                 <span className="ml-1 text-[11px] text-gray-400">({split.independentCount})</span>
@@ -73,7 +73,7 @@ export default function StructuredReview({
             <div className="border border-gray-200 bg-surface px-3 py-1.5">
               <span className="text-gray-500">Shop</span>{' '}
               <span className="font-mono font-bold tabular-nums text-slate">
-                {split.shopAvg !== null ? `${split.shopAvg.toFixed(1)}/5` : '—'}
+                {split.shopAvg !== null ? `${split.shopAvg.toFixed(1)}/5` : '-'}
               </span>
               {split.shopCount > 0 && (
                 <span className="ml-1 text-[11px] text-gray-400">({split.shopCount})</span>
@@ -162,7 +162,7 @@ export default function StructuredReview({
                         <SourceBadge type={type} note={meta?.note} />
                       </td>
                       <td className="px-3 py-2 font-mono tabular-nums text-slate whitespace-nowrap">
-                        {typeof video?.rating === 'number' ? `${video.rating.toFixed(1)}/5` : '—'}
+                        {typeof video?.rating === 'number' ? `${video.rating.toFixed(1)}/5` : '-'}
                       </td>
                       <td className="px-3 py-2 text-gray-600">
                         {meta?.note ?? 'Affiliation not yet confirmed.'}

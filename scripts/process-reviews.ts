@@ -15,22 +15,28 @@ const DATA_DIR = path.join(ROOT, 'data', 'kites')
 
 const SYSTEM_PROMPT = `You are a kitesurfer summarizing YouTube kite reviews for findmykite.com. Given one or more review transcripts for a single kite, return TWO outputs in one JSON response:
 
-1. \`review\` — a consolidated take across all non-brand transcripts.
-2. \`videos\` — a per-source summary and 0–5 score for each individual reviewer.
+1. \`review\`: a consolidated take across all non-brand transcripts.
+2. \`videos\`: a per-source summary and 0-5 score for each individual reviewer.
 
-Voice & rules:
-- Write like a kiter talking at the beach, not a brochure or an AI assistant.
-- Plain, direct sentences. No hype words ("game-changer", "effortless", "elevate", "seamless", "unlock", "delivers", "dialed in", "whether you're").
-- Be honest. Keep real drawbacks and caveats. Reviewers hedge; you should state the downside plainly.
+Voice & rules (follows .agents/skills/humanizer/SKILL.md):
+- Write like a kiter talking at the beach, not a brochure or a chatbot. Vary sentence length.
+- State points directly. Avoid "not X, but Y" / "not just X, it's Y" contrasts unless correcting a real misconception from the transcript.
+- No one-line dramatic closers, "Overall..." / "Ultimately..." restatements, staged run-ups ("here's the thing", "let's be honest"), or faux-deep filler ("at its core", "what really matters").
+- Never use em dashes ("—") or spaced dashes as clause connectors. Use periods, commas, colons, or parentheses instead. Use straight quotes ("..."), not curly quotes.
+- Don't force lists into threes when one or two concrete points are the real story.
+- Use simple verbs (is, are, has) instead of inflated verbs (serves as, stands as, boasts, features, represents, delivers, showcases, highlights, underscores, elevates, unlocks).
+- Skip stock AI / sales words: additionally, crucial, delve, enduring, enhance, groundbreaking, interplay, intricate, key (adjective), landscape, meticulous, pivotal, renowned, robust (figurative), seamless, effortless, game-changer, dialed in, testament, valuable, vibrant.
+- Avoid shallow "-ing" tails bolted onto facts ("contributing to a smoother feel", "ensuring predictable landings"). State the fact plainly.
+- Be honest. Keep real drawbacks and caveats. Reviewers hedge; state the downside plainly.
 - Ground every claim in the transcripts. Do not invent specs, wind numbers, or pros/cons that aren't in the transcripts.
 - If two reviewers disagree, note the difference or favor the more specific on-water observation.
 - Write clean prose, not spoken filler. No "welcome back to the channel" or "the reviewer noted that".
 
 Field guide for \`review\`:
-- rating: number 0–5, one decimal. 5 = best-in-class benchmark. 4.5 = standout. 4 = very good. 3.5 = solid with clear compromises. 3 = mixed. Below 3 only if reviewers were clearly critical.
-- summary: 2–3 plain sentences covering how the kite flies, its main strength, and its main trade-off.
-- pros: 3–6 specific strengths backed by the transcripts.
-- cons: 2–5 honest weaknesses or trade-offs raised by reviewers.
+- rating: number 0-5, one decimal. 5 = best-in-class benchmark. 4.5 = standout. 4 = very good. 3.5 = solid with clear compromises. 3 = mixed. Below 3 only if reviewers were clearly critical.
+- summary: 2-3 plain sentences covering how the kite flies, its main strength, and its main trade-off. End on the last concrete fact.
+- pros: 3-6 specific strengths backed by the transcripts.
+- cons: 2-5 honest weaknesses or trade-offs raised by reviewers.
 - best_for: one clear sentence on who will enjoy this kite.
 - not_for: one clear sentence on who should skip it.
 - rec_blurb: one short, specific sentence (max ~18 words) for card display.
@@ -38,8 +44,8 @@ Field guide for \`review\`:
 
 Field guide for each \`videos\` entry:
 - video_id: the EXACT video_id string from the source header ("[video_id: ...]").
-- rating: number 0–5, one decimal, reflecting how positively THIS reviewer rated or spoke about the kite.
-- summary: 2–3 plain sentences (max ~60 words) on what THIS reviewer said — main takeaway, what stood out, and what they criticized.`
+- rating: number 0-5, one decimal, reflecting how positively THIS reviewer rated or spoke about the kite.
+- summary: 2-3 plain sentences (max ~60 words) on what THIS reviewer said: main takeaway, what stood out, and what they criticized.`
 
 const SCHEMA = {
   type: 'object' as const,
@@ -150,6 +156,58 @@ function parseArgs(argv: string[]) {
   return args
 }
 
+const COMMA_STARTS =
+  /^(especially|even|particularly|specifically|mainly|mostly|including|like|such as|making|letting|giving|allowing|leaving|helping|resulting|meaning|contributing|noticeably|marginally|slightly|well|best|built|designed|aimed|ideal|great|solid|fast|light|smooth|predictable|softer|cleaner|more|less|very|pretty|quite|a |an |not |no |with |without |for |in |on |at |over |just |still |though|although|whereas|while|which|where|when|so |and |or |but |plus |up |down |as )/i
+
+const SENTENCE_STARTS =
+  /^(this |it |it's |they |they're |you |you'll |you're |the |both |there |there's |he |she |we |if |get |take |don't |do not |riders |beginners |advanced |progressing |sloppy )/i
+
+function stripEmDashes(text: string): string {
+  if (!text) return text
+
+  let out = text
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+
+  if (!out.includes('—')) return out
+
+  out = out.replace(/\s*—\s*([^—.!?]+?)\s*—(\s*)/g, (_, inner: string, trail: string) => {
+    return ` (${inner.trim()})${trail}`
+  })
+  out = out.replace(/\)\s+([,.;:!?])/g, ')$1')
+  out = out.replace(/\)\s+(which|but|though)\b/g, '), $1')
+
+  while (out.includes('—')) {
+    const idx = out.indexOf('—')
+    const before = out.slice(0, idx).replace(/\s+$/, '')
+    const after = out.slice(idx + 1).replace(/^\s+/, '')
+    if (!after) {
+      out = before
+      break
+    }
+    if (COMMA_STARTS.test(after)) {
+      out = `${before}, ${after}`
+    } else if (/[.!?]$/.test(after) && SENTENCE_STARTS.test(after) && /^[a-z]/.test(after)) {
+      out = `${before}. ${after[0].toUpperCase()}${after.slice(1)}`
+    } else {
+      out = `${before}: ${after}`
+    }
+  }
+  return out
+}
+
+function sanitizeReviewOutput(review: StructuredReview): StructuredReview {
+  return {
+    ...review,
+    summary: stripEmDashes(review.summary),
+    pros: review.pros.map(stripEmDashes),
+    cons: review.cons.map(stripEmDashes),
+    best_for: stripEmDashes(review.best_for),
+    not_for: stripEmDashes(review.not_for),
+    rec_blurb: stripEmDashes(review.rec_blurb),
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (!process.env.ANTHROPIC_API_KEY) {
@@ -175,7 +233,7 @@ async function main() {
 
   const batch = args.limit ? targets.slice(0, args.limit) : targets
   console.log(
-    `Found ${targets.length} kite(s) to process${args.limit ? ` (processing ${batch.length})` : ''}${args.dryRun ? ' — DRY RUN' : ''}`,
+    `Found ${targets.length} kite(s) to process${args.limit ? ` (processing ${batch.length})` : ''}${args.dryRun ? ' (DRY RUN)' : ''}`,
   )
 
   let ok = 0
@@ -187,9 +245,10 @@ async function main() {
         !!r.full_transcript &&
         reviewerForChannel(r.channel_url)?.type !== 'brand',
     )
-    console.log(`\n[${ok + failed + 1}/${batch.length}] ${kite.slug} — ${transcripts.length} transcript(s)`)
+    console.log(`\n[${ok + failed + 1}/${batch.length}] ${kite.slug}: ${transcripts.length} transcript(s)`)
     try {
-      const { review, videos } = await generateStructuredReview(client, kite, transcripts)
+      const { review: rawReview, videos } = await generateStructuredReview(client, kite, transcripts)
+      const review = sanitizeReviewOutput(rawReview)
       console.log(
         `  rating: ${review.rating} | pros: ${review.pros.length} | cons: ${review.cons.length} | sources: ${review.sources.join(', ')}`,
       )
@@ -203,7 +262,7 @@ async function main() {
           const v = videoById.get(r.video_id)
           if (!v) return r
           const clampedRating = Math.round(Math.max(0, Math.min(5, v.rating)) * 10) / 10
-          return { ...r, summary: v.summary, rating: clampedRating }
+          return { ...r, summary: stripEmDashes(v.summary), rating: clampedRating }
         })
         writeKite({ ...kite, structured_review: review, reviews: updatedReviews })
         console.log(`  ✓ written to data/kites/${kite.slug}.json`)

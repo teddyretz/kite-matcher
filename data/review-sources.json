@@ -11,7 +11,8 @@
       "Board Review",
       "Tier List",
       "First Session",
-      "First Impressions"
+      "First Impressions",
+      "First Look"
     ],
     "max_recent": 50
   },
@@ -31,7 +32,10 @@
       "Wing",
       "Parawing",
       "Vlog",
-      "Podcast"
+      "Podcast",
+      "One Year Later",
+      "First Impressions",
+      "First Look"
     ],
     "max_recent": 50
   },
@@ -50,7 +54,10 @@
       "Foil",
       "Wing",
       "Wetsuit",
-      "Short"
+      "Short",
+      "First Impressions",
+      "First Look",
+      "Vs."
     ],
     "max_recent": 60
   },
@@ -60,9 +67,7 @@
     "channel_url": "https://www.youtube.com/@MACkiteboarding",
     "commercial_tie": "shop-affiliated",
     "title_include": [
-      "Review",
-      "Kite",
-      "Brazilian Brothers"
+      "Review"
     ],
     "title_exclude": [
       "Wing",
@@ -73,7 +78,12 @@
       "Foil",
       "Wetsuit",
       "Podcast",
-      "Unboxing"
+      "Unboxing",
+      "First Impressions",
+      "First Look",
+      "Explained",
+      "Vs.",
+      "Design Works"
     ],
     "max_recent": 60
   },
@@ -83,7 +93,6 @@
     "channel_url": "https://www.youtube.com/@REALWatersports",
     "commercial_tie": "shop-affiliated",
     "title_include": [
-      "Kite",
       "Review"
     ],
     "title_exclude": [
@@ -95,7 +104,10 @@
       "Bar",
       "Harness",
       "Wetsuit",
-      "Podcast"
+      "Podcast",
+      "First Impressions",
+      "First Look",
+      "Vs."
     ],
     "max_recent": 60
   }

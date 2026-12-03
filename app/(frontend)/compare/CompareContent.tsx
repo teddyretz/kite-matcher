@@ -166,7 +166,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
         >
           <option value="">
             {slugs.length >= MAX_COMPARE
-              ? `Limit reached (${MAX_COMPARE} max) — remove one first`
+              ? `Limit reached (${MAX_COMPARE} max), remove one first`
               : 'Pick a kite to add…'}
           </option>
           {Object.entries(availableByBrand).map(([brand, list]) => (
@@ -233,7 +233,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
     { label: 'Freestyle', get: (k) => `${k.discipline_scores.freestyle}/100` },
     { label: 'Construction', get: (k) => (k.aluula ? 'Aluula' : k.brainchild ? 'Brainchild' : 'Dacron') },
     { label: 'Retail Price', get: (k) => `$${k.price_new.toLocaleString()}` },
-    { label: 'Review Score', get: (k) => (k.structured_review ? `${k.structured_review.rating.toFixed(1)}/5` : '—') },
+    { label: 'Review Score', get: (k) => (k.structured_review ? `${k.structured_review.rating.toFixed(1)}/5` : '-') },
   ];
 
   const rows = specRows.map((row) => {

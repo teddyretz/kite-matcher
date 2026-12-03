@@ -19,12 +19,12 @@ export async function generateMetadata({
   const kite = await getKiteBySlug(slug);
   if (!kite) {
     return {
-      title: 'Kite not found — FindMyKite',
+      title: 'Kite not found | FindMyKite',
       robots: { index: false },
     };
   }
 
-  const title = `${kite.brand} ${kite.model} ${kite.year} — Review, Specs & Where to Buy`;
+  const title = `${kite.brand} ${kite.model} ${kite.year}: Review, Specs & Where to Buy`;
   const description =
     kite.structured_review?.summary ?? kite.structured_review?.rec_blurb ?? kite.summary;
   const image = `${SITE_URL}/kites/${kite.slug}.jpg`;

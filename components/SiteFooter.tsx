@@ -54,7 +54,7 @@ export default function SiteFooter() {
             © {new Date().getFullYear()} findmykite.com
           </p>
           <p className="text-[11px] text-gray-400">
-            Retailer links go to external shops — confirm live pricing and size stock before buying.
+            Retailer links go to external shops. Confirm live pricing and size stock before buying.
           </p>
         </div>
       </div>
