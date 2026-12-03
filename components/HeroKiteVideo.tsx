@@ -54,7 +54,7 @@ export default function HeroKiteVideo() {
         muted
         playsInline
         preload="metadata"
-        aria-label="Kitesurfer boosting a big air jump with hang time and looping the kite to land"
+        aria-label="Kitesurfer boosting a big air jump at sunset over the ocean"
         className="h-full w-full object-cover object-center"
       />
 
