@@ -7,6 +7,7 @@ import { getUsedDealSummaryBySlug } from '@/lib/getUsedDeals';
 import { KITE_MATCHUPS, getMatchupBySlug } from '@/lib/matchups';
 import { SITE_URL, breadcrumbJsonLd, kiteListJsonLd } from '@/lib/seo';
 import { sourceIndependenceLabel, sourceIndependenceTier, sourceMixLabel } from '@/lib/reviewers';
+import { getKiteScorecard, SCORECARD_CATEGORIES } from '@/lib/scorecard';
 import type { DisciplineKey, Kite } from '@/lib/types';
 
 export const dynamicParams = false;
@@ -317,6 +318,90 @@ export default async function MatchupPage({
           </tbody>
         </table>
       </Card>
+
+      {/* Head-to-Head Multi-Category Scorecard */}
+      {(() => {
+        const scA = getKiteScorecard(a);
+        const scB = getKiteScorecard(b);
+        return (
+          <Card className="mb-8 p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">
+                  Multi-category scorecard (1-10 scale)
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  Modeled on Jason Montreal&apos;s Big Air categories plus all-round range and wave drift.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-[11px]">
+                <Chip
+                  size="sm"
+                  variant="soft"
+                  color={scA.source === 'jason-montreal' ? 'success' : scA.source === 'review-inferred' ? 'accent' : 'default'}
+                  className="rounded-full"
+                >
+                  {a.model}: {scA.sourceLabel}
+                </Chip>
+                <Chip
+                  size="sm"
+                  variant="soft"
+                  color={scB.source === 'jason-montreal' ? 'success' : scB.source === 'review-inferred' ? 'accent' : 'default'}
+                  className="rounded-full"
+                >
+                  {b.model}: {scB.sourceLabel}
+                </Chip>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {SCORECARD_CATEGORIES.map((cat) => {
+                const va = scA.scores[cat.key];
+                const vb = scB.scores[cat.key];
+                const aWins = va > vb + 0.15;
+                const bWins = vb > va + 0.15;
+                return (
+                  <div key={cat.key} className="grid items-center gap-2 sm:grid-cols-12">
+                    <div className="text-xs font-semibold text-foreground sm:col-span-3">
+                      {cat.label}
+                    </div>
+                    <div className="flex items-center gap-2 sm:col-span-4">
+                      <span
+                        className={`w-10 text-xs font-bold tabular-nums ${
+                          aWins ? 'text-accent' : 'text-foreground/85'
+                        }`}
+                      >
+                        {va.toFixed(1)}
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-tertiary">
+                        <div
+                          className="h-full rounded-full bg-accent"
+                          style={{ width: `${va * 10}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 sm:col-span-5">
+                      <span
+                        className={`w-10 text-xs font-bold tabular-nums ${
+                          bWins ? 'text-sand' : 'text-foreground/85'
+                        }`}
+                      >
+                        {vb.toFixed(1)}
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-tertiary">
+                        <div
+                          className="h-full rounded-full bg-sand"
+                          style={{ width: `${vb * 10}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        );
+      })()}
 
       {/* Review Verdicts Side-by-Side */}
       <section className="mb-8 grid gap-4 md:grid-cols-2">

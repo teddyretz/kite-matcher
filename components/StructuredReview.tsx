@@ -8,6 +8,8 @@ import {
   splitVideoRatings,
 } from '@/lib/reviewers';
 import SourceBadge from './SourceBadge';
+import CategoryScorecard from './CategoryScorecard';
+import type { ResolvedKiteScorecard } from '@/lib/scorecard';
 
 function Stars({ rating }: { rating: number }) {
   const full = Math.floor(rating);
@@ -44,9 +46,11 @@ type SourceVideo = {
 export default function StructuredReview({
   review,
   videos = [],
+  scorecard,
 }: {
   review: StructuredReviewType;
   videos?: SourceVideo[];
+  scorecard?: ResolvedKiteScorecard;
 }) {
   const split = splitVideoRatings(videos);
   const showSplit = split.independentAvg !== null || split.shopAvg !== null;
@@ -87,6 +91,8 @@ export default function StructuredReview({
       </div>
 
       <p className="leading-relaxed text-foreground/85">{review.summary}</p>
+
+      {scorecard && <CategoryScorecard scorecard={scorecard} />}
 
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>

@@ -49,6 +49,18 @@ const ForumReport = z.object({
 
 const ReviewEntry = z.discriminatedUnion('source', [YouTubeReview, ForumReport]);
 
+export const CategoryScoresSchema = z.object({
+  boosting: z.number().min(1).max(10),
+  hangtime: z.number().min(1).max(10),
+  looping: z.number().min(1).max(10),
+  confidence: z.number().min(1).max(10),
+  low_end: z.number().min(1).max(10),
+  freeride: z.number().min(1).max(10),
+  wave_drift: z.number().min(1).max(10),
+});
+
+export const ScorecardSourceSchema = z.enum(['jason-montreal', 'review-inferred']);
+
 const StructuredReview = z.object({
   rating: z.number().min(0).max(5),
   summary: z.string(),
@@ -58,6 +70,8 @@ const StructuredReview = z.object({
   not_for: z.string(),
   rec_blurb: z.string(),
   sources: z.array(z.string()),
+  category_scores: CategoryScoresSchema.optional(),
+  scorecard_source: ScorecardSourceSchema.optional(),
 });
 
 const BuyLink = z.object({

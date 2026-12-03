@@ -16,6 +16,19 @@ export interface DisciplineScores {
   freestyle: number;
 }
 
+export type CategoryScoreKey =
+  | 'boosting'
+  | 'hangtime'
+  | 'looping'
+  | 'confidence'
+  | 'low_end'
+  | 'freeride'
+  | 'wave_drift';
+
+export type CategoryScores = Record<CategoryScoreKey, number>;
+
+export type ScorecardSource = 'jason-montreal' | 'review-inferred' | 'spec-inferred';
+
 export interface StructuredReview {
   rating: number;
   summary: string;
@@ -25,6 +38,8 @@ export interface StructuredReview {
   not_for: string;
   rec_blurb: string;
   sources: string[];
+  category_scores?: CategoryScores;
+  scorecard_source?: 'jason-montreal' | 'review-inferred';
 }
 
 export type ReviewEntry =

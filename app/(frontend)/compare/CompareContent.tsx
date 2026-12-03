@@ -8,6 +8,7 @@ import type { DisciplineKey, Kite, SkillLevel } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
 import { KITE_MATCHUPS } from '@/lib/matchups';
 import { primaryDisciplineForKite } from '@/lib/seo';
+import { getKiteScorecard, SCORECARD_CATEGORIES } from '@/lib/scorecard';
 import { filtersToRiderProfile, useFilters } from '@/lib/useFilters';
 import { useUrlSearchParams } from '@/lib/useUrlParams';
 import type { KiteCardUsedDealSummary } from '@/components/KiteCard';
@@ -375,6 +376,11 @@ export default function CompareContent({
     { label: 'Freestyle', get: (k) => `${k.discipline_scores.freestyle}/100` },
     { label: 'Retail Price', get: (k) => `$${k.price_new.toLocaleString()}` },
     { label: 'Review Score', get: (k) => (k.structured_review ? `${k.structured_review.rating.toFixed(1)}/5` : '-') },
+    { label: 'Scorecard Source', get: (k) => getKiteScorecard(k).sourceLabel },
+    ...SCORECARD_CATEGORIES.map((cat) => ({
+      label: `${cat.label} (/10)`,
+      get: (k: Kite) => `${getKiteScorecard(k).scores[cat.key].toFixed(1)}/10`,
+    })),
   ];
 
   const rows = specRows.map((row) => {

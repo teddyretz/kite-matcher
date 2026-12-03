@@ -63,8 +63,8 @@
       "excerpt": "Steven Pel here with the new 2025 Drifter. We've given this a proper redesign this year. It now has the Apex treatment. It's got Ultra HT leading edge and struts. Really stiff airframe. If it's gusty, if it's really strong wind out there, your kite's not going to deform. It's going to handle those gusts and feel really solid and stable. Feather light bladders, too, just keep that weight down.",
       "verdict": "situation. Between Chile, Puerto Rico, back home in the Northeast, uh, Drifter's been super versatile going left, going right, offshore, onshore, sideshore wind. Uh, it really has handled everything I've thrown at it, and I've honestly been progressing faster than I ever had before once I started flying these drifters.",
       "summary": "Brand-side walkthrough from Steve Pelissier at Glide Charleston covering the Apex construction upgrades: stiffer airframe, lighter bladders, nylon bridles for self-rescue. He rides it across multiple locations and wind directions and reports strong versatility, though the presentation is promotional in tone.",
-      "full_transcript": "Steven Pel here with the new 2025 Drifter. We've given this a proper redesign this year. It now has the Apex treatment. It's got Ultra HT leading edge and struts. Really stiff airframe. If it's gusty, if it's really strong wind out there, your kite's not going to deform. It's going to handle those gusts and feel really solid and stable. Feather light bladders, too, just keep that weight down. Drifts really well. Incredible for kite foiling, too, with all those weight savings. So, one little design detail here. Most Apex kites have the SK99 upgraded bridles, but on a wave kite, you might be doing a self-rescue in the surf. So, these nylon bridles are going to be nicer on your hands if you have to grab onto your bridles in a self- rescue situation. Between Chile, Puerto Rico, back home in the Northeast, uh, Drifter's been super versatile going left, going right, offshore, onshore, sideshore wind. Uh, it really has handled everything I've thrown at it, and I've honestly been progressing faster than I ever had before once I started flying these drifters.",
-      "rating": 4.3
+      "rating": 4.3,
+      "full_transcript": "Steven Pel here with the new 2025 Drifter. We've given this a proper redesign this year. It now has the Apex treatment. It's got Ultra HT leading edge and struts. Really stiff airframe. If it's gusty, if it's really strong wind out there, your kite's not going to deform. It's going to handle those gusts and feel really solid and stable. Feather light bladders, too, just keep that weight down. Drifts really well. Incredible for kite foiling, too, with all those weight savings. So, one little design detail here. Most Apex kites have the SK99 upgraded bridles, but on a wave kite, you might be doing a self-rescue in the surf. So, these nylon bridles are going to be nicer on your hands if you have to grab onto your bridles in a self- rescue situation. Between Chile, Puerto Rico, back home in the Northeast, uh, Drifter's been super versatile going left, going right, offshore, onshore, sideshore wind. Uh, it really has handled everything I've thrown at it, and I've honestly been progressing faster than I ever had before once I started flying these drifters."
     }
   ],
   "structured_review": {
@@ -87,7 +87,17 @@
     "rec_blurb": "Stiff Apex build drifts well and pulls double duty on foil.",
     "sources": [
       "Glide Charleston"
-    ]
+    ],
+    "category_scores": {
+      "boosting": 4.7,
+      "hangtime": 4.4,
+      "looping": 6.7,
+      "confidence": 7.9,
+      "low_end": 5.8,
+      "freeride": 7.3,
+      "wave_drift": 8.9
+    },
+    "scorecard_source": "review-inferred"
   },
   "buy_links": {
     "new": [
