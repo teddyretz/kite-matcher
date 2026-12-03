@@ -318,12 +318,10 @@ export default function QuiverBuilderClient({
                 onChange={(v) => syncUrl(items, Array.isArray(v) ? v[0] : v, boardType)}
                 className="w-full"
               >
-                <div className="mb-1 flex justify-between text-xs">
-                  <Label className="text-muted">Rider weight</Label>
-                  <Slider.Output className="font-mono font-semibold tabular-nums text-accent">
-                    {() => `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`}
-                  </Slider.Output>
-                </div>
+                <Label className="text-xs text-muted">Rider weight</Label>
+                <Slider.Output className="font-mono text-xs font-semibold tabular-nums text-accent">
+                  {() => `${riderWeightKg} kg (${Math.round(riderWeightKg * 2.20462)} lb)`}
+                </Slider.Output>
                 <Slider.Track>
                   <Slider.Fill />
                   <Slider.Thumb />

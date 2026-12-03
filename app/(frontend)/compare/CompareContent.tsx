@@ -211,21 +211,19 @@ export default function CompareContent({
             onChange={(val) => setFilters({ windKnots: Array.isArray(val) ? val[0] : val })}
             className="w-full"
           >
-            <div className="mb-1.5 flex items-baseline justify-between">
-              <Label className="text-xs font-medium text-muted">Typical wind</Label>
-              <Slider.Output className="font-mono text-xs font-bold tabular-nums text-accent">
-                {() => `${filters.windKnots} kt`}
-              </Slider.Output>
-            </div>
+            <Label className="text-xs font-medium text-muted">Typical wind</Label>
+            <Slider.Output className="font-mono text-xs font-bold tabular-nums text-accent">
+              {() => `${filters.windKnots} kt`}
+            </Slider.Output>
             <Slider.Track>
               <Slider.Fill />
               <Slider.Thumb />
             </Slider.Track>
-            <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
-              <span>10 kt</span>
-              <span>35 kt</span>
-            </div>
           </Slider>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted">
+            <span>10 kt</span>
+            <span>35 kt</span>
+          </div>
         </div>
       </div>
 
@@ -460,17 +458,20 @@ export default function CompareContent({
         </Card>
       ) : (
         <>
-          <Card className="overflow-x-auto p-0">
-            <table className="w-full min-w-[540px] border-collapse">
-              <thead className="sticky top-16 z-20 bg-surface shadow-xs">
-                <tr className="border-b border-border bg-surface-secondary">
-                  <th className="sticky left-0 z-30 w-36 bg-surface-secondary p-3.5 text-left font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+          <Card className="overflow-x-auto p-0 md:overflow-clip">
+            <table className="w-full min-w-[540px] border-separate border-spacing-0">
+              <thead>
+                <tr>
+                  <th className="sticky left-0 z-30 w-36 border-b border-border bg-surface-secondary p-3.5 text-left font-mono text-[10px] font-semibold uppercase tracking-wider text-muted md:top-16">
                     Spec
                   </th>
                   {orderedKites.map(({ kite, score }) => {
                     const dealSummary = usedDealSummaries[kite.slug];
                     return (
-                      <th key={kite.id} className="border-l border-border p-3.5 text-center align-top">
+                      <th
+                        key={kite.id}
+                        className="z-20 border-b border-l border-border bg-surface-secondary p-3.5 text-center align-top md:sticky md:top-16"
+                      >
                         <div className="flex flex-col items-center gap-1.5">
                           <Link href={`/kite/${kite.slug}`} className="hover:text-accent">
                             <p className="text-sm font-bold text-foreground">{kite.model}</p>
@@ -523,24 +524,29 @@ export default function CompareContent({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
-                {visibleRows.map((row) => (
-                  <tr key={row.label} className={row.highlight ? 'bg-accent/5' : ''}>
-                    <td className="sticky left-0 z-10 bg-surface p-3 font-mono text-[11px] font-semibold text-muted">
-                      {row.label}
-                    </td>
-                    {row.values.map((val, i) => (
+              <tbody>
+                {visibleRows.map((row, rowIdx) => {
+                  const rowBorder = rowIdx < visibleRows.length - 1 ? 'border-b border-border' : '';
+                  return (
+                    <tr key={row.label} className={row.highlight ? 'bg-accent/5' : ''}>
                       <td
-                        key={i}
-                        className={`border-l border-border p-3 text-center font-mono text-xs tabular-nums capitalize ${
-                          row.highlight ? 'font-semibold text-foreground' : 'text-muted'
-                        }`}
+                        className={`sticky left-0 z-10 bg-surface p-3 font-mono text-[11px] font-semibold text-muted ${rowBorder}`}
                       >
-                        {val}
+                        {row.label}
                       </td>
-                    ))}
-                  </tr>
-                ))}
+                      {row.values.map((val, i) => (
+                        <td
+                          key={i}
+                          className={`border-l border-border p-3 text-center font-mono text-xs tabular-nums capitalize ${rowBorder} ${
+                            row.highlight ? 'font-semibold text-foreground' : 'text-muted'
+                          }`}
+                        >
+                          {val}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </Card>
