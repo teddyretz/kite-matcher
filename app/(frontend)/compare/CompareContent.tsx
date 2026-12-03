@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { track } from '@vercel/analytics';
 import type { DisciplineKey, Kite, SkillLevel } from '@/lib/types';
 import { displayFitScore, scoreKite } from '@/lib/matcher';
+import { KITE_MATCHUPS } from '@/lib/matchups';
 import { filtersToRiderProfile, useFilters } from '@/lib/useFilters';
 
 const MAX_COMPARE = 3;
@@ -183,17 +184,48 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
     </div>
   );
 
+  const PopularMatchups = (
+    <section className="mt-8 border-t border-gray-200 pt-6">
+      <h2 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+        Popular head-to-head comparisons ({KITE_MATCHUPS.length})
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {KITE_MATCHUPS.map((m) => {
+          const ka = bySlug.get(m.kiteA);
+          const kb = bySlug.get(m.kiteB);
+          if (!ka || !kb) return null;
+          return (
+            <Link
+              key={m.slug}
+              href={`/compare/${m.slug}`}
+              className="border border-gray-200 bg-card p-3.5 transition-colors hover:border-ocean"
+            >
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ocean">
+                {m.category}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate">
+                {ka.brand} {ka.model} vs {kb.brand} {kb.model}
+              </p>
+              <p className="mt-1 line-clamp-2 text-[11px] text-gray-500">{m.angle}</p>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+
   if (slugs.length === 0) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
         <h1 className="mb-5 text-2xl font-bold text-slate">Compare kites</h1>
         {Header}
         <div className="border border-gray-200 bg-card p-8 text-center">
-          <p className="mb-3 text-sm text-gray-500">Pick up to 3 kites above or add them from the index.</p>
+          <p className="mb-3 text-sm text-gray-500">Pick up to 3 kites above or start with a popular matchup below.</p>
           <Link href="/kites" className="text-sm font-semibold text-ocean hover:underline">
             Browse all kites →
           </Link>
         </div>
+        {PopularMatchups}
       </div>
     );
   }
@@ -209,6 +241,7 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
             Browse all kites →
           </Link>
         </div>
+        {PopularMatchups}
       </div>
     );
   }
@@ -317,6 +350,21 @@ export default function CompareContent({ allKites }: { allKites: Kite[] }) {
           </tbody>
         </table>
       </div>
+
+      {orderedKites.length >= 2 && (
+        <div className="mt-4 flex justify-end">
+          <Link
+            href={`/quiver?k=${orderedKites
+              .map(({ kite }, idx) => `${kite.slug}:${idx === 0 ? 12 : idx === 1 ? 9 : 7}`)
+              .join(',')}`}
+            className="border border-ocean bg-ocean-light px-3.5 py-2 text-xs font-semibold text-ocean hover:bg-ocean hover:text-white"
+          >
+            Test these kites in Quiver Builder →
+          </Link>
+        </div>
+      )}
+
+      {PopularMatchups}
     </div>
   );
 }

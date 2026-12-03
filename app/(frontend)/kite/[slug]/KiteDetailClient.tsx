@@ -9,10 +9,11 @@ import { getRelatedKites, recommendKiteSizeRange, recommendQuiver, type BoardTyp
 import { retailerSearchUrls } from '@/lib/retailers';
 import { usedMarketplaceLinks, type UsedDeal } from '@/lib/usedDeals';
 import { brandSlug } from '@/lib/seo';
+import { getMatchupsForKite } from '@/lib/matchups';
 import StructuredReview from '@/components/StructuredReview';
 import YouTubeReviews from '@/components/YouTubeReviews';
 import OwnerReports from '@/components/OwnerReports';
-import KiteCard from '@/components/KiteCard';
+import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
 import UserReviews from '@/components/UserReviews';
 import { normalizeBuyLink } from '@/lib/buyLinks';
 import {
@@ -44,12 +45,16 @@ export default function KiteDetailClient({
   kite,
   allKites,
   usedDeals = [],
+  usedDealSummaries = {},
 }: {
   kite: Kite;
   allKites: Kite[];
   usedDeals?: UsedDeal[];
+  usedDealSummaries?: Record<string, KiteCardUsedDealSummary>;
 }) {
   const related = getRelatedKites(kite, allKites, 3);
+  const matchups = useMemo(() => getMatchupsForKite(kite.slug), [kite.slug]);
+  const bySlug = useMemo(() => new Map(allKites.map((k) => [k.slug, k])), [allKites]);
   const youtubeReviews = (kite.reviews ?? []).filter(
     (r): r is Extract<ReviewEntry, { source: 'youtube' }> => r.source === 'youtube',
   );
@@ -478,6 +483,15 @@ export default function KiteDetailClient({
                 </div>
               </div>
             )}
+
+            <div className="pt-1 text-right">
+              <Link
+                href={`/quiver?k=${kite.slug}:${sizeRec.minSize}`}
+                className="text-[11px] font-semibold text-ocean hover:underline"
+              >
+                Mix with another model in Quiver Builder →
+              </Link>
+            </div>
           </div>
         </section>
       </div>
@@ -769,6 +783,37 @@ export default function KiteDetailClient({
         </div>
       </div>
 
+      {/* Head-to-head comparisons */}
+      {matchups.length > 0 && (
+        <div className="mb-8">
+          <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
+            Head-to-head comparisons
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {matchups.map((m) => {
+              const otherSlug = m.kiteA === kite.slug ? m.kiteB : m.kiteA;
+              const other = bySlug.get(otherSlug);
+              if (!other) return null;
+              return (
+                <Link
+                  key={m.slug}
+                  href={`/compare/${m.slug}`}
+                  className="border border-gray-200 bg-card p-3.5 transition-colors hover:border-ocean"
+                >
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ocean">
+                    {m.category}
+                  </p>
+                  <p className="mt-1 text-xs font-bold text-slate">
+                    {kite.brand} {kite.model} vs {other.brand} {other.model}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] text-gray-500">{m.angle}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Related Kites */}
       <div>
         <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-slate">
@@ -776,7 +821,11 @@ export default function KiteDetailClient({
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {related.map((k) => (
-            <KiteCard key={k.id} kite={k} />
+            <KiteCard
+              key={k.id}
+              kite={k}
+              usedDealSummary={usedDealSummaries[k.slug]}
+            />
           ))}
         </div>
       </div>
