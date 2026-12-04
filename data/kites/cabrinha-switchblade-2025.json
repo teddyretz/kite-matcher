@@ -63,8 +63,8 @@
       "excerpt": "Anthony with kiteboarding St Petersburg and today will be my first day trying the 2025 cabrina switchblade this is the first year that the switchblade has been Incorporated the Apex Material in the into the Leading Edge can't wait to try this one out let's find it about 15 knots right now not super super windy but wind",
       "verdict": "ons I really like this vers version of the uh 12 M 2025 switchblade it's uh feels very light but predictable and smooth I can feel where the kite is in the sky great for unhooking uh great for hooked in it's a nice balance of it [Applause] all I'm hey hey [Music] hey hey hey hey hey hey he iy hey hey hey hey hey I shff",
       "summary": "Anthony got his first session on the 2025 12m Switchblade in around 15 knots. He came away impressed by how light and predictable it felt, noting it works well both hooked in and unhooked. The session was short and conditions were light, so it's a first impression rather than a full assessment.",
-      "full_transcript": "Anthony with kiteboarding St Petersburg and today will be my first day trying the 2025 cabrina switchblade this is the first year that the switchblade has been Incorporated the Apex Material in the into the Leading Edge can't wait to try this one out let's find it about 15 knots right now not super super windy but windy enough get a bar yep said [Music] look how shiny that Leading Edge is I look at hey hey hey hey hey hey [Music] iy hey hey hey hey hey hey hey hey I that was my first backside three in a year it's my ACL injury yeah so my first impressions I really like this vers version of the uh 12 M 2025 switchblade it's uh feels very light but predictable and smooth I can feel where the kite is in the sky great for unhooking uh great for hooked in it's a nice balance of it [Applause] all I'm hey hey [Music] hey hey hey hey hey hey he iy hey hey hey hey hey I shff",
-      "rating": 4
+      "rating": 4,
+      "full_transcript": "Anthony with kiteboarding St Petersburg and today will be my first day trying the 2025 cabrina switchblade this is the first year that the switchblade has been Incorporated the Apex Material in the into the Leading Edge can't wait to try this one out let's find it about 15 knots right now not super super windy but windy enough get a bar yep said [Music] look how shiny that Leading Edge is I look at hey hey hey hey hey hey [Music] iy hey hey hey hey hey hey hey hey I that was my first backside three in a year it's my ACL injury yeah so my first impressions I really like this vers version of the uh 12 M 2025 switchblade it's uh feels very light but predictable and smooth I can feel where the kite is in the sky great for unhooking uh great for hooked in it's a nice balance of it [Applause] all I'm hey hey [Music] hey hey hey hey hey hey he iy hey hey hey hey hey I shff"
     }
   ],
   "structured_review": {
@@ -86,7 +86,17 @@
     "rec_blurb": "Light, predictable, and balanced. The Switchblade's 2025 update holds up on the water.",
     "sources": [
       "Kiteboarding St Petersburg"
-    ]
+    ],
+    "category_scores": {
+      "boosting": 7.9,
+      "hangtime": 7.6,
+      "looping": 7.3,
+      "confidence": 8,
+      "low_end": 6.3,
+      "freeride": 8,
+      "wave_drift": 3.5
+    },
+    "scorecard_source": "review-inferred"
   },
   "buy_links": {
     "new": [

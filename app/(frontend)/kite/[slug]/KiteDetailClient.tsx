@@ -12,6 +12,8 @@ import { usedMarketplaceLinks, type UsedDeal } from '@/lib/usedDeals';
 import { brandSlug } from '@/lib/seo';
 import { getMatchupsForKite } from '@/lib/matchups';
 import StructuredReview from '@/components/StructuredReview';
+import CategoryScorecard from '@/components/CategoryScorecard';
+import { getKiteScorecard } from '@/lib/scorecard';
 import YouTubeReviews from '@/components/YouTubeReviews';
 import OwnerReports from '@/components/OwnerReports';
 import KiteCard, { type KiteCardUsedDealSummary } from '@/components/KiteCard';
@@ -517,37 +519,49 @@ export default function KiteDetailClient({
         </div>
       </Card>
 
-      {/* Review Summary */}
-      {kite.structured_review ? (
-        <Card id="review-summary" className="mb-6 scroll-mt-20 p-5">
-          <div className="mb-1 flex flex-wrap items-center gap-2.5">
-            <h2 className="text-sm font-bold text-foreground">Review summary</h2>
-            <Chip
-              size="sm"
-              variant="soft"
-              color={
-                independenceTier === 'independent'
-                  ? 'success'
-                  : independenceTier === 'shop-only'
-                    ? 'warning'
-                    : 'accent'
-              }
-              className="rounded-full text-[11px] font-semibold"
-            >
-              {independenceLabel}
-            </Chip>
-          </div>
-          <p className="mb-5 text-xs text-muted">
-            Based on {evidenceLabel}. Brand videos never feed ratings.
-          </p>
-          <StructuredReview review={kite.structured_review} videos={youtubeReviews} />
-        </Card>
-      ) : (
-        <Card className="mb-6 p-5">
-          <h2 className="mb-2 text-sm font-bold text-foreground">Review summary</h2>
-          <p className="text-xs text-muted">No video reviews yet for this model year.</p>
-        </Card>
-      )}
+      {/* Review Summary & Multi-Category Scorecard */}
+      {(() => {
+        const scorecard = getKiteScorecard(kite);
+        return kite.structured_review ? (
+          <Card id="review-summary" className="mb-6 scroll-mt-20 p-5">
+            <div className="mb-1 flex flex-wrap items-center gap-2.5">
+              <h2 className="text-sm font-bold text-foreground">Review summary</h2>
+              <Chip
+                size="sm"
+                variant="soft"
+                color={
+                  independenceTier === 'independent'
+                    ? 'success'
+                    : independenceTier === 'shop-only'
+                      ? 'warning'
+                      : 'accent'
+                }
+                className="rounded-full text-[11px] font-semibold"
+              >
+                {independenceLabel}
+              </Chip>
+            </div>
+            <p className="mb-5 text-xs text-muted">
+              Based on {evidenceLabel}. Brand videos never feed ratings.
+            </p>
+            <StructuredReview
+              review={kite.structured_review}
+              videos={youtubeReviews}
+              scorecard={scorecard}
+            />
+          </Card>
+        ) : (
+          <Card className="mb-6 space-y-4 p-5">
+            <div>
+              <h2 className="mb-1 text-sm font-bold text-foreground">Performance scorecard</h2>
+              <p className="text-xs text-muted">
+                No video reviews yet for this model year. Category scores below are estimated from kite geometry and physical specs.
+              </p>
+            </div>
+            <CategoryScorecard scorecard={scorecard} />
+          </Card>
+        );
+      })()}
 
       {/* Video Reviews */}
       {youtubeReviews.length > 0 && (

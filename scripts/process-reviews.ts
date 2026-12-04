@@ -33,7 +33,7 @@ Voice & rules (follows .agents/skills/humanizer/SKILL.md):
 - Write clean prose, not spoken filler. No "welcome back to the channel" or "the reviewer noted that".
 
 Field guide for \`review\`:
-- rating: number 0-5, one decimal. 5 = best-in-class benchmark. 4.5 = standout. 4 = very good. 3.5 = solid with clear compromises. 3 = mixed. Below 3 only if reviewers were clearly critical.
+- rating: number 0-5, one decimal. Use the full spread honestly (do not default to 4.2-4.3): 4.8-5.0 = class benchmark, 4.4-4.7 = standout, 3.9-4.3 = solid with trade-offs, 3.4-3.8 = mixed or niche, <=3.3 = clearly flawed.
 - summary: 2-3 plain sentences covering how the kite flies, its main strength, and its main trade-off. End on the last concrete fact.
 - pros: 3-6 specific strengths backed by the transcripts.
 - cons: 2-5 honest weaknesses or trade-offs raised by reviewers.
@@ -41,6 +41,15 @@ Field guide for \`review\`:
 - not_for: one clear sentence on who should skip it.
 - rec_blurb: one short, specific sentence (max ~18 words) for card display.
 - sources: exact reviewer NAMES that contributed (e.g. "Jason Montreal", "Kitemana", "MACkite"). Name only, no channel suffixes.
+- category_scores: 1.0-10.0 scores (one decimal) across 7 categories modeled on Jason Montreal's benchmark scale (where 9.5+ = class benchmark like Evo D/LAB boost or Code NXT confidence, 8.0-8.9 = strong, 6.5-7.9 = serviceable with compromises, <6.5 = weak fit for that use):
+  - boosting: vertical lift, peak height, takeoff sweet spot
+  - hangtime: float, glide, board-off time, landing softness
+  - looping: turn speed, yank control, catch reliability
+  - confidence: gust stability, predictability, progression ease
+  - low_end: light-wind grunt, upwind drive, usable wind window
+  - freeride: daily cruising comfort, depower feel, all-round versatility
+  - wave_drift: down-the-line drift, slack-line stability, surf turning
+- scorecard_source: "jason-montreal" if Jason Montreal is among the contributing sources, otherwise "review-inferred".
 
 Field guide for each \`videos\` entry:
 - video_id: the EXACT video_id string from the source header ("[video_id: ...]").
@@ -55,7 +64,18 @@ const SCHEMA = {
     review: {
       type: 'object' as const,
       additionalProperties: false,
-      required: ['rating', 'summary', 'pros', 'cons', 'best_for', 'not_for', 'rec_blurb', 'sources'],
+      required: [
+        'rating',
+        'summary',
+        'pros',
+        'cons',
+        'best_for',
+        'not_for',
+        'rec_blurb',
+        'sources',
+        'category_scores',
+        'scorecard_source',
+      ],
       properties: {
         rating: { type: 'number' as const },
         summary: { type: 'string' as const },
@@ -65,6 +85,32 @@ const SCHEMA = {
         not_for: { type: 'string' as const },
         rec_blurb: { type: 'string' as const },
         sources: { type: 'array' as const, items: { type: 'string' as const } },
+        scorecard_source: {
+          type: 'string' as const,
+          enum: ['jason-montreal', 'review-inferred'],
+        },
+        category_scores: {
+          type: 'object' as const,
+          additionalProperties: false,
+          required: [
+            'boosting',
+            'hangtime',
+            'looping',
+            'confidence',
+            'low_end',
+            'freeride',
+            'wave_drift',
+          ],
+          properties: {
+            boosting: { type: 'number' as const },
+            hangtime: { type: 'number' as const },
+            looping: { type: 'number' as const },
+            confidence: { type: 'number' as const },
+            low_end: { type: 'number' as const },
+            freeride: { type: 'number' as const },
+            wave_drift: { type: 'number' as const },
+          },
+        },
       },
     },
     videos: {
