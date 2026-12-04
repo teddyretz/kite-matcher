@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@heroui/react';
 import AdvisorMatcher from '@/components/AdvisorMatcher';
 import QuickKiteSearch from '@/components/QuickKiteSearch';
 import type { Kite } from '@/lib/types';
@@ -157,13 +156,6 @@ export default function HomepageParallaxHero({
     }
   };
 
-  const scrollToMatcher = () => {
-    matcherRef.current?.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  };
-
   return (
     <section ref={sectionRef} className="relative border-b border-border">
       {/* Sticky full-bleed sunset backdrop */}
@@ -236,49 +228,80 @@ export default function HomepageParallaxHero({
 
       {/* Foreground content flowing natively over the pinned sunset canvas */}
       <div className="relative z-10 -mt-[calc(100svh-4rem)]">
-        {/* Stage 1: Cinematic Opening */}
-        <div className="mx-auto flex min-h-[calc(100svh-7.5rem)] max-w-7xl flex-col justify-between px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-          <div className="max-w-xl">
-            <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[54px]">
-              Specs, sizing, and honest reviews without the shop spin.
-            </h1>
-
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
-              Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly
-              on kite geometry and specs. Reviews and shop links never touch the ranking.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button
-                variant="primary"
-                size="md"
-                onPress={scrollToMatcher}
-                className="rounded-full px-5 font-semibold shadow-lg"
-              >
-                Dial in your kite ↓
-              </Button>
-              <Link
-                href="/kites"
-                className="inline-flex h-10 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-950/70"
-              >
-                Browse {kites.length} kites →
-              </Link>
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-7 sm:px-6 sm:pb-20 sm:pt-9 lg:px-8">
+          {/* Compact Sunset Header + Slim Inline Search Pill */}
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[46px]">
+                Specs, sizing, and honest reviews
+              </h1>
+              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+                Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly
+                on kite geometry and specs. Reviews and shop links never touch the ranking.
+              </p>
             </div>
 
-            <div className="mt-2 [&_div.card]:bg-surface/92 [&_div.card]:shadow-2xl [&_div.card]:backdrop-blur-xl">
-              <QuickKiteSearch items={searchItems} />
+            <div className="w-full lg:w-auto">
+              <QuickKiteSearch items={searchItems} compact />
             </div>
           </div>
 
+          {/* Above-the-Fold Frosted Glass Kite Matcher */}
+          <div id="matcher" ref={matcherRef} className="mt-6 scroll-mt-20 sm:mt-7">
+            <AdvisorMatcher
+              kites={kites}
+              className="border border-white/15 bg-surface/90 shadow-2xl backdrop-blur-xl"
+            />
+          </div>
+
+          {/* Quick-access tool strip below matcher */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Link
+              href="/compare"
+              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Compare side by side →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Stack up to 3 kites with differences-only spec filtering.
+              </p>
+            </Link>
+            <Link
+              href="/quiver"
+              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Mixed quiver builder →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Check wind-range overlap and High-Y vs Low-V bar compatibility.
+              </p>
+            </Link>
+            <Link
+              href="/deals"
+              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Live used kite deals →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                In-stock secondhand inventory across 6 kite shops, zero ranking bias.
+              </p>
+            </Link>
+          </div>
+
           {/* Editorial hairline stats strip + icon-only playback toggle */}
-          <div className="mt-10 flex items-end justify-between gap-6 border-t border-white/15 pt-5">
+          <div className="mt-7 flex items-end justify-between gap-6 border-t border-white/15 pt-5">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-9">
-              <div className="flex flex-col">
+              <Link href="/kites" className="group flex flex-col">
                 <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
                   {kites.length}
                 </strong>
-                <span className="text-xs font-medium text-white/65">Active kites</span>
-              </div>
+                <span className="text-xs font-medium text-white/65 transition-colors group-hover:text-white">
+                  Active kites
+                </span>
+              </Link>
               <div className="h-7 w-px bg-white/15" aria-hidden="true" />
               <div className="flex flex-col">
                 <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
@@ -328,55 +351,6 @@ export default function HomepageParallaxHero({
                 )}
               </button>
             )}
-          </div>
-        </div>
-
-        {/* Stage 2: Rising Frosted Glass Matcher */}
-        <div
-          id="matcher"
-          ref={matcherRef}
-          className="scroll-mt-20 mx-auto max-w-5xl px-4 pb-16 pt-4 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8"
-        >
-          <AdvisorMatcher
-            kites={kites}
-            className="border border-border/80 bg-surface/92 shadow-2xl backdrop-blur-xl"
-          />
-
-          {/* Quick-access tool strip below matcher */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <Link
-              href="/compare"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Compare side by side →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Stack up to 3 kites with differences-only spec filtering.
-              </p>
-            </Link>
-            <Link
-              href="/quiver"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Mixed quiver builder →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Check wind-range overlap and High-Y vs Low-V bar compatibility.
-              </p>
-            </Link>
-            <Link
-              href="/deals"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Live used kite deals →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                In-stock secondhand inventory across 6 kite shops, zero ranking bias.
-              </p>
-            </Link>
           </div>
         </div>
       </div>
