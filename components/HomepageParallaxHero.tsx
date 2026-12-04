@@ -239,12 +239,7 @@ export default function HomepageParallaxHero({
         {/* Stage 1: Cinematic Opening */}
         <div className="mx-auto flex min-h-[calc(100svh-7.5rem)] max-w-7xl flex-col justify-between px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:px-8">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/45 px-3.5 py-1 text-xs font-semibold text-white/95 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
-              Independent kite index &amp; matcher
-            </span>
-
-            <h1 className="mt-4 text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[54px]">
+            <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[54px]">
               Specs, sizing, and honest reviews without the shop spin.
             </h1>
 
@@ -275,52 +270,61 @@ export default function HomepageParallaxHero({
             </div>
           </div>
 
-          {/* Compact frosted stats bar + playback toggle */}
-          <div className="mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <div className="inline-flex items-baseline gap-2 rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-2.5 backdrop-blur-md">
-              <strong className="font-mono text-lg font-bold tabular-nums text-white">
-                {kites.length}
-              </strong>
-              <span className="text-xs text-white/75">Active kites</span>
+          {/* Editorial hairline stats strip + icon-only playback toggle */}
+          <div className="mt-10 flex items-end justify-between gap-6 border-t border-white/15 pt-5">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-9">
+              <div className="flex flex-col">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                  {kites.length}
+                </strong>
+                <span className="text-xs font-medium text-white/65">Active kites</span>
+              </div>
+              <div className="h-7 w-px bg-white/15" aria-hidden="true" />
+              <div className="flex flex-col">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                  {brandCount}
+                </strong>
+                <span className="text-xs font-medium text-white/65">Brands</span>
+              </div>
+              <div className="h-7 w-px bg-white/15" aria-hidden="true" />
+              <Link href="/kites" className="group flex flex-col">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                  {reviewedCount}
+                </strong>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-300 transition-colors group-hover:text-sky-200">
+                  Reviewed
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-0.5"
+                  >
+                    →
+                  </span>
+                </span>
+              </Link>
             </div>
-            <div className="inline-flex items-baseline gap-2 rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-2.5 backdrop-blur-md">
-              <strong className="font-mono text-lg font-bold tabular-nums text-white">
-                {brandCount}
-              </strong>
-              <span className="text-xs text-white/75">Brands</span>
-            </div>
-            <Link
-              href="/kites"
-              className="inline-flex items-baseline gap-2 rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-2.5 backdrop-blur-md transition-colors hover:border-sky-400/60 hover:bg-slate-950/70"
-            >
-              <strong className="font-mono text-lg font-bold tabular-nums text-white">
-                {reviewedCount}
-              </strong>
-              <span className="text-xs text-sky-300">Reviewed →</span>
-            </Link>
 
             {videoSrc && !reducedMotion && (
               <button
                 type="button"
                 onClick={togglePlayback}
                 aria-label={isPlaying ? 'Pause background video' : 'Play background video'}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/45 px-3.5 py-2.5 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:bg-slate-950/75 hover:text-white sm:ml-auto"
+                title={isPlaying ? 'Pause background video' : 'Play background video'}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white/90 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-slate-950/75 hover:text-white"
               >
                 {isPlaying ? (
-                  <>
-                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="5" width="4" height="14" rx="1" />
-                      <rect x="14" y="5" width="4" height="14" rx="1" />
-                    </svg>
-                    Pause video
-                  </>
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </svg>
                 ) : (
-                  <>
-                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5.5v13l11-6.5-11-6.5z" />
-                    </svg>
-                    Play video
-                  </>
+                  <svg
+                    className="h-3.5 w-3.5 translate-x-[1px]"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                  </svg>
                 )}
               </button>
             )}
