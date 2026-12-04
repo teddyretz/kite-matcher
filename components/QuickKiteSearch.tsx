@@ -7,7 +7,13 @@ import { track } from '@vercel/analytics/react';
 import { Button, Card, Chip, Input, Surface } from '@heroui/react';
 import { searchKites, type KiteSearchItem } from '@/lib/kiteSearch';
 
-export default function QuickKiteSearch({ items }: { items: KiteSearchItem[] }) {
+export default function QuickKiteSearch({
+  items,
+  compact = false,
+}: {
+  items: KiteSearchItem[];
+  compact?: boolean;
+}) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -66,6 +72,153 @@ export default function QuickKiteSearch({ items }: { items: KiteSearchItem[] }) 
   };
 
   const showDropdown = open && query.trim().length > 0;
+
+  const dropdown = showDropdown ? (
+    <Surface
+      id="quick-kite-search-listbox"
+      role="listbox"
+      className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-border bg-overlay shadow-xl"
+    >
+      {results.length > 0 ? (
+        <>
+          <ul className="divide-y divide-separator">
+            {results.map((item, idx) => (
+              <li key={item.slug} role="option" aria-selected={idx === activeIndex}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => goToKite(item)}
+                  className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                    idx === activeIndex ? 'bg-accent-soft' : 'hover:bg-surface-secondary'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground">
+                      {item.brand} {item.model}
+                    </p>
+                    <p className="font-mono text-[11px] tabular-nums text-muted">
+                      {item.year}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    {item.rating !== null ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-bold tabular-nums text-foreground">
+                          {item.rating.toFixed(1)}/5
+                        </span>
+                        <span className="text-[11px] text-muted">({item.sourceCount})</span>
+                        {item.independenceLabel && (
+                          <Chip
+                            size="sm"
+                            variant="soft"
+                            color={
+                              item.independenceTier === 'independent'
+                                ? 'success'
+                                : item.independenceTier === 'shop-only'
+                                  ? 'warning'
+                                  : 'default'
+                            }
+                            className="hidden sm:inline-flex"
+                          >
+                            {item.independenceLabel}
+                          </Chip>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-muted">Specs &amp; rider reviews</span>
+                    )}
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {totalMatches > results.length && (
+            <Link
+              href={`/kites?q=${encodeURIComponent(query.trim())}`}
+              onClick={() => setOpen(false)}
+              className="block border-t border-separator bg-surface-secondary px-3.5 py-2.5 text-xs font-semibold text-accent hover:underline"
+            >
+              See all {totalMatches} matching kites →
+            </Link>
+          )}
+        </>
+      ) : (
+        <div className="p-3.5 text-xs text-muted">
+          No kites matching &ldquo;{query.trim()}&rdquo;.{' '}
+          <Link href="/kites" className="font-semibold text-accent hover:underline">
+            Browse all kites →
+          </Link>
+        </div>
+      )}
+    </Surface>
+  ) : null;
+
+  if (compact) {
+    return (
+      <div
+        ref={containerRef}
+        className="w-full lg:w-80 xl:w-96"
+        onBlur={(e) => {
+          if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
+            setOpen(false);
+          }
+        }}
+      >
+        <form onSubmit={handleSubmit} className="relative">
+          <div className="flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/55 px-3.5 py-2 backdrop-blur-md transition-colors focus-within:border-sky-400/70 focus-within:bg-slate-950/75">
+            <svg
+              className="h-4 w-4 shrink-0 text-white/60"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
+              />
+            </svg>
+            <input
+              id="quick-kite-search"
+              type="text"
+              role="combobox"
+              aria-label="Search a specific kite"
+              aria-expanded={showDropdown}
+              aria-controls="quick-kite-search-listbox"
+              aria-autocomplete="list"
+              autoComplete="off"
+              value={query}
+              onFocus={() => setOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(0);
+                setOpen(true);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder="Jump to a kite (Orbit, Evo, Bandit...)"
+              className="w-full bg-transparent text-xs text-white placeholder:text-white/60 focus:outline-none sm:text-sm"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear kite search"
+                onClick={() => {
+                  setQuery('');
+                  setActiveIndex(0);
+                }}
+                className="rounded-full px-1 text-sm text-white/65 hover:text-white"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          {dropdown}
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -126,87 +279,7 @@ export default function QuickKiteSearch({ items }: { items: KiteSearchItem[] }) 
             </Button>
           </div>
 
-          {showDropdown && (
-            <Surface
-              id="quick-kite-search-listbox"
-              role="listbox"
-              className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-border bg-overlay shadow-xl"
-            >
-              {results.length > 0 ? (
-                <>
-                  <ul className="divide-y divide-separator">
-                    {results.map((item, idx) => (
-                      <li key={item.slug} role="option" aria-selected={idx === activeIndex}>
-                        <button
-                          type="button"
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => goToKite(item)}
-                          className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
-                            idx === activeIndex ? 'bg-accent-soft' : 'hover:bg-surface-secondary'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-foreground">
-                              {item.brand} {item.model}
-                            </p>
-                            <p className="font-mono text-[11px] tabular-nums text-muted">
-                              {item.year}
-                            </p>
-                          </div>
-                          <div className="shrink-0 text-right">
-                            {item.rating !== null ? (
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-xs font-bold tabular-nums text-foreground">
-                                  {item.rating.toFixed(1)}/5
-                                </span>
-                                <span className="text-[11px] text-muted">
-                                  ({item.sourceCount})
-                                </span>
-                                {item.independenceLabel && (
-                                  <Chip
-                                    size="sm"
-                                    variant="soft"
-                                    color={
-                                      item.independenceTier === 'independent'
-                                        ? 'success'
-                                        : item.independenceTier === 'shop-only'
-                                          ? 'warning'
-                                          : 'default'
-                                    }
-                                    className="hidden sm:inline-flex"
-                                  >
-                                    {item.independenceLabel}
-                                  </Chip>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-[11px] text-muted">Specs &amp; rider reviews</span>
-                            )}
-                          </div>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  {totalMatches > results.length && (
-                    <Link
-                      href={`/kites?q=${encodeURIComponent(query.trim())}`}
-                      onClick={() => setOpen(false)}
-                      className="block border-t border-separator bg-surface-secondary px-3.5 py-2.5 text-xs font-semibold text-accent hover:underline"
-                    >
-                      See all {totalMatches} matching kites →
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <div className="p-3.5 text-xs text-muted">
-                  No kites matching &ldquo;{query.trim()}&rdquo;.{' '}
-                  <Link href="/kites" className="font-semibold text-accent hover:underline">
-                    Browse all kites →
-                  </Link>
-                </div>
-              )}
-            </Surface>
-          )}
+          {dropdown}
         </form>
 
         {popularReviewed.length > 0 && (
