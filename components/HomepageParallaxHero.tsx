@@ -98,7 +98,7 @@ export default function HomepageParallaxHero({
     }
   }, []);
 
-  // Native scroll-linked parallax: subtle zoom, blur, and dim veil as the glass Matcher rises
+  // Gentle scroll-linked parallax: light zoom and soft optical blur so sunset shines through liquid glass
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -113,13 +113,12 @@ export default function HomepageParallaxHero({
 
       const rect = section.getBoundingClientRect();
       const viewportH = Math.max(window.innerHeight, 1);
-      // Progress reaches 1.0 as the user scrolls roughly 75% of one viewport height into the matcher
       const scrolled = Math.max(0, -rect.top);
-      const progress = Math.min(1, scrolled / (viewportH * 0.78));
+      const progress = Math.min(1, scrolled / (viewportH * 0.9));
 
-      const scale = 1 + progress * 0.07;
-      const blurPx = progress * 9;
-      const veilOpacity = 0.08 + progress * 0.62;
+      const scale = 1 + progress * 0.05;
+      const blurPx = progress * 4.5;
+      const veilOpacity = 0.04 + progress * 0.24;
 
       wrap.style.transform = `scale(${scale.toFixed(4)})`;
       wrap.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
@@ -154,6 +153,14 @@ export default function HomepageParallaxHero({
       video.pause();
       setIsPlaying(false);
     }
+  };
+
+  const scrollToMatcher = () => {
+    if (!matcherRef.current) return;
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    matcherRef.current.scrollIntoView({ behavior, block: 'start' });
   };
 
   return (
@@ -201,21 +208,21 @@ export default function HomepageParallaxHero({
           )}
         </div>
 
-        {/* Directional readability scrim: keeps left typography crisp while letting the sunset + jump glow on the right */}
+        {/* Light directional readability scrim: keeps left typography legible while letting sunset & jump glow unobstructed */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/40 to-slate-950/15"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/65 via-slate-950/22 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/75"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/25 via-transparent to-slate-950/65"
         />
 
-        {/* Scroll-linked darkening veil */}
+        {/* Subtle scroll-linked veil that keeps sunset colors luminous behind the liquid glass */}
         <div
           ref={veilRef}
           aria-hidden="true"
-          style={{ opacity: 0.08 }}
+          style={{ opacity: 0.04 }}
           className="pointer-events-none absolute inset-0 bg-slate-950 will-change-[opacity]"
         />
 
@@ -228,93 +235,63 @@ export default function HomepageParallaxHero({
 
       {/* Foreground content flowing natively over the pinned sunset canvas */}
       <div className="relative z-10 -mt-[calc(100svh-4rem)]">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-7 sm:px-6 sm:pb-20 sm:pt-9 lg:px-8">
-          {/* Compact Sunset Header + Slim Inline Search Pill */}
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[46px]">
-                Specs, sizing, and honest reviews
-              </h1>
-              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-                Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly
-                on kite geometry and specs. Reviews and shop links never touch the ranking.
-              </p>
+        {/* Stage 1: Open full-viewport video showcase with left editorial copy & bottom hairline stats */}
+        <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-between px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8">
+          <div className="my-auto max-w-xl py-8">
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-[56px]">
+              Specs, sizing, and honest reviews
+            </h1>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+              Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly on
+              kite geometry and specs. Reviews and shop links never touch the ranking.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={scrollToMatcher}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg transition hover:bg-sky-50"
+              >
+                <span>Dial in your kite</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+              <Link
+                href="/kites"
+                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/25"
+              >
+                Browse all {kites.length} kites
+              </Link>
             </div>
 
-            <div className="w-full lg:w-auto">
+            <div className="mt-5 max-w-md">
               <QuickKiteSearch items={searchItems} compact />
             </div>
           </div>
 
-          {/* Above-the-Fold Frosted Glass Kite Matcher */}
-          <div id="matcher" ref={matcherRef} className="mt-6 scroll-mt-20 sm:mt-7">
-            <AdvisorMatcher
-              kites={kites}
-              className="border border-white/15 bg-surface/90 shadow-2xl backdrop-blur-xl"
-            />
-          </div>
-
-          {/* Quick-access tool strip below matcher */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <Link
-              href="/compare"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Compare side by side →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Stack up to 3 kites with differences-only spec filtering.
-              </p>
-            </Link>
-            <Link
-              href="/quiver"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Mixed quiver builder →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Check wind-range overlap and High-Y vs Low-V bar compatibility.
-              </p>
-            </Link>
-            <Link
-              href="/deals"
-              className="group rounded-2xl border border-border/80 bg-surface/90 p-4 shadow-lg backdrop-blur-xl transition-colors hover:border-accent"
-            >
-              <p className="text-xs font-bold text-foreground group-hover:text-accent">
-                Live used kite deals →
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                In-stock secondhand inventory across 6 kite shops, zero ranking bias.
-              </p>
-            </Link>
-          </div>
-
-          {/* Editorial hairline stats strip + icon-only playback toggle */}
-          <div className="mt-7 flex items-end justify-between gap-6 border-t border-white/15 pt-5">
+          {/* Editorial hairline stats strip + icon-only liquid-glass playback toggle */}
+          <div className="flex items-end justify-between gap-6 border-t border-white/20 pt-5">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-9">
               <Link href="/kites" className="group flex flex-col">
-                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white drop-shadow-sm sm:text-[26px]">
                   {kites.length}
                 </strong>
-                <span className="text-xs font-medium text-white/65 transition-colors group-hover:text-white">
+                <span className="text-xs font-medium text-white/75 transition-colors group-hover:text-white">
                   Active kites
                 </span>
               </Link>
-              <div className="h-7 w-px bg-white/15" aria-hidden="true" />
+              <div className="h-7 w-px bg-white/20" aria-hidden="true" />
               <div className="flex flex-col">
-                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white drop-shadow-sm sm:text-[26px]">
                   {brandCount}
                 </strong>
-                <span className="text-xs font-medium text-white/65">Brands</span>
+                <span className="text-xs font-medium text-white/75">Brands</span>
               </div>
-              <div className="h-7 w-px bg-white/15" aria-hidden="true" />
+              <div className="h-7 w-px bg-white/20" aria-hidden="true" />
               <Link href="/kites" className="group flex flex-col">
-                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-[26px]">
+                <strong className="text-2xl font-semibold tracking-tight tabular-nums text-white drop-shadow-sm sm:text-[26px]">
                   {reviewedCount}
                 </strong>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-300 transition-colors group-hover:text-sky-200">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-200 transition-colors group-hover:text-white">
                   Reviewed
                   <span
                     aria-hidden="true"
@@ -332,7 +309,7 @@ export default function HomepageParallaxHero({
                 onClick={togglePlayback}
                 aria-label={isPlaying ? 'Pause background video' : 'Play background video'}
                 title={isPlaying ? 'Pause background video' : 'Play background video'}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white/90 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-slate-950/75 hover:text-white"
+                className="liquid-glass-pill inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/25"
               >
                 {isPlaying ? (
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -351,6 +328,52 @@ export default function HomepageParallaxHero({
                 )}
               </button>
             )}
+          </div>
+        </div>
+
+        {/* Stage 2: Liquid-glass Kite Matcher gliding smoothly over the pinned sunset video */}
+        <div
+          id="matcher"
+          ref={matcherRef}
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-12 lg:px-8"
+        >
+          <AdvisorMatcher kites={kites} liquidGlass />
+
+          {/* Liquid-glass quick-access strip below matcher */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Link
+              href="/compare"
+              className="liquid-glass group rounded-2xl p-4 transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Compare side by side →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Stack up to 3 kites with differences-only spec filtering.
+              </p>
+            </Link>
+            <Link
+              href="/quiver"
+              className="liquid-glass group rounded-2xl p-4 transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Mixed quiver builder →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Check wind-range overlap and High-Y vs Low-V bar compatibility.
+              </p>
+            </Link>
+            <Link
+              href="/deals"
+              className="liquid-glass group rounded-2xl p-4 transition-colors hover:border-accent"
+            >
+              <p className="text-xs font-bold text-foreground group-hover:text-accent">
+                Live used kite deals →
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                In-stock secondhand inventory across 6 kite shops, zero ranking bias.
+              </p>
+            </Link>
           </div>
         </div>
       </div>

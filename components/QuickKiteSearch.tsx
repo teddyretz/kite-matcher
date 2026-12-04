@@ -157,7 +157,7 @@ export default function QuickKiteSearch({
     return (
       <div
         ref={containerRef}
-        className="w-full lg:w-80 xl:w-96"
+        className="w-full"
         onBlur={(e) => {
           if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
             setOpen(false);
@@ -165,9 +165,9 @@ export default function QuickKiteSearch({
         }}
       >
         <form onSubmit={handleSubmit} className="relative">
-          <div className="flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/55 px-3.5 py-2 backdrop-blur-md transition-colors focus-within:border-sky-400/70 focus-within:bg-slate-950/75">
+          <div className="liquid-glass-pill flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors focus-within:border-white/70 focus-within:bg-slate-950/45">
             <svg
-              className="h-4 w-4 shrink-0 text-white/60"
+              className="h-4 w-4 shrink-0 text-white/75"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -198,7 +198,7 @@ export default function QuickKiteSearch({
               }}
               onKeyDown={handleKeyDown}
               placeholder="Jump to a kite (Orbit, Evo, Bandit...)"
-              className="w-full bg-transparent text-xs text-white placeholder:text-white/60 focus:outline-none sm:text-sm"
+              className="w-full bg-transparent text-xs text-white placeholder:text-white/75 focus:outline-none sm:text-sm"
             />
             {query && (
               <button
