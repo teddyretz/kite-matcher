@@ -6,13 +6,13 @@
   "year": 2025,
   "image": "/kites/slingshot-ufo-v3-2025.jpg",
   "discipline_scores": {
-    "freeride": 52,
-    "big_air": 30,
-    "wave": 20,
-    "foil": 92,
-    "freestyle": 25
+    "freeride": 58,
+    "big_air": 25,
+    "wave": 86,
+    "foil": 98,
+    "freestyle": 20
   },
-  "canopy_shape": "foil",
+  "canopy_shape": "delta",
   "bar_pressure": "light",
   "flying_style": "active",
   "style_tags": [
@@ -26,7 +26,7 @@
     "advanced"
   ],
   "teds_pick": true,
-  "aspect_ratio": "high",
+  "aspect_ratio": "medium",
   "strut_count": 0,
   "bar_type": "low-v",
   "aluula": false,
@@ -38,14 +38,14 @@
   "wind_range_low": 6,
   "wind_range_high": 22,
   "sizes": [
+    3,
+    4,
     5,
     6,
     7,
+    8,
     9,
-    11,
-    13,
-    15,
-    17
+    11
   ],
   "price_new": 1225,
   "summary": "The Slingshot UFO V2 is a zero-strut ultralight LEI kite designed for foilboarding. Its strutless design packs down incredibly small and provides excellent low-end power for light wind foiling.",

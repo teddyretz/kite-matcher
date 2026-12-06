@@ -13,6 +13,7 @@ export type BoardType = 'twin-tip' | 'surfboard' | 'hydrofoil';
 export type BarPreference = 'any' | 'high-y' | 'low-v';
 export type BarPressurePreference = 'any' | BarPressure;
 export type FlyingStylePreference = 'any' | FlyingStyle;
+export type DisciplineSubFocus = 'all' | 'boosting' | 'looping' | 'wave_foil' | 'foil_boosting';
 
 export interface MatchConstraints {
   construction?: KiteConstruction;
@@ -22,6 +23,7 @@ export interface MatchConstraints {
 
 export interface RiderProfile extends MatchConstraints {
   discipline: DisciplineKey;
+  subFocus?: DisciplineSubFocus;
   secondaryDiscipline?: DisciplineKey;
   boardType?: BoardType;
   level: SkillLevel;
@@ -171,7 +173,7 @@ function closeness(actual: number, target: number): number {
  * brand, or commercial links.
  */
 export function recommendKiteSizeRange(
-  kite: Pick<Kite, 'sizes' | 'low_end_power' | 'canopy_shape'>,
+  kite: Pick<Kite, 'sizes' | 'low_end_power' | 'canopy_shape'> & { strut_count?: number },
   riderWeightKg: number,
   windKnots = 18,
   boardType: BoardType = 'twin-tip',
@@ -180,17 +182,17 @@ export function recommendKiteSizeRange(
   const safeWind = clamp(windKnots, 8, 45);
 
   const boardFactor =
-    boardType === 'hydrofoil' ? 0.72 : boardType === 'surfboard' ? 0.88 : 1.0;
+    boardType === 'hydrofoil' ? 0.56 : boardType === 'surfboard' ? 0.88 : 1.0;
 
   // Baseline: 75kg twin-tip rider in 18 knots rides a ~10m kite.
   let rawIdeal = (safeWeight / 75) * (18 / safeWind) * 10 * boardFactor;
 
-  // Adjust slightly for canopy efficiency / low-end pull.
-  if (kite.canopy_shape === 'foil') rawIdeal *= 0.92;
+  // Adjust for canopy efficiency / strutless lightwind pull.
+  if (kite.canopy_shape === 'foil' || kite.strut_count === 0) rawIdeal *= 0.9;
   if (kite.low_end_power >= 9) rawIdeal -= 0.5;
   else if (kite.low_end_power <= 5) rawIdeal += 0.5;
 
-  const idealSize = Math.max(4, Math.min(18, Math.round(rawIdeal * 2) / 2));
+  const idealSize = Math.max(3, Math.min(18, Math.round(rawIdeal * 2) / 2));
   const targetMin = Math.max(3, Math.floor(idealSize - 1));
   const targetMax = Math.min(19, Math.ceil(idealSize + 1));
 
@@ -205,7 +207,7 @@ export function recommendKiteSizeRange(
     note =
       minSize === maxSize
         ? `${minSize}m fits ${safeWeight} kg in ~${safeWind} kt (${boardType}).`
-        : `${minSize}–${maxSize}m covers ${safeWeight} kg in ~${safeWind} kt (${boardType}).`;
+        : `${minSize}-${maxSize}m covers ${safeWeight} kg in ~${safeWind} kt (${boardType}).`;
   } else if (kite.sizes.length > 0) {
     const sorted = [...kite.sizes].sort((a, b) => Math.abs(a - idealSize) - Math.abs(b - idealSize));
     const closest = sorted[0];
@@ -224,15 +226,15 @@ export function recommendKiteSizeRange(
  * rider weight, board type, and the kite's low-end / depower ratings.
  */
 export function estimateSizeWindRange(
-  kite: Pick<Kite, 'low_end_power' | 'depower_range' | 'canopy_shape'>,
+  kite: Pick<Kite, 'low_end_power' | 'depower_range' | 'canopy_shape'> & { strut_count?: number },
   sizeM: number,
   riderWeightKg: number,
   boardType: BoardType = 'twin-tip',
 ): QuiverKiteSlot {
   const safeWeight = clamp(riderWeightKg, 40, 140);
   const boardFactor =
-    boardType === 'hydrofoil' ? 0.72 : boardType === 'surfboard' ? 0.88 : 1.0;
-  const canopyFactor = kite.canopy_shape === 'foil' ? 0.92 : 1.0;
+    boardType === 'hydrofoil' ? 0.56 : boardType === 'surfboard' ? 0.88 : 1.0;
+  const canopyFactor = kite.canopy_shape === 'foil' || kite.strut_count === 0 ? 0.9 : 1.0;
   const powerBias = kite.low_end_power >= 9 ? 0.5 : kite.low_end_power <= 5 ? -0.5 : 0;
   const effectiveSize = Math.max(3, sizeM + powerBias);
 
@@ -393,26 +395,103 @@ export function filterByMatchConstraints(kites: Kite[], constraints: MatchConstr
   return kites.filter((kite) => kiteMatchesConstraints(kite, constraints));
 }
 
+function activeSubFocus(profile: RiderProfile): DisciplineSubFocus {
+  const f = profile.subFocus ?? 'all';
+  if (profile.discipline === 'big_air' && (f === 'boosting' || f === 'looping')) return f;
+  if (profile.discipline === 'foil' && (f === 'wave_foil' || f === 'foil_boosting')) return f;
+  return 'all';
+}
+
 function disciplineFit(kite: Kite, profile: RiderProfile): number {
+  const focus = activeSubFocus(profile);
   const primary = kite.discipline_scores[profile.discipline];
   let score = primary;
 
-  if (profile.secondaryDiscipline && profile.secondaryDiscipline !== profile.discipline) {
+  if (focus === 'wave_foil') {
+    // Wave/drift hydrofoiling blends dedicated foil performance with wave drift capability.
+    score = kite.discipline_scores.foil * 0.62 + kite.discipline_scores.wave * 0.38;
+  } else if (focus === 'foil_boosting') {
+    // Foil boosting blends hydrofoil performance with big-air lift & hangtime.
+    score = kite.discipline_scores.foil * 0.62 + kite.discipline_scores.big_air * 0.38;
+  } else if (profile.secondaryDiscipline && profile.secondaryDiscipline !== profile.discipline) {
     const secondary = kite.discipline_scores[profile.secondaryDiscipline];
     score = primary * 0.75 + secondary * 0.25;
   }
 
   // Board-type synergy nudges without overriding primary discipline.
-  if (profile.boardType === 'hydrofoil') {
-    score = score * 0.8 + kite.discipline_scores.foil * 0.2;
-  } else if (profile.boardType === 'surfboard') {
-    score = score * 0.8 + kite.discipline_scores.wave * 0.2;
+  if (focus === 'all') {
+    if (profile.boardType === 'hydrofoil') {
+      score = score * 0.8 + kite.discipline_scores.foil * 0.2;
+    } else if (profile.boardType === 'surfboard') {
+      score = score * 0.8 + kite.discipline_scores.wave * 0.2;
+    }
   }
 
   return clamp(score);
 }
 
 function canopyAndAspectFit(kite: Kite, profile: RiderProfile): number {
+  const focus = activeSubFocus(profile);
+
+  if (focus === 'boosting') {
+    // Pure boosting / hangtime favors high-AR 5-strut bow/hybrid stability and strong lift/depower.
+    const canopyMap: Record<CanopyShape, number> = {
+      bow: 100,
+      hybrid: 95,
+      delta: 88,
+      'open-c': 72,
+      foil: 80,
+      c: 45,
+    };
+    const strutScore = kite.strut_count === 5 ? 100 : kite.strut_count === 3 ? 78 : 55;
+    const aspectScore = closeness(ASPECT_VALUES[kite.aspect_ratio], 90);
+    const liftPower = clamp((kite.low_end_power + kite.depower_range) * 5.2);
+    return clamp(canopyMap[kite.canopy_shape] * 0.35 + strutScore * 0.3 + aspectScore * 0.2 + liftPower * 0.15);
+  }
+
+  if (focus === 'looping') {
+    // Big-air looping favors agile 3-strut & fast-recovering 5-strut frames with quick turning and Aluula/Brainchild snap.
+    const canopyMap: Record<CanopyShape, number> = {
+      delta: 96,
+      hybrid: 98,
+      'open-c': 94,
+      bow: 84,
+      c: 68,
+      foil: 30,
+    };
+    const strutScore = kite.strut_count === 3 ? 100 : kite.strut_count === 5 ? 84 : 45;
+    const aspectScore = closeness(ASPECT_VALUES[kite.aspect_ratio], 75);
+    const frameBonus = kite.aluula || kite.brainchild ? 100 : 80;
+    return clamp(canopyMap[kite.canopy_shape] * 0.35 + strutScore * 0.3 + aspectScore * 0.2 + frameBonus * 0.15);
+  }
+
+  if (focus === 'wave_foil') {
+    // Wave/drift foiling strongly favors ultra-lightweight strutless (0-strut LEI) and 1-strut inflatable drift wings.
+    const isRamAir = kite.canopy_shape === 'foil';
+    const strutDriftScore =
+      isRamAir
+        ? 45
+        : kite.strut_count === 0
+          ? 100
+          : kite.strut_count === 1
+            ? 90
+            : kite.strut_count === 3
+              ? 68
+              : 30;
+    const canopyScore = isRamAir ? 48 : CANOPY_DISCIPLINE_AFFINITY.wave[kite.canopy_shape];
+    const aspectScore = closeness(ASPECT_VALUES[kite.aspect_ratio], 50);
+    return clamp(strutDriftScore * 0.55 + canopyScore * 0.25 + aspectScore * 0.2);
+  }
+
+  if (focus === 'foil_boosting') {
+    // Foil boosting strongly favors high-AR / very-high-AR closed-cell ram-air foil kites for hangtime and glide.
+    const isRamAir = kite.canopy_shape === 'foil';
+    const canopyScore = isRamAir ? 100 : kite.strut_count === 5 ? 68 : 55;
+    const aspectScore = closeness(ASPECT_VALUES[kite.aspect_ratio], 98);
+    const lowEndScore = clamp(kite.low_end_power * 10);
+    return clamp(canopyScore * 0.5 + aspectScore * 0.35 + lowEndScore * 0.15);
+  }
+
   const canopyScore = CANOPY_DISCIPLINE_AFFINITY[profile.discipline][kite.canopy_shape];
 
   const targetAspect =
@@ -431,6 +510,7 @@ function canopyAndAspectFit(kite: Kite, profile: RiderProfile): number {
 }
 
 function feelFit(kite: Kite, profile: RiderProfile): number {
+  const focus = activeSubFocus(profile);
   const parts: number[] = [];
 
   if (profile.barPressure && profile.barPressure !== 'any') {
@@ -443,8 +523,8 @@ function feelFit(kite: Kite, profile: RiderProfile): number {
     parts.push(diff === 0 ? 100 : diff === 1 ? 65 : 25);
   }
 
-  // Turning speed alignment for the chosen discipline & rider level.
-  const targetTurning =
+  // Turning speed alignment for the chosen discipline, sub-focus & rider level.
+  let targetTurning =
     profile.level === 'beginner'
       ? 45
       : profile.discipline === 'wave'
@@ -454,6 +534,19 @@ function feelFit(kite: Kite, profile: RiderProfile): number {
           : profile.discipline === 'freestyle'
             ? 70
             : 65;
+
+  if (focus === 'boosting') {
+    // Pure boosters (XR, Rebel, Edge) don't need hyper-twitchy turning to send huge vertical boosts.
+    targetTurning = 65;
+  } else if (focus === 'looping') {
+    // Big-air looping demands fast or very-fast turning to catch the rider smoothly.
+    targetTurning = 92;
+  } else if (focus === 'wave_foil') {
+    targetTurning = 88;
+  } else if (focus === 'foil_boosting') {
+    // High-AR closed-cell foil kites fly sweeping arcs rather than snappy surf turns.
+    targetTurning = 48;
+  }
 
   parts.push(closeness(TURNING_VALUES[kite.turning_speed], targetTurning));
 
