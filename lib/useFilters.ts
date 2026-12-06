@@ -13,6 +13,7 @@ import type {
   BarPreference,
   BarPressurePreference,
   BoardType,
+  DisciplineSubFocus,
   FlyingStylePreference,
   KiteConstruction,
   RiderProfile,
@@ -27,6 +28,7 @@ export type { SkillLevel };
 
 export interface FilterValues {
   discipline: DisciplineKey;
+  subFocus: DisciplineSubFocus;
   boardType: BoardType;
   level: SkillLevel;
   windKnots: number;
@@ -47,6 +49,7 @@ export interface FilterValues {
 
 export const DEFAULT_FILTERS: FilterValues = {
   discipline: 'freeride',
+  subFocus: 'all',
   boardType: 'twin-tip',
   level: 'intermediate',
   windKnots: 18,
@@ -66,6 +69,7 @@ export const DEFAULT_FILTERS: FilterValues = {
 };
 
 const VALID_DISCIPLINE = new Set<DisciplineKey>(['freeride', 'big_air', 'wave', 'foil', 'freestyle']);
+const VALID_SUB_FOCUS = new Set<DisciplineSubFocus>(['all', 'boosting', 'looping', 'wave_foil', 'foil_boosting']);
 const VALID_BOARD = new Set<BoardType>(['twin-tip', 'surfboard', 'hydrofoil']);
 const VALID_LEVEL = new Set<SkillLevel>(['beginner', 'intermediate', 'advanced']);
 const VALID_PRESSURE = new Set<BarPressurePreference>(['any', 'light', 'medium', 'heavy']);
@@ -115,6 +119,7 @@ function parseFilters(params: URLSearchParams | ReadonlyURLSearchParamsLike): Fi
   const get = (key: string): string | null => params.get(key);
 
   const disciplineRaw = get('discipline')?.replace(/-/g, '_') ?? null;
+  const focusRaw = get('focus')?.replace(/-/g, '_') ?? null;
   const boardRaw = get('board');
   const levelRaw = get('level');
   const pressureRaw = get('pressure');
@@ -130,6 +135,10 @@ function parseFilters(params: URLSearchParams | ReadonlyURLSearchParamsLike): Fi
       disciplineRaw && VALID_DISCIPLINE.has(disciplineRaw as DisciplineKey)
         ? (disciplineRaw as DisciplineKey)
         : DEFAULT_FILTERS.discipline,
+    subFocus:
+      focusRaw && VALID_SUB_FOCUS.has(focusRaw as DisciplineSubFocus)
+        ? (focusRaw as DisciplineSubFocus)
+        : DEFAULT_FILTERS.subFocus,
     boardType:
       boardRaw && VALID_BOARD.has(boardRaw as BoardType)
         ? (boardRaw as BoardType)
@@ -179,6 +188,7 @@ export function filtersToRiderProfile(filters: FilterValues): RiderProfile {
     filters.barType === 'high-y' || filters.barType === 'low-v' ? filters.barType : 'any';
   return {
     discipline: filters.discipline,
+    subFocus: filters.subFocus,
     boardType: filters.boardType,
     level: filters.level,
     windKnots: filters.windKnots,
@@ -193,6 +203,7 @@ export function filtersToRiderProfile(filters: FilterValues): RiderProfile {
 
 const PARAM_KEY_MAP: Record<keyof FilterValues, string> = {
   discipline: 'discipline',
+  subFocus: 'focus',
   boardType: 'board',
   level: 'level',
   windKnots: 'wind',

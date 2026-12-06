@@ -6,11 +6,11 @@
   "year": 2025,
   "image": "/kites/flysurfer-sonic-v4-2025.jpg",
   "discipline_scores": {
-    "freeride": 52,
-    "big_air": 30,
-    "wave": 30,
-    "foil": 92,
-    "freestyle": 25
+    "freeride": 55,
+    "big_air": 84,
+    "wave": 22,
+    "foil": 96,
+    "freestyle": 22
   },
   "canopy_shape": "foil",
   "bar_pressure": "light",
@@ -32,7 +32,7 @@
   "aluula": false,
   "brainchild": false,
   "turning_speed": "slow",
-  "low_end_power": 10,
+  "low_end_power": 9,
   "depower_range": 9,
   "relaunch": "hard",
   "wind_range_low": 4,

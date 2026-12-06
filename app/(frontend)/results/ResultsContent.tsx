@@ -49,6 +49,7 @@ export default function ResultsContent({
   const handleControlChange = (updates: Partial<AdvisorControlValues>) => {
     setFilters({
       ...(updates.discipline !== undefined ? { discipline: updates.discipline } : {}),
+      ...(updates.subFocus !== undefined ? { subFocus: updates.subFocus } : {}),
       ...(updates.boardType !== undefined ? { boardType: updates.boardType } : {}),
       ...(updates.level !== undefined ? { level: updates.level } : {}),
       ...(updates.barType !== undefined ? { barType: updates.barType === 'any' ? '' : updates.barType } : {}),
@@ -83,8 +84,16 @@ export default function ResultsContent({
   const barPref: BarPreference =
     filters.barType === 'high-y' || filters.barType === 'low-v' ? filters.barType : 'any';
 
+  const focusLabel: Record<string, string> = {
+    boosting: 'Pure Boosting',
+    looping: 'Looping',
+    wave_foil: 'Wave / Drift',
+    foil_boosting: 'Foil Boosting',
+  };
+
   const summaryChips = [
     DISCIPLINE_LABEL[filters.discipline],
+    ...(filters.subFocus !== 'all' && focusLabel[filters.subFocus] ? [focusLabel[filters.subFocus]] : []),
     filters.boardType,
     filters.level,
     `${filters.windKnots} kt`,
@@ -145,6 +154,7 @@ export default function ResultsContent({
             <AdvisorControls
               compact
               discipline={filters.discipline}
+              subFocus={filters.subFocus}
               boardType={filters.boardType}
               level={filters.level}
               barType={barPref}

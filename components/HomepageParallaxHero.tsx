@@ -16,6 +16,7 @@ interface HomepageParallaxHeroProps {
 
 const MATCHER_QUERY_KEYS = [
   'discipline',
+  'focus',
   'board',
   'level',
   'wind',

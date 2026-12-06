@@ -383,3 +383,69 @@ test('persona 10: Brainchild construction big-air/freeride rider (80kg, big_air,
     assert.equal(k.brainchild, true, `${k.slug} must be Brainchild construction`);
   }
 });
+
+test('hydrofoil sizing calibration: 91kg (200lb) rider in 12kt on Slingshot UFO V3 covers 8m', () => {
+  const ufo = CATALOG.find((k) => k.slug === 'slingshot-ufo-v3-2025');
+  assert.ok(ufo, 'Slingshot UFO V3 must exist in catalog');
+  const rec = recommendKiteSizeRange(ufo, 91, 12, 'hydrofoil');
+  assert.ok(rec.matchingSizes.includes(8), `Expected 8m in UFO V3 range for 91kg/12kt, got ${rec.matchingSizes.join(',')}`);
+  assert.ok(rec.idealSize >= 7.5 && rec.idealSize <= 9, `Expected ideal ~8-8.5m, got ${rec.idealSize}`);
+});
+
+test('big air sub-focus separates pure 5-strut boosters from fast loopers', () => {
+  const boostingTop = getDiverseAdvisorShortlist(
+    getUnifiedMatches(CATALOG, {
+      discipline: 'big_air',
+      subFocus: 'boosting',
+      boardType: 'twin-tip',
+      level: 'advanced',
+      windKnots: 25,
+      riderWeightKg: 91,
+    }),
+    3,
+    1,
+  );
+  const loopingTop = getDiverseAdvisorShortlist(
+    getUnifiedMatches(CATALOG, {
+      discipline: 'big_air',
+      subFocus: 'looping',
+      boardType: 'twin-tip',
+      level: 'advanced',
+      windKnots: 25,
+      riderWeightKg: 91,
+    }),
+    3,
+    1,
+  );
+
+  assert.ok(
+    boostingTop.some((k) => k.slug.includes('xr') || k.slug.includes('rebel')),
+    `Expected pure boosters (XR/Rebel) in boosting Top 3, got ${boostingTop.map((k) => k.slug).join(', ')}`,
+  );
+  assert.ok(
+    loopingTop.some((k) => k.slug.includes('evo-dlab') || k.slug.includes('pace') || k.slug.includes('vortex')),
+    `Expected fast loopers (Evo D/LAB/Pace/Vortex) in looping Top 3, got ${loopingTop.map((k) => k.slug).join(', ')}`,
+  );
+});
+
+test('foil sub-focus puts Slingshot UFO #1 for wave/drift and Flysurfer Sonic #1 for foil boosting', () => {
+  const waveFoil = getUnifiedMatches(CATALOG, {
+    discipline: 'foil',
+    subFocus: 'wave_foil',
+    boardType: 'hydrofoil',
+    level: 'advanced',
+    windKnots: 12,
+    riderWeightKg: 91,
+  });
+  const foilBoost = getUnifiedMatches(CATALOG, {
+    discipline: 'foil',
+    subFocus: 'foil_boosting',
+    boardType: 'hydrofoil',
+    level: 'advanced',
+    windKnots: 12,
+    riderWeightKg: 91,
+  });
+
+  assert.equal(waveFoil[0]?.slug, 'slingshot-ufo-v3-2025', `Expected UFO V3 #1 for wave_foil, got ${waveFoil[0]?.slug}`);
+  assert.equal(foilBoost[0]?.slug, 'flysurfer-sonic-5-2026', `Expected Sonic 5 #1 for foil_boosting, got ${foilBoost[0]?.slug}`);
+});

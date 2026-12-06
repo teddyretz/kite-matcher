@@ -13,6 +13,7 @@ import {
   type BarPreference,
   type BarPressurePreference,
   type BoardType,
+  type DisciplineSubFocus,
   type FlyingStylePreference,
   type KiteConstruction,
 } from '@/lib/matcher';
@@ -21,6 +22,7 @@ import AdvisorControls, { type AdvisorControlValues } from '@/components/Advisor
 
 const INITIAL_VALUES: AdvisorControlValues = {
   discipline: 'freeride',
+  subFocus: 'all',
   boardType: 'twin-tip',
   level: 'intermediate',
   barType: 'any',
@@ -33,6 +35,7 @@ const INITIAL_VALUES: AdvisorControlValues = {
 };
 
 const VALID_DISCIPLINE = new Set<DisciplineKey>(['freeride', 'big_air', 'wave', 'foil', 'freestyle']);
+const VALID_SUB_FOCUS = new Set<DisciplineSubFocus>(['all', 'boosting', 'looping', 'wave_foil', 'foil_boosting']);
 const VALID_BOARD = new Set<BoardType>(['twin-tip', 'surfboard', 'hydrofoil']);
 const VALID_LEVEL = new Set<SkillLevel>(['beginner', 'intermediate', 'advanced']);
 const VALID_BAR = new Set<BarPreference>(['any', 'low-v', 'high-y']);
@@ -42,6 +45,7 @@ const VALID_FLYING = new Set<FlyingStylePreference>(['any', 'sheet-and-go', 'bal
 
 function parseMatcherParams(params: URLSearchParams): AdvisorControlValues {
   const discRaw = params.get('discipline')?.replace(/-/g, '_') ?? '';
+  const focusRaw = params.get('focus')?.replace(/-/g, '_') ?? '';
   const boardRaw = params.get('board') ?? '';
   const levelRaw = params.get('level') ?? '';
   const barRaw = params.get('bar') ?? params.get('barType') ?? '';
@@ -56,6 +60,9 @@ function parseMatcherParams(params: URLSearchParams): AdvisorControlValues {
     discipline: VALID_DISCIPLINE.has(discRaw as DisciplineKey)
       ? (discRaw as DisciplineKey)
       : INITIAL_VALUES.discipline,
+    subFocus: VALID_SUB_FOCUS.has(focusRaw as DisciplineSubFocus)
+      ? (focusRaw as DisciplineSubFocus)
+      : INITIAL_VALUES.subFocus,
     boardType: VALID_BOARD.has(boardRaw as BoardType)
       ? (boardRaw as BoardType)
       : INITIAL_VALUES.boardType,
@@ -111,6 +118,7 @@ export default function AdvisorMatcher({
     () =>
       getUnifiedMatches(kites, {
         discipline: values.discipline,
+        subFocus: values.subFocus,
         boardType: values.boardType,
         level: values.level,
         barType: values.barType,
@@ -131,6 +139,8 @@ export default function AdvisorMatcher({
     setSearchParams((next) => {
       if (nextValues.discipline !== INITIAL_VALUES.discipline) next.set('discipline', nextValues.discipline);
       else next.delete('discipline');
+      if (nextValues.subFocus !== INITIAL_VALUES.subFocus) next.set('focus', nextValues.subFocus);
+      else next.delete('focus');
       if (nextValues.boardType !== INITIAL_VALUES.boardType) next.set('board', nextValues.boardType);
       else next.delete('board');
       if (nextValues.level !== INITIAL_VALUES.level) next.set('level', nextValues.level);
@@ -154,6 +164,7 @@ export default function AdvisorMatcher({
 
     const nextMatches = getUnifiedMatches(kites, {
       discipline: nextValues.discipline,
+      subFocus: nextValues.subFocus,
       boardType: nextValues.boardType,
       level: nextValues.level,
       barType: nextValues.barType,
@@ -219,6 +230,7 @@ export default function AdvisorMatcher({
       wind: String(values.windKnots),
       sort: 'match',
     });
+    if (values.subFocus !== 'all') params.set('focus', values.subFocus);
     if (values.barType !== 'any') params.set('barType', values.barType);
     if (values.construction !== 'all') params.set('construction', values.construction);
     if (values.barPressure !== 'any') params.set('pressure', values.barPressure);

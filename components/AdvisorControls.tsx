@@ -7,12 +7,14 @@ import type {
   BarPreference,
   BarPressurePreference,
   BoardType,
+  DisciplineSubFocus,
   FlyingStylePreference,
   KiteConstruction,
 } from '@/lib/matcher';
 
 export interface AdvisorControlValues {
   discipline: DisciplineKey;
+  subFocus: DisciplineSubFocus;
   boardType: BoardType;
   level: SkillLevel;
   barType: BarPreference;
@@ -36,6 +38,18 @@ const DISCIPLINES: Array<{ value: DisciplineKey; label: string }> = [
   { value: 'wave', label: 'Wave' },
   { value: 'foil', label: 'Foil' },
   { value: 'freestyle', label: 'Freestyle' },
+];
+
+const BIG_AIR_FOCUS: Array<{ value: DisciplineSubFocus; label: string }> = [
+  { value: 'all', label: 'All-Around' },
+  { value: 'boosting', label: 'Pure Boosting' },
+  { value: 'looping', label: 'Looping' },
+];
+
+const FOIL_FOCUS: Array<{ value: DisciplineSubFocus; label: string }> = [
+  { value: 'all', label: 'Freeride / Lightwind' },
+  { value: 'wave_foil', label: 'Wave / Drift' },
+  { value: 'foil_boosting', label: 'Foil Boosting' },
 ];
 
 const BOARDS: Array<{ value: BoardType; label: string }> = [
@@ -153,6 +167,7 @@ function UnitPill<T extends string>({
 
 export default function AdvisorControls({
   discipline,
+  subFocus,
   boardType,
   level,
   barType,
@@ -191,17 +206,41 @@ export default function AdvisorControls({
 
   return (
     <div className="space-y-4">
-      {/* Primary Controls (Always Visible): Discipline, Skill Level, Typical Wind, Rider Weight */}
+      {/* Primary Controls (Always Visible): Discipline, Optional Focus, Skill Level, Typical Wind, Rider Weight */}
       <SegmentedGroup
         label="Discipline"
         value={discipline}
         options={DISCIPLINES}
         onSelect={(next) => {
           const nextBoard: BoardType =
-            next === 'foil' ? 'hydrofoil' : next === 'wave' ? 'surfboard' : boardType;
-          onChange({ discipline: next, boardType: nextBoard });
+            next === 'foil'
+              ? 'hydrofoil'
+              : next === 'wave'
+                ? 'surfboard'
+                : next === 'big_air' || next === 'freestyle'
+                  ? 'twin-tip'
+                  : boardType;
+          onChange({ discipline: next, subFocus: 'all', boardType: nextBoard });
         }}
       />
+
+      {discipline === 'big_air' && (
+        <SegmentedGroup
+          label="Big Air focus"
+          value={subFocus === 'boosting' || subFocus === 'looping' ? subFocus : 'all'}
+          options={BIG_AIR_FOCUS}
+          onSelect={(next) => onChange({ subFocus: next })}
+        />
+      )}
+
+      {discipline === 'foil' && (
+        <SegmentedGroup
+          label="Foil focus"
+          value={subFocus === 'wave_foil' || subFocus === 'foil_boosting' ? subFocus : 'all'}
+          options={FOIL_FOCUS}
+          onSelect={(next) => onChange({ subFocus: next, boardType: 'hydrofoil' })}
+        />
+      )}
 
       <SegmentedGroup
         label="Skill level"
