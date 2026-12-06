@@ -242,8 +242,7 @@ export default function HomepageParallaxHero({
               Specs, sizing, and honest reviews
             </h1>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
-              Pick your discipline, bar system, wind speed, and weight. Fit scores run strictly on
-              kite geometry and specs. Reviews and shop links never touch the ranking.
+              Independent kite reviews, matched to how you ride.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
