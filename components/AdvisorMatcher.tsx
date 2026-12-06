@@ -103,10 +103,12 @@ export default function AdvisorMatcher({
   kites,
   className = '',
   liquidGlass = false,
+  compact = false,
 }: {
   kites: Kite[];
   className?: string;
   liquidGlass?: boolean;
+  compact?: boolean;
 }) {
   const { searchParams, setSearchParams } = useUrlSearchParams();
   const [copied, setCopied] = useState(false);
@@ -240,17 +242,35 @@ export default function AdvisorMatcher({
     router.push(`/results?${params.toString()}`);
   };
 
+  const openCompareTop = () => {
+    if (topMatches.length < 2) return;
+    track('advisor_compare_top3_opened', {
+      discipline: values.discipline,
+      kite_count: topMatches.length,
+    });
+    const params = new URLSearchParams({
+      kites: topMatches.map((m) => m.slug).join(','),
+      discipline: values.discipline,
+      board: values.boardType,
+      level: values.level,
+      wind: String(values.windKnots),
+    });
+    if (values.subFocus !== 'all') params.set('focus', values.subFocus);
+    if (values.riderWeightKg !== null) params.set('weight', String(values.riderWeightKg));
+    router.push(`/compare?${params.toString()}`);
+  };
+
   const detailQuery = `?weight=${values.riderWeightKg ?? 80}&wind=${values.windKnots}`;
 
   const innerContent = (
     <>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div className={`${compact ? 'mb-3.5' : 'mb-5'} flex flex-wrap items-start justify-between gap-2.5`}>
         <div>
-          <Chip size="sm" variant="soft" color="accent" className="mb-1.5 rounded-full font-semibold">
+          <Chip size="sm" variant="soft" color="accent" className="mb-1 rounded-full font-semibold">
             Kite matcher
           </Chip>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Set up your riding profile
+          <h2 className={`${compact ? 'text-lg' : 'text-xl'} font-bold tracking-tight text-foreground`}>
+            Dial in your riding profile
           </h2>
         </div>
         <div className="flex items-center gap-2">
@@ -260,7 +280,7 @@ export default function AdvisorMatcher({
             onPress={copySetupLink}
             className="rounded-full text-xs font-semibold"
           >
-            {copied ? 'Copied ✓' : 'Copy setup link'}
+            {copied ? 'Copied ✓' : 'Copy link'}
           </Button>
           <div
             className={
@@ -269,7 +289,7 @@ export default function AdvisorMatcher({
                 : 'rounded-xl bg-surface-secondary px-3 py-1.5 text-right'
             }
           >
-            <p className="font-mono text-xl font-bold tabular-nums leading-none text-foreground">
+            <p className="font-mono text-lg font-bold tabular-nums leading-none text-foreground">
               {matches.length}
             </p>
             <p className="mt-0.5 text-[10px] font-medium text-muted">eligible</p>
@@ -277,77 +297,90 @@ export default function AdvisorMatcher({
         </div>
       </div>
 
-      <Separator className={liquidGlass ? 'mb-5 opacity-50' : 'mb-5'} />
+      <Separator className={`${compact ? 'mb-3.5' : 'mb-5'} ${liquidGlass ? 'opacity-50' : ''}`.trim()} />
 
-      <AdvisorControls {...values} progressiveDisclosure onChange={handleChange} />
+      <AdvisorControls {...values} compact={compact} progressiveDisclosure onChange={handleChange} />
 
-      <Separator className={liquidGlass ? 'my-5 opacity-50' : 'my-5'} />
+      <Separator className={`${compact ? 'my-3.5' : 'my-5'} ${liquidGlass ? 'opacity-50' : ''}`.trim()} />
 
       <div>
-        <div className="mb-2.5 flex items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold text-foreground">Top 3 preview</p>
-          <p className="text-xs text-muted">Click any kite for sizing &amp; specs</p>
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold text-foreground">Top 3 live matches</p>
+          <p className="text-[11px] text-muted">Open any kite for reviews &amp; sizing</p>
         </div>
         {topMatches.length > 0 ? (
           <div className="grid gap-2.5 sm:grid-cols-3">
-            {topMatches.map((match) => (
-              <Link
-                key={match.slug}
-                href={`/kite/${match.slug}${detailQuery}`}
-                className="group block"
-              >
-                {liquidGlass ? (
-                  <div className="liquid-glass-tile h-full min-w-0 rounded-2xl p-3 transition-colors group-hover:border-accent">
-                    <div className="flex items-baseline justify-between gap-1">
-                      <p className="font-mono text-sm font-bold tabular-nums text-accent">
-                        {displayFitScore(match.score)}%
-                      </p>
-                      {match.recommendedSize && (
-                        <span className="font-mono text-[10px] font-semibold text-foreground">
-                          {match.recommendedSize.minSize === match.recommendedSize.maxSize
-                            ? `${match.recommendedSize.minSize}m`
-                            : `${match.recommendedSize.minSize}-${match.recommendedSize.maxSize}m`}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs font-bold text-foreground group-hover:text-accent">
-                      {match.model}
+            {topMatches.map((match, idx) => {
+              const rating = match.structured_review?.rating;
+              const sourceCount = match.structured_review?.sources.length ?? 0;
+              const cardBody = (
+                <>
+                  <div className="flex items-baseline justify-between gap-1">
+                    <p className="font-mono text-sm font-bold tabular-nums text-accent">
+                      {displayFitScore(match.score)}%
                     </p>
-                    <p className="truncate text-[11px] text-muted">{match.brand}</p>
-                    <p className="mt-1.5 truncate font-mono text-[10px] text-muted">
-                      {match.strut_count === 0 ? '0-st' : `${match.strut_count}-st`} ·{' '}
-                      {match.aspect_ratio.replace('-', ' ')} AR · {match.wind_range_low}-{match.wind_range_high}kt
-                    </p>
+                    {match.recommendedSize && (
+                      <span className="font-mono text-[10px] font-semibold tabular-nums text-foreground">
+                        {match.recommendedSize.minSize === match.recommendedSize.maxSize
+                          ? `${match.recommendedSize.minSize}m`
+                          : `${match.recommendedSize.minSize}-${match.recommendedSize.maxSize}m`}
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <Surface
-                    variant="secondary"
-                    className="h-full min-w-0 rounded-xl border border-transparent p-3 transition-colors group-hover:border-accent"
-                  >
-                    <div className="flex items-baseline justify-between gap-1">
-                      <p className="font-mono text-sm font-bold tabular-nums text-accent">
-                        {displayFitScore(match.score)}%
-                      </p>
-                      {match.recommendedSize && (
-                        <span className="font-mono text-[10px] font-semibold text-foreground">
-                          {match.recommendedSize.minSize === match.recommendedSize.maxSize
-                            ? `${match.recommendedSize.minSize}m`
-                            : `${match.recommendedSize.minSize}-${match.recommendedSize.maxSize}m`}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs font-bold text-foreground group-hover:text-accent">
-                      {match.model}
-                    </p>
+                  <p className="mt-0.5 truncate text-xs font-bold text-foreground group-hover:text-accent">
+                    {match.model}
+                  </p>
+                  <div className="flex items-center justify-between gap-1">
                     <p className="truncate text-[11px] text-muted">{match.brand}</p>
-                    <p className="mt-1.5 truncate font-mono text-[10px] text-muted">
-                      {match.strut_count === 0 ? '0-st' : `${match.strut_count}-st`} ·{' '}
-                      {match.aspect_ratio.replace('-', ' ')} AR · {match.wind_range_low}-{match.wind_range_high}kt
-                    </p>
-                  </Surface>
-                )}
-              </Link>
-            ))}
+                    {rating !== undefined && (
+                      <span
+                        className="shrink-0 font-mono text-[10px] font-semibold tabular-nums text-sand"
+                        title={
+                          sourceCount > 0
+                            ? `${rating.toFixed(1)}/5 from ${sourceCount} ${sourceCount === 1 ? 'source' : 'sources'}`
+                            : `${rating.toFixed(1)}/5 review rating`
+                        }
+                      >
+                        ★ {rating.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 truncate font-mono text-[10px] text-muted">
+                    {match.strut_count === 0 ? '0-st' : `${match.strut_count}-st`} ·{' '}
+                    {match.aspect_ratio.replace('-', ' ')} AR · {match.wind_range_low}-{match.wind_range_high}kt
+                  </p>
+                </>
+              );
+
+              return (
+                <Link
+                  key={match.slug}
+                  href={`/kite/${match.slug}${detailQuery}`}
+                  onClick={() =>
+                    track('advisor_preview_kite_clicked', {
+                      slug: match.slug,
+                      rank: idx + 1,
+                      discipline: values.discipline,
+                      score: displayFitScore(match.score),
+                    })
+                  }
+                  className="group block"
+                >
+                  {liquidGlass ? (
+                    <div className="liquid-glass-tile h-full min-w-0 rounded-2xl p-2.5 sm:p-3 transition-colors group-hover:border-accent">
+                      {cardBody}
+                    </div>
+                  ) : (
+                    <Surface
+                      variant="secondary"
+                      className="h-full min-w-0 rounded-xl border border-transparent p-3 transition-colors group-hover:border-accent"
+                    >
+                      {cardBody}
+                    </Surface>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         ) : liquidGlass ? (
           <div className="liquid-glass-tile rounded-2xl p-3.5 text-xs text-muted">
@@ -360,15 +393,26 @@ export default function AdvisorMatcher({
         )}
       </div>
 
-      <Button
-        variant="primary"
-        size="lg"
-        fullWidth
-        onPress={openResults}
-        className={liquidGlass ? 'mt-5 rounded-2xl font-semibold shadow-lg' : 'mt-5 rounded-xl font-semibold'}
-      >
-        View {matches.length} ranked matches →
-      </Button>
+      <div className={`${compact ? 'mt-4' : 'mt-5'} flex flex-col gap-2 sm:flex-row`}>
+        <Button
+          variant="primary"
+          size={compact ? 'md' : 'lg'}
+          onPress={openResults}
+          className={`flex-1 font-semibold ${liquidGlass ? 'rounded-2xl shadow-lg' : 'rounded-xl'}`}
+        >
+          View {matches.length} ranked matches →
+        </Button>
+        {topMatches.length >= 2 && (
+          <Button
+            variant="tertiary"
+            size={compact ? 'md' : 'lg'}
+            onPress={openCompareTop}
+            className={`font-semibold sm:w-auto ${liquidGlass ? 'rounded-2xl' : 'rounded-xl'}`}
+          >
+            Compare Top {topMatches.length}
+          </Button>
+        )}
+      </div>
     </>
   );
 
@@ -377,7 +421,7 @@ export default function AdvisorMatcher({
       <div
         role="region"
         aria-label="Interactive Kite Matcher"
-        className={`liquid-glass rounded-3xl p-5 sm:p-7 ${className}`.trim()}
+        className={`liquid-glass rounded-3xl ${compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'} ${className}`.trim()}
       >
         {innerContent}
       </div>

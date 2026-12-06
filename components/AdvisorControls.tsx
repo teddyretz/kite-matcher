@@ -205,7 +205,7 @@ export default function AdvisorControls({
   };
 
   return (
-    <div className="space-y-4">
+    <div className={compact ? 'space-y-3' : 'space-y-4'}>
       {/* Primary Controls (Always Visible): Discipline, Optional Focus, Skill Level, Typical Wind, Rider Weight */}
       <SegmentedGroup
         label="Discipline"
@@ -249,7 +249,7 @@ export default function AdvisorControls({
         onSelect={(next) => onChange({ level: next })}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={`grid sm:grid-cols-2 ${compact ? 'gap-3' : 'gap-4'}`}>
         <div>
           <Slider
             minValue={10}
