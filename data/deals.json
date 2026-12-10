@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T21:30:48.427Z",
+  "updated_at": "2026-12-10T00:17:52.339Z",
   "sources": [
     "REAL Watersports",
     "Windance",
@@ -9,6 +9,22 @@
     "Boardworx"
   ],
   "deals": [
+    {
+      "id": "green-hat-kiteboarding-7225889783941",
+      "kite_slug": "cabrinha-switchblade-2025",
+      "shop": "Green Hat Kiteboarding",
+      "region": "US",
+      "title": "2025 Cabrinha 12M Switchblade Apex USED",
+      "url": "https://greenhatkiteboarding.com/products/2025-switchblade-apex-used",
+      "price": 1150,
+      "currency": "USD",
+      "compare_at_price": 2079,
+      "size_m": 12,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/SWITCHBLADE3.jpg?v=1766431570",
+      "in_stock": true,
+      "fetched_at": "2026-12-10T00:17:52.339Z"
+    },
     {
       "id": "real-watersports-8467514982586",
       "kite_slug": "core-nexus-4-2025",
@@ -23,7 +39,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11899.jpg?v=1785348843",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8268454625466",
@@ -39,7 +55,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11902.JPG?v=1763644250",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10393204195514",
@@ -55,7 +71,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11824.jpg?v=1792526882",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665861306",
@@ -71,7 +87,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11906.JPG?v=1783635577",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665926842",
@@ -87,7 +103,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11907.JPG?v=1783635579",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10358806675752",
@@ -103,7 +119,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_3c00496e-0bd5-4c2a-ae65-ace63a94cbbf.jpg?v=1784838552",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10358813983016",
@@ -119,7 +135,7 @@
       "condition": "Grade A-",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_47a380c1-dc3a-4a4a-a81e-cf748e076049.jpg?v=1784839444",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665959610",
@@ -135,7 +151,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11908.JPG?v=1783635581",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665992378",
@@ -151,7 +167,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11910.JPG?v=1783635582",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8467515015354",
@@ -167,7 +183,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11911.JPG?v=1785348845",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10440732115130",
@@ -183,7 +199,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11909.jpg?v=1794917501",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10440732147898",
@@ -199,7 +215,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11914.jpg?v=1794917504",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7172838031493",
@@ -215,7 +231,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/Core_Nexus_4_7m_Kiteboarding_Kite_USED.heic?v=1752409569",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7314332844165",
@@ -231,7 +247,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0923_Large_a8987c9f-d2db-454a-8d93-99d3508279c7.jpg?v=1786224455",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7314336874629",
@@ -247,7 +263,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0911_Large_a098afd9-57c6-450e-8a97-2432266afd86.jpg?v=1786225350",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7221859385477",
@@ -263,7 +279,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/CORE_PACEPRO6.jpg?v=1764619879",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7223134322821",
@@ -279,7 +295,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/PACEPRO9M2.jpg?v=1765305958",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7304250228869",
@@ -295,7 +311,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0548Large.jpg?v=1783798812",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8467514851514",
@@ -311,7 +327,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11593.JPG?v=1785348840",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665435322",
@@ -327,7 +343,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11149.JPG?v=1783635560",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10349940408616",
@@ -343,7 +359,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_532bfb8a-9ed6-4fd3-bbb1-fafb4c47c33c.jpg?v=1784161947",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "boardworx-16143937831292",
@@ -359,7 +375,23 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/IMG_6009.jpg?v=1790967425",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
+    },
+    {
+      "id": "houston-kiteboarding-15624241053931",
+      "kite_slug": "core-xr7-2025",
+      "shop": "Houston Kiteboarding",
+      "region": "US",
+      "title": "Used Core XR7 15m Kiteboarding Kite Only",
+      "url": "https://houstonkiteboarding.com/products/used-core-xr7-15m-kiteboarding-kite-only",
+      "price": 850,
+      "currency": "USD",
+      "compare_at_price": null,
+      "size_m": 15,
+      "condition": "Used",
+      "image": "https://cdn.shopify.com/s/files/1/0071/5282/8485/files/367241092040.jpg?v=1796836431",
+      "in_stock": true,
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8421704204474",
@@ -375,7 +407,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11694.JPG?v=1782732100",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8442665566394",
@@ -391,7 +423,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11691.JPG?v=1783635564",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10440732213434",
@@ -407,7 +439,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12382.jpg?v=1794917509",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8312590303418",
@@ -423,7 +455,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11369.JPG?v=1768224661",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8421703680186",
@@ -439,7 +471,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11358.JPG?v=1782732065",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10440732278970",
@@ -455,7 +487,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12384.jpg?v=1794917512",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "houston-kiteboarding-9927601881323",
@@ -471,7 +503,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0071/5282/8485/files/355961633040.jpg?v=1788906751",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8171862163642",
@@ -487,7 +519,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11368.JPG?v=1753276814",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8421704138938",
@@ -503,7 +535,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11689.JPG?v=1782732079",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8360678850746",
@@ -519,7 +551,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11367.JPG?v=1774264905",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8421704270010",
@@ -535,7 +567,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11918.JPG?v=1782732104",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8421704761530",
@@ -551,7 +583,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12388.JPG?v=1782732129",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10393204949178",
@@ -567,7 +599,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12637.jpg?v=1792526906",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10393204490426",
@@ -583,7 +615,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12565.jpg?v=1792526896",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10440732016826",
@@ -599,7 +631,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11327.jpg?v=1794917496",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "boardworx-16123888894332",
@@ -615,7 +647,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/used-duotone-dice-sls-2026-9m-1.jpg?v=1789641197",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "boardworx-16069809045884",
@@ -631,7 +663,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/duotone-dice-sls-12m-2026-used-kite.jpg?v=1785591308",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "houston-kiteboarding-15437036159211",
@@ -647,7 +679,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0071/5282/8485/files/361513161040.jpg?v=1792517356",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7324987588741",
@@ -663,7 +695,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1551_Large_efaf971a-e729-4d23-b11e-fbadd302a993.jpg?v=1788120856",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7305424961669",
@@ -679,7 +711,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2056.jpg?v=1786545975",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7299134488709",
@@ -695,7 +727,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2729Large.jpg?v=1783177273",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7317678522501",
@@ -711,7 +743,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2859_Large_9e9dc20c-4635-4e6b-8be4-0dd18c393eb5.jpg?v=1786739660",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7305445212293",
@@ -727,7 +759,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2056.jpg?v=1786545975",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7314321932421",
@@ -743,7 +775,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0880_Large_02277350-bb79-49db-b0e3-89b2cd270810.jpg?v=1786218671",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-15442144788776",
@@ -759,7 +791,7 @@
       "condition": "Grade C+",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/IMG_0983.jpg?v=1792790817",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7371988369541",
@@ -775,7 +807,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_2956_Large_25000c32-a2c9-457e-9c10-64490a521e2c.jpg?v=1793383653",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "boardworx-16069787451772",
@@ -791,7 +823,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0554/1458/7572/files/duotone-rebel-sls-12m-wingtip-profile.jpg?v=1785587336",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10451667845416",
@@ -807,7 +839,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_e34e55cd-0b6d-410d-8432-63bc280a6e0f.jpg?v=1790108753",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10285930742056",
@@ -823,7 +855,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_c6e0b451-46f8-4b25-b4f5-caad1545d5aa.jpg?v=1779400064",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8519175667898",
@@ -839,7 +871,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12674.JPG?v=1788784190",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-8487801651386",
@@ -855,7 +887,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12676.JPG?v=1787136861",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-15395308437800",
@@ -871,7 +903,7 @@
       "condition": "Grade A-",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_70ad02a0-eb05-46ad-b55b-bfa5fca03f64.jpg?v=1790445930",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7306927407237",
@@ -887,7 +919,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0554.jpg?v=1784398790",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "green-hat-kiteboarding-7307074764933",
@@ -903,7 +935,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0569_2_Large_817650d2-8873-4e25-a651-d13bfd2b2be1.jpg?v=1784469632",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10285931266344",
@@ -919,7 +951,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_cb55dbaa-5a4b-4975-b82d-ed55c42f9d30.jpg?v=1779487816",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10285931135272",
@@ -935,7 +967,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_16608064-3961-469a-9621-001a8b7b796b.jpg?v=1779488563",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10285930938664",
@@ -951,7 +983,7 @@
       "condition": "Grade B",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_3991e856-2dd0-4b4c-b20a-65abb60c779f.jpg?v=1779486230",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-10285931495720",
@@ -967,55 +999,7 @@
       "condition": "Grade C+",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_0d4d1844-a23d-4ad7-9583-2b133c9e6daf.jpg?v=1779484392",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
-    },
-    {
-      "id": "green-hat-kiteboarding-7324983099525",
-      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
-      "shop": "Green Hat Kiteboarding",
-      "region": "US",
-      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 8m USED",
-      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-8m-used",
-      "price": 1865,
-      "currency": "USD",
-      "compare_at_price": 2869,
-      "size_m": 8,
-      "condition": "Used",
-      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1517_Large_ef079428-414a-4823-9a52-1c8695f6e4c9.jpg?v=1788118038",
-      "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
-    },
-    {
-      "id": "green-hat-kiteboarding-7308935200901",
-      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
-      "shop": "Green Hat Kiteboarding",
-      "region": "US",
-      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 10m USED",
-      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-10m-used",
-      "price": 2099,
-      "currency": "USD",
-      "compare_at_price": 3111,
-      "size_m": 10,
-      "condition": "Used",
-      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_0758_Large_e9e9d55b-ce1f-4ea6-b311-8291286a5797.jpg?v=1784997148",
-      "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
-    },
-    {
-      "id": "green-hat-kiteboarding-7324983754885",
-      "kite_slug": "ozone-vortex-ultra-x-v1-2025",
-      "shop": "Green Hat Kiteboarding",
-      "region": "US",
-      "title": "Ozone Vortex Ultra-X V1 Kiteboarding Kite 11m USED",
-      "url": "https://greenhatkiteboarding.com/products/ozone-vortex-ultra-x-v1-kiteboarding-kite-11m-used",
-      "price": 2103,
-      "currency": "USD",
-      "compare_at_price": 3234,
-      "size_m": 11,
-      "condition": "Used",
-      "image": "https://cdn.shopify.com/s/files/1/0292/9154/4709/files/IMG_1527_Large_f4170cb4-c9c9-4f92-9197-7874f1531f90.jpg?v=1788119247",
-      "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332081225914",
@@ -1031,7 +1015,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12441.jpg?v=1790717080",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332081324218",
@@ -1047,7 +1031,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12443.jpg?v=1790717082",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10393204392122",
@@ -1063,7 +1047,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12765.jpg?v=1792526912",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332081094842",
@@ -1079,7 +1063,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12766.jpg?v=1790717091",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332081815738",
@@ -1095,7 +1079,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12779.jpg?v=1790717095",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332079325370",
@@ -1111,7 +1095,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL11641.jpg?v=1790717055",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "real-watersports-10332081455290",
@@ -1127,7 +1111,7 @@
       "condition": "Used",
       "image": "https://cdn.shopify.com/s/files/1/2062/5873/files/RENTAL12445.jpg?v=1790717087",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     },
     {
       "id": "windance-15445261287720",
@@ -1143,7 +1127,7 @@
       "condition": "Grade A-",
       "image": "https://cdn.shopify.com/s/files/1/0709/1627/6520/files/image_bad00649-84c9-4ed1-b2bb-64a6e7abbfb2.jpg?v=1792959401",
       "in_stock": true,
-      "fetched_at": "2026-12-08T21:30:48.427Z"
+      "fetched_at": "2026-12-10T00:17:52.339Z"
     }
   ]
 }
